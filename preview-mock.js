@@ -11,8 +11,11 @@
     const period = back => monthDay(back, 1).slice(0, 7);
 
     const companies = [
-        { id: 1, name: 'Northwind Studio LLC', address: '30 N Gould St, Sheridan, WY 82801', email: 'billing@northwind.example', tax_id: '00-0000000', payment_info: 'IBAN XX00 0000 0000 0000' },
-        { id: 2, name: 'Atelier Verdi SRL', address: 'Via Roma 1, Milano', email: 'info@atelierverdi.example' }
+        { id: 1, name: 'Northwind Studio LLC', address: '30 N Gould St, Sheridan, WY 82801', email: 'billing@northwind.example', tax_id: '00-0000000', payment_info: 'IBAN XX00 0000 0000 0000', base_currency: 'EUR', compliance_enabled: false },
+        // La seconda azienda è in dollari (come Oakstone): ha dati suoi, separati dalla prima.
+        { id: 2, name: 'Oakstone Thirteen LLC', address: '30 N Gould St, Sheridan, WY 82801', email: 'info@oakstonethirteen.example', tax_id: '12-3456789', base_currency: 'USD', compliance_enabled: true },
+        // La terza è un'azienda appena creata: conformità accesa, nessun dato fiscale, nessun movimento.
+        { id: 3, name: 'Nuova LLC', address: '', email: 'info@nuova.example', tax_id: '', base_currency: 'USD', compliance_enabled: true }
     ];
     const customers = [
         { id: 1, name: 'Aurora Academy SRL', address: 'Via Dante 12, Bologna', vat_number: 'IT00000000001' },
@@ -101,6 +104,108 @@
             { id: 1, recipients: 'info@castellofitness.example', subject: 'Fattura n. 31 del 12/09/2026 — Northwind Studio LLC', excerpt: 'Buongiorno…', attachments: 'Fattura_31.pdf', invoice_id: 31, created_at: dayOffset(-29) }
         ]
     };
+    // Registro movimenti Wise (Oakstone, in dollari). Il tipo si può cambiare, il resto no.
+    const ledgerClasses = [
+        { key: 'owner_contribution', label: 'Conferimento del proprietario', direction: 'in', owner: true },
+        { key: 'owner_distribution', label: 'Distribuzione al proprietario', direction: 'out', owner: true },
+        { key: 'loan_from_owner', label: 'Prestito dal proprietario', direction: 'in', owner: true },
+        { key: 'loan_repayment', label: 'Rimborso prestito al proprietario', direction: 'out', owner: true },
+        { key: 'client_income', label: 'Entrata cliente', direction: 'in', owner: false },
+        { key: 'expense', label: 'Spesa', direction: 'out', owner: false },
+        { key: 'wise_fee', label: 'Commissione Wise', direction: 'out', owner: false },
+        { key: 'own_conversion', label: 'Conversione tra i miei conti Wise', direction: null, owner: false }
+    ];
+    let ledgerOwners = [{ id: 1, name: 'Federico Sestini' }];
+    let ledgerLoan = { opening_balance: 2000, closing_balance: 2700, interest: 40 };
+    const L = (id, day, dir, amount, cur, base, kind, who, ref, fx) => Object.assign({ id, day, occurred_at: day + 'T10:00:00Z', direction: dir, amount, currency: cur, fee: 0, kind, counterparty: who, reference: ref, running_balance: null, base_currency: 'USD', base_amount: base, fx_rate: null, fx_rate_date: null, fx_source: null, class: null }, fx || {});
+    const ledger = [
+        L(1, '2026-02-10', 'in', 5000, 'USD', 5000, 'bonifico', 'Federico Sestini', 'capitale iniziale'),
+        L(2, '2026-03-01', 'in', 2500, 'USD', 2500, 'bonifico', 'Acme Client LLC', 'invoice 1'),
+        L(3, '2026-03-14', 'out', 99, 'USD', 99, 'bonifico', 'Hosting Inc', 'piano annuale'),
+        L(4, '2026-04-01', 'out', 800, 'USD', 800, 'bonifico', 'Federico Sestini', 'prelievo'),
+        L(5, '2026-05-03', 'out', 100, 'EUR', 108.2, 'conversione', '', 'Converted EUR to USD', { fx_rate: 1.082, fx_rate_date: '2026-05-03', fx_source: 'wise' }),
+        L(6, '2026-05-10', 'in', 200, 'EUR', 220, 'bonifico', 'Cliente EU Srl', 'saldo fattura', { fx_rate: 1.1, fx_rate_date: '2026-05-10', fx_source: 'ECB via Frankfurter' }),
+        L(7, '2026-06-02', 'in', 1000, 'USD', 1000, 'bonifico', 'Federico Sestini', 'prestito', { class: 'loan_from_owner' }),
+        L(8, '2025-12-20', 'in', 300, 'USD', 300, 'bonifico', 'Federico Sestini', 'capitale 2025')
+    ];
+    function ledgerRow(m, ownerNames) {
+        let eff = { key: null, source: null };
+        if (m.class) eff = { key: m.class, source: 'manual' };
+        else if (m.kind === 'bonifico' && ownerNames.has(String(m.counterparty).toLowerCase())) eff = { key: m.direction === 'in' ? 'owner_contribution' : 'owner_distribution', source: 'owner_name' };
+        return Object.assign({}, m, { effective: eff });
+    }
+    function ledgerRegister(year) {
+        const names = new Set(ledgerOwners.map(o => o.name.toLowerCase()));
+        const rows = ledger.filter(m => String(m.day).slice(0, 4) === String(year)).map(m => ledgerRow(m, names));
+        const pick = k => rows.filter(r => r.effective.key === k).map(r => ({ id: r.id, date: r.day, amount_base: r.base_amount, original_amount: r.amount, original_currency: r.currency, fx_rate: r.fx_rate, fx_rate_date: r.fx_rate_date, fx_source: r.fx_source, counterparty: r.counterparty, reference: r.reference }));
+        const sum = a => Math.round(a.reduce((x, y) => x + y.amount_base, 0) * 100) / 100;
+        const c = pick('owner_contribution'), d = pick('owner_distribution'), lr = pick('loan_from_owner'), lp = pick('loan_repayment');
+        const exp = ledgerLoan.opening_balance == null ? null : Math.round((ledgerLoan.opening_balance + sum(lr) - sum(lp)) * 100) / 100;
+        return { base_currency: 'USD', fiscal_year: year, from: year + '-01-01', to: year + '-12-31', contributions: c, distributions: d, loans_received: lr, loans_repaid: lp,
+            totals: { contributions: sum(c), distributions: sum(d), loans_received: sum(lr), loans_repaid: sum(lp), loan_opening_balance: ledgerLoan.opening_balance, loan_closing_balance: ledgerLoan.closing_balance, loan_interest: ledgerLoan.interest },
+            loan_check: { expected_closing: exp, difference: exp == null || ledgerLoan.closing_balance == null ? null : Math.round((ledgerLoan.closing_balance - exp) * 100) / 100 } };
+    }
+
+    // Pacchetto 5472 finto: gli stessi campi, controlli e tabelle del server, su dati d'esempio.
+    function packMock(co, year) {
+        // Oakstone parte con i dati fiscali già scritti (tranne l'FTIN); le altre aziende non hanno niente finché non li salvi.
+        if (co.id === 2 && !taxProfiles[2]) taxProfiles[2] = { legal_name: co.name, ein: co.tax_id, reference_id: null, state_of_formation: 'WY', formation_date: '2026-02-10', fiscal_year_end: '12-31', business_activity: 'Marketing consulting', business_activity_code: '541613', address_line1: '30 N Gould St', city: 'Sheridan', state: 'WY', postal_code: '82801', country: 'US', owner_name: 'Federico Sestini', owner_address: 'Via Roma 1, 40100 Bologna, Italy', owner_country: 'Italy', owner_ftin: '', ownership_percent: 100 };
+        const t = taxProfiles[co.id] || { legal_name: co.name, ein: null, fiscal_year_end: '12-31', country: 'US', ownership_percent: 100 };
+        const us = d => d ? d.slice(5, 7) + '/' + d.slice(8, 10) + '/' + d.slice(0, 4) : null;
+        const f = (label, value, extra) => Object.assign({ label, value: value == null || value === '' ? null : String(value), missing: value == null || value === '' }, extra || {});
+        const reg = co.id === 2 ? ledgerRegister(year) : { contributions: [], distributions: [], loans_received: [], loans_repaid: [], totals: { contributions: 0, distributions: 0, loans_received: 0, loans_repaid: 0, loan_opening_balance: null, loan_closing_balance: null, loan_interest: null }, loan_check: { difference: null } };
+        const names = new Set(ledgerOwners.map(o => o.name.toLowerCase()));
+        const unclassified = co.id === 2 ? ledger.filter(m => String(m.day).slice(0, 4) === String(year)).map(m => ledgerRow(m, names)).filter(r => !r.effective.key).length : 0;
+        const fy = t.formation_date ? Number(t.formation_date.slice(0, 4)) : null;
+        const initial = !t.formation_date ? { value: null, reason: 'Manca la data di costituzione: non posso dire se è il primo anno.' } : fy === year ? { value: true, reason: 'Primo anno fiscale: la LLC è stata costituita il ' + us(t.formation_date) + '.' } : { value: false, reason: fy < year ? 'Non è il primo anno: la LLC esiste dal ' + us(t.formation_date) + '.' : 'La LLC è stata costituita il ' + us(t.formation_date) + ', dopo la fine di questo anno fiscale.' };
+        const start = initial.value ? t.formation_date : year + '-01-01';
+        const chk = (key, ok, level, label, detail, fix) => ({ key, ok, level: ok ? 'ok' : level, label, detail: ok ? null : detail, fix: ok ? null : fix });
+        const checks = [
+            chk('profile_saved', !!taxProfiles[co.id], 'warning', 'Dati fiscali salvati', 'I dati fiscali di questa azienda non sono mai stati salvati.', 'tax-profile'),
+            chk('ein', !!t.ein, 'error', 'EIN', 'Manca l\'EIN: senza non si può compilare nessuno dei due moduli.', 'tax-profile'),
+            chk('formation_date', !!t.formation_date, 'error', 'Data di costituzione', 'Manca la data di costituzione: serve per la spunta «Initial return» e per la data di inizio dell\'anno. Correggila nei dati fiscali.', 'tax-profile'),
+            chk('address', !!(t.address_line1 && t.city), 'error', 'Indirizzo della LLC', 'L\'indirizzo è incompleto: servono via, città, stato e CAP.', 'tax-profile'),
+            chk('owner', !!(t.owner_name && t.owner_address && t.owner_country), 'error', 'Proprietario: nome, indirizzo, paese', 'Mancano dati del proprietario estero.', 'tax-profile'),
+            chk('owner_ftin', !!t.owner_ftin, 'warning', 'Proprietario: codice fiscale estero (FTIN)', 'Manca il codice fiscale estero del proprietario.', 'tax-profile'),
+            chk('unclassified', unclassified === 0, 'error', 'Movimenti Wise classificati', unclassified + ' movimenti di quest\'anno non hanno ancora un tipo nel registro Wise.', 'wise-ledger'),
+            chk('has_movements', co.id === 2, 'warning', 'Movimenti nel registro Wise', 'Nel registro Wise non c\'è nessun movimento in quest\'anno.', 'wise-ledger')
+        ];
+        const errors = checks.filter(c => c.level === 'error').length, warnings = checks.filter(c => c.level === 'warning').length;
+        const base = 'USD';
+        const cols = [{ key: 'date', label: 'Data', kind: 'date' }, { key: 'counterparty', label: 'Controparte', kind: 'text' }, { key: 'reference', label: 'Riferimento', kind: 'text' }, { key: 'original_amount', label: 'Importo originale', kind: 'money' }, { key: 'original_currency', label: 'Valuta', kind: 'text' }, { key: 'fx_rate', label: 'Cambio', kind: 'rate' }, { key: 'fx_rate_date', label: 'Data del cambio', kind: 'date' }, { key: 'fx_source_label', label: 'Fonte del cambio', kind: 'text' }, { key: 'amount_base', label: 'Importo USD', kind: 'money' }];
+        const rows = a => a.map(r => Object.assign({}, r, { fx_source_label: r.fx_source ? (r.fx_source === 'wise' ? 'Wise (cambio reale della conversione)' : 'BCE (via Frankfurter)') : null }));
+        const fxRows = [].concat(reg.contributions, reg.distributions, reg.loans_received, reg.loans_repaid).filter(r => r.fx_rate != null).map(r => ({ currency: r.original_currency, fx_rate: r.fx_rate, fx_rate_date: r.fx_rate_date, fx_source: r.fx_source, fx_source_label: r.fx_source === 'wise' ? 'Wise (cambio reale della conversione)' : 'BCE (via Frankfurter)', movements: 1, original_total: r.original_amount, base_total: r.amount_base }));
+        const T = reg.totals;
+        const addr1 = [t.address_line1, t.address_line2].filter(Boolean).join(', ') || null;
+        const addr2 = [t.city, [t.state, t.postal_code].filter(Boolean).join(' ')].filter(Boolean).join(', ') || null;
+        const ownerFields = () => [f('Name', t.owner_name), f('Address', t.owner_address), f('Country of citizenship / organization / tax residence', t.owner_country), f('Foreign taxpayer identification number (FTIN)', t.owner_ftin)];
+        return {
+            company: { id: co.id, name: co.name }, fiscal_year: year, fiscal_year_end: '12-31', base_currency: base,
+            period: { start, end: year + '-12-31', full_year_start: year + '-01-01' }, due_date: (year + 1) + '-04-15',
+            initial_return: initial, readiness: { ready: errors === 0, errors, warnings }, checks, profile_exists: !!taxProfiles[co.id],
+            years: co.id === 2 ? [2026, 2025] : [2026], current_year: 2026, generated_at: new Date().toISOString(),
+            parts: [
+                { id: 'pro-forma-1120', form: '1120', title: 'Form 1120 pro forma — intestazione', intro: 'Si compila solo l\'intestazione, con la dicitura «Foreign-owned U.S. DE» in alto, e si allega il Form 5472.', tables: [], fields: [
+                    f('Name', t.legal_name || co.name), f('Employer identification number (EIN)', t.ein), f('Number, street, and room or suite no.', addr1), f('City or town, state, and ZIP code', addr2), f('Country', t.country),
+                    f('Date incorporated (MM/DD/YYYY)', us(t.formation_date)), f('State of incorporation', t.state_of_formation), f('Tax year beginning (MM/DD/YYYY)', us(start)), f('Tax year ending (MM/DD/YYYY)', us(year + '-12-31')),
+                    f('Initial return', initial.value === true ? 'Sì — spunta «Initial return»' : initial.value === false ? 'No — non spuntare' : null, { hint: initial.reason }),
+                    f('Scadenza di norma (MM/DD/YYYY)', '04/15/' + (year + 1), { manual: true, hint: 'Il 15 del quarto mese dopo la fine dell\'anno fiscale, salvo proroga. Verificala sulle istruzioni IRS dell\'anno.' })] },
+                { id: 'part-1', form: '5472', title: 'Parte I — Reporting corporation (la LLC)', tables: [], fields: [
+                    f('Name of reporting corporation', t.legal_name || co.name), f('EIN', t.ein), f('Address — street', addr1), f('Address — city, state, ZIP', addr2), f('Country', t.country),
+                    f('Principal business activity', t.business_activity), f('Principal business activity code (6 cifre)', t.business_activity_code), f('Country of incorporation', 'United States'), f('State of incorporation', t.state_of_formation),
+                    f('Reference ID number', t.reference_id, { optional: true, hint: 'Lo stesso ogni anno. È facoltativo: se non lo hai usato mai, lascia vuoto.' }),
+                    f('Total assets (fine anno)', null, { manual: true, hint: 'Numbers non lo tiene: va preso dal saldo del conto a fine anno più eventuali altre attività.' }),
+                    f('Total number of Forms 5472 filed', null, { manual: true, hint: 'Un modulo per ogni parte correlata estera: con un solo proprietario di solito è 1.' })] },
+                { id: 'part-2', form: '5472', title: 'Parte II — 25% foreign shareholder (il proprietario)', tables: [], fields: ownerFields().concat([f('Ownership percentage', (t.ownership_percent || 100) + '%')]) },
+                { id: 'part-3', form: '5472', title: 'Parte III — Related party (parte correlata)', intro: 'Con un solo proprietario estero la parte correlata è lo stesso proprietario della Parte II.', tables: [], fields: ownerFields() },
+                { id: 'part-4', form: '5472', title: 'Parte IV — Operazioni monetarie col proprietario (in USD)', intro: 'Totali dell\'anno e dettaglio. In quale riga del modulo vadano i conferimenti e le distribuzioni lo dicono le istruzioni IRS dell\'anno: qui trovi le cifre pronte. Se ci sono stati pagamenti con altre società dello stesso proprietario, sono anch\'esse parti correlate: Numbers non le distingue, controllale a mano.',
+                    fields: [f('Conferimenti di capitale ricevuti (contributions) — totale USD', T.contributions.toFixed(2)), f('Distribuzioni pagate al proprietario (distributions) — totale USD', T.distributions.toFixed(2)), f('Prestiti ricevuti dal proprietario — totale USD', T.loans_received.toFixed(2)), f('Prestiti restituiti al proprietario — totale USD', T.loans_repaid.toFixed(2))],
+                    tables: [{ id: 'contributions', title: 'Conferimenti (versamenti in LLC)', columns: cols, rows: rows(reg.contributions), total: T.contributions }, { id: 'distributions', title: 'Distribuzioni (prelievi)', columns: cols, rows: rows(reg.distributions), total: T.distributions }, { id: 'loans_received', title: 'Prestiti ricevuti dal proprietario', columns: cols, rows: rows(reg.loans_received), total: T.loans_received }, { id: 'loans_repaid', title: 'Prestiti restituiti al proprietario', columns: cols, rows: rows(reg.loans_repaid), total: T.loans_repaid }] },
+                { id: 'fx', form: null, title: 'Cambi usati e fonte', intro: fxRows.length ? 'Cambi applicati ai movimenti sopra.' : 'Nessun cambio: nessun movimento col proprietario in quest\'anno.', fields: [],
+                    tables: fxRows.length ? [{ id: 'fx', title: 'Tabella dei cambi', columns: [{ key: 'currency', label: 'Valuta', kind: 'text' }, { key: 'fx_rate', label: 'Cambio (1 valuta = x USD)', kind: 'rate' }, { key: 'fx_rate_date', label: 'Data del cambio', kind: 'date' }, { key: 'fx_source_label', label: 'Fonte', kind: 'text' }, { key: 'movements', label: 'Movimenti', kind: 'int' }, { key: 'original_total', label: 'Totale originale', kind: 'money' }, { key: 'base_total', label: 'Totale USD', kind: 'money' }], rows: fxRows }] : [] }
+            ]
+        };
+    }
     const wiseMock = {
         configured: true, changed: 0, directSend: params.get('nodirect') !== '1',
         balances: [{ currency: 'USD', amount: 12480 }, { currency: 'EUR', amount: 3210.5 }, { currency: 'GBP', amount: 0 }],
@@ -117,6 +222,28 @@
         ]
     };
     const tables = { customers, invoices, expenses: liveExpenses, reminders, 'expense-notes': expenseNotes, notes, recurring };
+    // Dati della seconda azienda (in dollari): cifre in USD; la cifra scritta in euro tiene il cambio salvato.
+    const tables2 = {
+        customers: [{ id: 21, name: 'Harbor Labs Inc', address: '1 Main St, Austin TX', vat_number: '' }],
+        invoices: [
+            { id: 201, invoice_number: 1, invoice_date: monthDay(0, 2), customer_id: 21, total: 4800, currency: 'USD', items: [{ description: 'Retainer', amount: 4800 }] },
+            { id: 202, invoice_number: 2, invoice_date: monthDay(0, 4), customer_id: 21, total: 1000, currency: 'EUR', base_total: 1100, fx_rate: 1.1, fx_rate_date: monthDay(0, 4), fx_source: 'ECB via Frankfurter', items: [{ description: 'Workshop', amount: 1000 }] }
+        ].filter(i => i.invoice_date <= iso(today)),
+        expenses: [
+            { id: 701, expense_date: monthDay(0, 1), description: 'Registered agent', category: 'Ufficio', amount: 125, currency: 'USD' },
+            { id: 702, expense_date: monthDay(0, 3), description: 'Dominio oakstonethirteen.com', category: 'Software', amount: 22, currency: 'EUR', amount_original: 20, fx_rate: 1.1, fx_rate_date: monthDay(0, 3), fx_source: 'ECB via Frankfurter' },
+            { id: 703, expense_date: monthDay(1, 12), description: 'Mercury fee', category: 'Banca', amount: 35, currency: 'USD' }
+        ].filter(e => e.expense_date <= iso(today)),
+        reminders: [], 'expense-notes': [], notes: [], recurring: []
+    };
+    const taxProfiles = {};   // per azienda, in memoria
+    const auditMock = [
+        { id: 9, company_id: 2, user_id: 1, actor: 'user', entity: 'invoice', entity_id: 202, action: 'create', before_data: null, after_data: { id: 202, invoice_number: 2, total: '1000.00', currency: 'EUR', base_total: '1100.00', fx_rate: '1.100000' }, created_at: new Date(Date.now() - 3600e3).toISOString() },
+        { id: 8, company_id: 2, user_id: 1, actor: 'user', entity: 'expense', entity_id: 702, action: 'update', before_data: { id: 702, description: 'Dominio', amount: '11.00', amount_original: '10.00' }, after_data: { id: 702, description: 'Dominio oakstonethirteen.com', amount: '22.00', amount_original: '20.00' }, created_at: new Date(Date.now() - 7200e3).toISOString() },
+        { id: 7, company_id: 2, user_id: 1, actor: 'user', entity: 'expense', entity_id: 650, action: 'delete', before_data: { id: 650, description: 'Prova' }, after_data: { id: 650, description: 'Prova', deleted_at: new Date().toISOString() }, created_at: new Date(Date.now() - 86400e3).toISOString() },
+        { id: 6, company_id: 2, user_id: null, actor: 'system:recurring', entity: 'expense', entity_id: 640, action: 'create', before_data: null, after_data: { id: 640, description: 'Vercel', amount: '20.00', currency: 'USD' }, created_at: new Date(Date.now() - 2 * 86400e3).toISOString() },
+        { id: 5, company_id: 2, user_id: 1, actor: 'user', entity: 'tax_profile', entity_id: 2, action: 'create', before_data: null, after_data: { legal_name: 'Oakstone Thirteen LLC', ein: '12-3456789', ownership_percent: 100 }, created_at: new Date(Date.now() - 3 * 86400e3).toISOString() }
+    ];
     const empty = params.get('empty') === '1';
     const noCompany = params.get('nocompany') === '1';
     const json = body => Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } }));
@@ -155,6 +282,51 @@
         }
         if (method === 'POST' && /\/inbox\/send$/.test(path)) { window.__lastSend = JSON.parse(opts.body || '{}'); return json({ ok: true, savedToSent: true }); }
         if (method === 'POST' && /\/inbox\/messages\/\d+\/(seen|move|delete)$/.test(path)) { (window.__inboxCalls = window.__inboxCalls || []).push(path.split('/').slice(-1)[0] + ':' + (opts.body || '')); return json({ ok: true }); }
+
+        // Pacchetto 5472 (anteprima): stessa forma della risposta del server, calcolata su dati finti. Scaling Catalyst (1) → 404.
+        const packM = path.match(/^\/companies\/(\d+)\/form-5472-pack$/);
+        if (packM) {
+            const co = companies.find(c => String(c.id) === packM[1]);
+            if (!co || !co.compliance_enabled) return Promise.resolve(new Response(JSON.stringify({ error: 'Funzione non attiva per questa azienda' }), { status: 404, headers: { 'Content-Type': 'application/json' } }));
+            if (params.get('packerr') === '1') return Promise.resolve(new Response(JSON.stringify({ error: 'Errore nel calcolo del pacchetto 5472' }), { status: 500, headers: { 'Content-Type': 'application/json' } }));
+            const q = new URLSearchParams(u.split('?')[1] || '');
+            return json(packMock(co, Number(q.get('year')) || 2026));
+        }
+        // Pagina Wise (registro movimenti): ?noledger=1 la mostra non collegata, ?ledgererr=1 un rifiuto di Wise.
+        const ledM = path.match(/^\/companies\/(\d+)\/wise-ledger\/(.+)$/);
+        if (ledM) {
+            const sub = ledM[2];
+            const err = (status, error) => Promise.resolve(new Response(JSON.stringify({ error }), { status, headers: { 'Content-Type': 'application/json' } }));
+            if (sub === 'status') {
+                if (params.get('noledger') === '1') return json({ available: false, reason: 'no_wise', company_name: 'Oakstone Thirteen', base_currency: 'USD', needs: { token_var: 'WISE_API_TOKEN_' + ledM[1], profile_var: 'WISE_PROFILE_ID_' + ledM[1] } });
+                return json({ available: true, base_currency: 'USD', fiscal_year_end: '12-31', current_year: 2026, years: [2026, 2025], count: ledger.length,
+                    last_imported_at: new Date().toISOString(), sync: params.get('ledgererr') === '1' ? { error: 'Wise non lascia leggere i movimenti del conto da Numbers: serve la verifica extra (autenticazione forte), che un token personale non può dare.' } : null, classes: ledgerClasses });
+            }
+            if (method === 'POST' && sub === 'sync') return params.get('ledgererr') === '1' ? err(502, 'Wise non lascia leggere i movimenti del conto da Numbers: serve la verifica extra (autenticazione forte), che un token personale non può dare.') : json({ added: 0, skipped: 0 });
+            if (sub.indexOf('movements') === 0 && method === 'GET') {
+                const q = new URLSearchParams(u.split('?')[1] || '');
+                const names = new Set(ledgerOwners.map(o => o.name.toLowerCase()));
+                let rows = ledger.filter(m => String(m.day).slice(0, 4) === q.get('year')).map(m => ledgerRow(m, names));
+                if (q.get('unclassified') === '1') rows = rows.filter(r => !r.effective.key);
+                return json({ base_currency: 'USD', total: rows.length, items: rows });
+            }
+            const cl = sub.match(/^movements\/(\d+)\/classify$/);
+            if (cl && method === 'PUT') {
+                const m = ledger.find(x => x.id === Number(cl[1]));
+                const b = JSON.parse((opts && opts.body) || '{}');
+                m.class = b.class || null;
+                return json(ledgerRow(m, new Set(ledgerOwners.map(o => o.name.toLowerCase()))));
+            }
+            if (sub === 'owner-names' && method === 'GET') return json({ names: ledgerOwners });
+            if (sub === 'owner-names' && method === 'POST') { const b = JSON.parse(opts.body || '{}'); ledgerOwners.push({ id: ledgerOwners.length + 1, name: b.name.trim() }); return json({ created: true, names: ledgerOwners }); }
+            const dn = sub.match(/^owner-names\/(\d+)$/);
+            if (dn && method === 'DELETE') { ledgerOwners = ledgerOwners.filter(o => o.id !== Number(dn[1])); return json({ names: ledgerOwners }); }
+            if (sub.indexOf('owner-register') === 0 || sub.indexOf('owner-loans') === 0) {
+                const year = Number((sub.match(/(\d{4})/) || [])[1] || new URLSearchParams(u.split('?')[1] || '').get('year'));
+                if (method === 'PUT') { const b = JSON.parse(opts.body || '{}'); const f = v => v === '' || v == null ? null : parseFloat(String(v).replace(',', '.')); ledgerLoan = { opening_balance: f(b.opening_balance), closing_balance: f(b.closing_balance), interest: f(b.interest) }; }
+                return json(ledgerRegister(year));
+            }
+        }
         if (/\/wise\/enabled$/.test(path)) return json({ enabled: params.get('nowise2') !== '1' });
         // Compensi personali (prelievi che contano): date in ottobre solo per vederli in anteprima.
         if (/\/withdrawals$/.test(path)) {
@@ -198,17 +370,47 @@
                 r.readAsDataURL(file);
             });
         }
+        // Dati fiscali: si salvano in memoria, per azienda. L'EIN deve avere il formato giusto, come sul server.
+        const taxM = path.match(/^\/companies\/(\d+)\/tax-profile$/);
+        if (taxM) {
+            const id = taxM[1];
+            const co = companies.find(c => String(c.id) === id);
+            if (method === 'PUT') {
+                const b = JSON.parse(opts.body || '{}');
+                if (b.ein && !/^\d{2}-?\d{7}$/.test(b.ein)) return Promise.resolve(new Response(JSON.stringify({ error: 'L\'EIN ha 9 cifre, nel formato 12-3456789.' }), { status: 400, headers: { 'Content-Type': 'application/json' } }));
+                const prev = taxProfiles[id] || { legal_name: co.name, ein: null, fiscal_year_end: '12-31', country: 'US', ownership_percent: 100 };
+                taxProfiles[id] = Object.assign({}, prev, b, { ein: b.ein ? b.ein.replace(/^(\d{2})-?(\d{7})$/, '$1-$2') : null, ownership_percent: Number(b.ownership_percent || 100) });
+                delete taxProfiles[id].confirm_reference_id_change;
+                return json({ exists: true, base_currency: co.base_currency, profile: taxProfiles[id] });
+            }
+            const exists = !!taxProfiles[id];
+            return json({ exists, base_currency: co.base_currency, profile: taxProfiles[id] || { legal_name: co.name, ein: /^\d{2}-\d{7}$/.test(co.tax_id || '') ? co.tax_id : null, fiscal_year_end: '12-31', country: 'US', ownership_percent: 100 } });
+        }
+        const baseM = path.match(/^\/companies\/(\d+)\/base-currency$/);
+        if (baseM && method === 'PUT') {
+            const co = companies.find(c => String(c.id) === baseM[1]);
+            co.base_currency = JSON.parse(opts.body || '{}').base_currency || co.base_currency;
+            return json(co);
+        }
+        if (/^\/companies\/\d+\/audit$/.test(path)) {
+            const q = new URLSearchParams(u.split('?')[1] || '');
+            const ent = q.get('entity');
+            return json(path.includes('/companies/2/') ? auditMock.filter(a => !ent || a.entity === ent) : []);
+        }
         if (method !== 'GET') return json({ id: 999, ok: true });
         if (path === '/companies') return json(noCompany ? [] : companies);
-        const m = path.match(/^\/companies\/[^/]+\/([a-z-]+)$/);
-        if (m && tables[m[1]]) return json(empty ? [] : tables[m[1]]);
+        const m = path.match(/^\/companies\/([^/]+)\/([a-z-]+)$/);
+        if (m && m[1] === '2' && tables2[m[2]]) return json(tables2[m[2]]);
+        // La terza azienda è nuova: niente clienti, fatture, spese né scadenze.
+        if (m && m[1] === '3' && tables[m[2]]) return json([]);
+        if (m && tables[m[2]]) return json(empty ? [] : tables[m[2]]);
         if (/\/receipts$/.test(path)) return json([{ id: 1, filename: 'ricevuta-volo.pdf', size_bytes: 184320 }, { id: 2, filename: 'carta-imbarco.png', size_bytes: 92160 }]);
         return json([]);
     };
 
     // Il token finto vive solo finché la pagina è aperta.
     localStorage.setItem('token', 'preview');
-    localStorage.setItem('currentCompanyId', '1');
+    localStorage.setItem('currentCompanyId', params.get('co') || '1'); // ?co=2 apre Oakstone
     window.addEventListener('pagehide', () => {
         localStorage.removeItem('token');
         localStorage.removeItem('currentCompanyId');

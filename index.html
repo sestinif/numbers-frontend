@@ -556,6 +556,7 @@
         .logo-row-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
         .logo-row-text strong { font-size: 14px; font-weight: 500; color: var(--text-primary); }
         .logo-row-text span { font-size: 13px; color: var(--text-secondary); }
+        .logo-row--text { grid-template-columns: minmax(0, 1fr) auto; }
         .logo-row-actions { display: flex; gap: 8px; }
         .logo-row-actions .btn { margin: 0; padding: 6px 12px; font-size: 13px; white-space: nowrap; }
         .logo-preview {
@@ -569,6 +570,7 @@
         .logo-preview--invoice img.is-inverted { filter: invert(1); }
         @media (max-width: 560px) {
             .logo-row { grid-template-columns: 44px minmax(0, 1fr); }
+            .logo-row--text { grid-template-columns: minmax(0, 1fr); }
             .logo-row-actions { grid-column: 1 / -1; }
         }
 
@@ -1042,7 +1044,7 @@
             /* Prima linea: il titolo… */
             #invoicesTable td:nth-child(3), #customersTable td:nth-child(1), #companiesTable td:nth-child(1),
             #expensesTable td:nth-child(2), #recurringTable td:nth-child(1), #expenseNotesTable td:nth-child(2),
-            #remindersTable td:nth-child(1), #notesTable td:nth-child(1) {
+            #remindersTable td:nth-child(1), #notesTable td:nth-child(1), #wlTable td:nth-child(2) {
                 order: 1; flex: 1 1 0; font-size: 15px; color: var(--text-primary); overflow-wrap: anywhere;
             }
             /* …e l'importo */
@@ -1050,11 +1052,11 @@
             .list-table td.num strong { font-weight: 500; }
             #invoicesTable td:nth-child(3)::before, #customersTable td:nth-child(1)::before, #companiesTable td:nth-child(1)::before,
             #expensesTable td:nth-child(2)::before, #recurringTable td:nth-child(1)::before, #expenseNotesTable td:nth-child(2)::before,
-            #remindersTable td:nth-child(1)::before, #notesTable td:nth-child(1)::before, .list-table td.num::before { content: none; }
+            #remindersTable td:nth-child(1)::before, #notesTable td:nth-child(1)::before, #wlTable td:nth-child(2)::before, .list-table td.num::before { content: none; }
             /* Seconda linea: la prima voce non ha il punto davanti */
             #invoicesTable td:nth-child(1):not(.empty-state)::before { content: 'N. '; margin-right: 0; }
             #companiesTable td:nth-child(2)::before, #expensesTable td:nth-child(1)::before, #recurringTable td:nth-child(2)::before,
-            #expenseNotesTable td:nth-child(1)::before, #remindersTable td:nth-child(2)::before, #notesTable td:nth-child(2)::before { content: none; }
+            #expenseNotesTable td:nth-child(1)::before, #remindersTable td:nth-child(2)::before, #notesTable td:nth-child(2)::before, #wlTable td:nth-child(1)::before { content: none; }
             #recurringTable td:nth-child(3)::before { content: '\00B7  ogni '; margin-right: 0; }
             #recurringTable td:nth-child(4)::before { content: '\00B7  dal '; margin-right: 0; }
 
@@ -1165,6 +1167,75 @@
         .wise-message.is-error { color: var(--danger); }
         .wise-quote { min-height: 20px; margin: 4px 0 10px; font-size: 14px; color: var(--text-primary); line-height: 1.5; }
         .wise-quote.is-error { color: var(--danger); }
+        /* Pagina Form 5472: pacchetto dati dell'anno */
+        #pkBody[hidden] { display: none; }
+        .pk-head { margin: 0 0 24px; }
+        .pk-head h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 20px; font-weight: 500; }
+        .pk-head p { margin: 0; font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+        .pk-status { padding: 14px 18px; margin: 0 0 16px; border: 1px solid var(--border-color); border-radius: 12px; font-size: 15px; line-height: 1.5; }
+        .pk-status.is-ready { border-color: var(--ok); }
+        .pk-status.is-blocked { border-color: var(--danger); }
+        .pk-checks { list-style: none; margin: 0; padding: 0; }
+        .pk-check { display: flex; gap: 12px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--border-color); font-size: 14px; }
+        .pk-check:first-child { border-top: 0; }
+        .pk-tag { flex: 0 0 112px; font-size: 12px; font-weight: 500; }
+        .pk-check.is-error .pk-tag { color: var(--danger); }
+        .pk-check.is-warning .pk-tag { color: var(--warning); }
+        .pk-check.is-ok .pk-tag { color: var(--ok); }
+        .pk-check-body { flex: 1; min-width: 0; }
+        .pk-check-body small { display: block; margin-top: 2px; font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+        .pk-fix { background: none; border: 0; padding: 0; font: inherit; font-size: 13px; color: var(--text-secondary); text-decoration: underline; cursor: pointer; white-space: nowrap; }
+        .pk-fix:hover { color: var(--text-primary); }
+        .pk-fields { width: 100%; border-collapse: collapse; }
+        .pk-fields th, .pk-fields td { padding: 8px 12px 8px 0; border-top: 1px solid var(--border-color); text-align: left; vertical-align: top; font-size: 14px; }
+        .pk-fields tr:first-child th, .pk-fields tr:first-child td { border-top: 0; }
+        .pk-fields th { width: 42%; font-weight: 400; color: var(--text-secondary); }
+        .pk-fields td strong { font-weight: 500; user-select: all; }
+        .pk-fields .pk-missing { color: var(--danger); font-weight: 500; }
+        .pk-fields .pk-manual { color: var(--warning); font-weight: 500; }
+        .pk-fields .pk-optional { color: var(--text-secondary); }
+        .pk-fields td small { display: block; margin-top: 2px; font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+        .pk-table-title { margin: 24px 0 4px; font-size: 15px; font-weight: 500; }
+        .pk-total { margin: 8px 0 0; font-size: 14px; text-align: right; }
+        @media print {
+            @page { margin: 14mm; }
+            body { background: #fff !important; color: #000 !important; }
+            .sidebar, .sidebar-overlay, .main-header, .period-bar, #periodNotice, .no-print, .toast-container, .modal { display: none !important; }
+            .main-content { margin: 0 !important; background: #fff !important; }
+            .content { padding: 0 !important; }
+            .section { display: none !important; }
+            .section#pack-5472.active { display: block !important; animation: none !important; }
+            #pack-5472 .card { background: #fff !important; border: 0 !important; border-top: 1px solid #999 !important; border-radius: 0 !important; padding: 12px 0 !important; margin: 0 !important; break-inside: auto; }
+            #pack-5472 .card h2, #pack-5472 .pk-head h2 { color: #000 !important; }
+            #pack-5472 *, #pack-5472 .pk-fields th { color: #000 !important; background: transparent !important; }
+            #pack-5472 .pk-fields tr, #pack-5472 .pk-check, #pack-5472 .list-table tr { break-inside: avoid; }
+            #pack-5472 .pk-fields .pk-missing, #pack-5472 .pk-tag { font-weight: 700; }
+            #pack-5472 .pk-status { border: 1px solid #000 !important; }
+            #pack-5472 .pk-fix { display: none; }
+            .pk-part { break-before: auto; }
+        }
+        /* Pagina Wise: movimenti e registro col proprietario */
+        #wlBody[hidden] { display: none; }
+        #pkStats .mini-stat-value.is-pending { color: var(--warning); }
+        #wlTable select { max-width: 230px; padding: 6px 28px 6px 10px; font-size: 13px; }
+        #wlTable td.wl-attn select { border-color: var(--warning); }
+        .wl-link { background: none; border: 0; padding: 0; margin-left: 8px; font: inherit; font-size: 12px; color: var(--text-secondary); text-decoration: underline; cursor: pointer; }
+        .wl-link:hover { color: var(--text-primary); }
+        .wl-owner-names { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+        .wl-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--border-color); border-radius: 999px; font-size: 13px; }
+        .wl-chip button { background: none; border: 0; padding: 0; font-size: 15px; line-height: 1; color: var(--text-secondary); cursor: pointer; }
+        .wl-owner-add { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 24px; }
+        .wl-owner-add input { flex: 1 1 220px; min-width: 0; }
+        .wl-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px 24px; margin: 0 0 24px; }
+        .wl-total { display: flex; flex-direction: column; gap: 4px; }
+        .wl-total span:first-child { font-size: 13px; color: var(--text-secondary); }
+        .wl-total strong { font-size: 20px; font-weight: 500; }
+        .wl-group h3 { margin: 24px 0 4px; font-size: 15px; font-weight: 500; }
+        .wl-loan { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin: 12px 0 0; }
+        .wl-loan label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-secondary); }
+        .wl-loan input { width: 150px; }
+        .wl-check { margin: 8px 0 0; font-size: 13px; color: var(--text-secondary); }
+        .wl-check.is-off { color: var(--warning); }
         .wise-note { margin: 0 0 16px; font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
         #wiseStats .mini-stat-value.is-pending { color: var(--warning); }
         .wise-note[hidden] { display: none; }
@@ -1446,6 +1517,14 @@
                     <i data-lucide="send"></i>
                     <span>Pagamenti</span>
                 </button>
+                <button class="sidebar-nav-item" id="navWiseLedger" hidden onclick="showSection('wise-ledger', this)">
+                    <i data-lucide="landmark"></i>
+                    <span>Wise</span>
+                </button>
+                <button class="sidebar-nav-item" id="navPack5472" hidden onclick="showSection('pack-5472', this)">
+                    <i data-lucide="file-check-2"></i>
+                    <span>Form 5472</span>
+                </button>
 
                 <div class="nav-group-label">Agenda</div>
                 <button class="sidebar-nav-item" onclick="showSection('reminders', this)">
@@ -1471,6 +1550,10 @@
                 <button class="sidebar-nav-item" onclick="showSection('reports', this)">
                     <i data-lucide="bar-chart-3"></i>
                     <span>Report</span>
+                </button>
+                <button class="sidebar-nav-item" id="navActivity" hidden onclick="showSection('activity', this)">
+                    <i data-lucide="history"></i>
+                    <span>Activity</span>
                 </button>
             </nav>
 
@@ -1620,7 +1703,7 @@
                             </div>
                             <div class="mini-stat">
                                 <span class="mini-stat-label">Fatturato medio</span>
-                                <span class="mini-stat-value" id="miniCustomerAvg">€0</span>
+                                <span class="mini-stat-value" id="miniCustomerAvg">—</span>
                             </div>
                             <div class="mini-stat">
                                 <span class="mini-stat-label">Miglior cliente</span>
@@ -1653,7 +1736,7 @@
                         <div class="mini-stats-bar">
                             <div class="mini-stat">
                                 <span class="mini-stat-label">Fatturato</span>
-                                <span class="mini-stat-value" id="miniInvoiceTotal">€0</span>
+                                <span class="mini-stat-value" id="miniInvoiceTotal">—</span>
                             </div>
                             <div class="mini-stat">
                                 <span class="mini-stat-label">Fatture</span>
@@ -1661,7 +1744,7 @@
                             </div>
                             <div class="mini-stat">
                                 <span class="mini-stat-label">Media per fattura</span>
-                                <span class="mini-stat-value" id="miniInvoiceAvg">€0</span>
+                                <span class="mini-stat-value" id="miniInvoiceAvg">—</span>
                             </div>
                         </div>
                         <div class="toolbar-actions">
@@ -1700,11 +1783,11 @@
                         <div class="mini-stats-bar">
                             <div class="mini-stat">
                                 <span class="mini-stat-label">Spese</span>
-                                <span class="mini-stat-value" id="miniExpenseTotal">€0</span>
+                                <span class="mini-stat-value" id="miniExpenseTotal">—</span>
                             </div>
                             <div class="mini-stat">
                                 <span class="mini-stat-label">Compensi</span>
-                                <span class="mini-stat-value" id="miniCompensiTotal">€0</span>
+                                <span class="mini-stat-value" id="miniCompensiTotal">—</span>
                             </div>
                             <div class="mini-stat">
                                 <span class="mini-stat-label">Operazioni</span>
@@ -1750,7 +1833,7 @@
                             </div>
                             <div class="mini-stat">
                                 <span class="mini-stat-label">Al mese</span>
-                                <span class="mini-stat-value" id="miniRecurringMonthly">€0</span>
+                                <span class="mini-stat-value" id="miniRecurringMonthly">—</span>
                             </div>
                             <div class="mini-stat">
                                 <span class="mini-stat-label">Interrotte</span>
@@ -1975,6 +2058,127 @@
                     </div>
                 </div>
 
+                <!-- ACTIVITY: lo storico delle modifiche, in sola lettura -->
+                <div id="activity" class="section">
+                    <div class="section-toolbar">
+                        <div class="mini-stats-bar">
+                            <div class="mini-stat">
+                                <span class="mini-stat-label">Voci mostrate</span>
+                                <span class="mini-stat-value" id="activityCount">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="activityMessage" class="wise-message" hidden></div>
+                    <div class="card">
+                        <div class="card-toolbar">
+                            <div class="filter-bar">
+                                <select id="activityEntity" aria-label="Filtra per tipo" onchange="loadActivity()">
+                                <option value="">Tutto</option>
+                                <option value="expense">Spese</option>
+                                <option value="invoice">Fatture</option>
+                                <option value="receipt">Ricevute</option>
+                                <option value="recurring_rule">Ricorrenti</option>
+                                <option value="expense_note">Rimborsi</option>
+                                <option value="tax_profile">Dati fiscali</option>
+                                <option value="wise_movement">Movimenti Wise</option>
+                                <option value="wise_owner_name">Nomi Proprietario</option>
+                                <option value="owner_loan">Prestiti del proprietario</option>
+                            </select>
+                            </div>
+                        </div>
+                        <p class="wise-note">Ogni creazione, modifica e cancellazione resta scritta qui e non si può cambiare né togliere. Le cose eliminate restano nel registro, nascoste.</p>
+                        <div class="table-container">
+                            <table id="activityTable" class="list-table">
+                                <thead>
+                                    <tr>
+                                        <th>Quando</th>
+                                        <th>Chi</th>
+                                        <th>Cosa</th>
+                                        <th>Azione</th>
+                                        <th>Cosa è cambiato</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <button type="button" class="btn btn-secondary" id="activityMore" onclick="loadActivity(true)" hidden>Mostra altre</button>
+                    </div>
+                </div>
+
+                <!-- WISE: movimenti del conto e operazioni col proprietario (solo aziende con la conformità accesa) -->
+                <div id="wise-ledger" class="section">
+                    <div class="section-toolbar">
+                        <div class="mini-stats-bar" id="wlStats">
+                            <div class="mini-stat">
+                                <span class="mini-stat-label">Movimenti</span>
+                                <span class="mini-stat-value">-</span>
+                            </div>
+                        </div>
+                        <div class="toolbar-actions">
+                            <button class="btn btn-secondary" id="wlSyncBtn" onclick="wiseLedgerSync()">Sincronizza</button>
+                        </div>
+                    </div>
+                    <div id="wlMessage" class="wise-message" hidden></div>
+                    <div id="wlBody">
+                        <div class="card">
+                            <div class="card-toolbar">
+                                <div class="filter-bar">
+                                    <select id="wlYear" aria-label="Anno fiscale" onchange="wlChangeYear()"></select>
+                                    <select id="wlScope" aria-label="Quali movimenti" onchange="wlReloadMovements()">
+                                        <option value="all">Tutti i movimenti</option>
+                                        <option value="unclassified">Non classificati</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <p class="wise-note" id="wlNote">I movimenti letti da Wise non si cambiano e non si cancellano: cambia solo il tipo che gli dai, e ogni cambio resta scritto in Activity.</p>
+                            <div class="table-container">
+                                <table id="wlTable" class="list-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Data</th>
+                                            <th>Controparte</th>
+                                            <th>Riferimento</th>
+                                            <th>Tipo</th>
+                                            <th class="num">Importo</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <h2>Operazioni col proprietario</h2>
+                            <p class="wise-note">Per le parti IV e V del Form 5472. Una entrata da un nome «Proprietario» è un conferimento di capitale, una uscita verso di lui è una distribuzione. Conversioni e commissioni non sono mai operazioni col proprietario. I prestiti si segnano a mano, dal tipo del movimento.</p>
+                            <div class="wl-owner-names" id="wlOwnerNames"></div>
+                            <form class="wl-owner-add" id="wlOwnerForm" onsubmit="return wlAddOwner(event)">
+                                <input type="text" id="wlOwnerInput" maxlength="255" autocomplete="off" placeholder="Nome come compare su Wise" aria-label="Nome del proprietario" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-wl-owner">
+                                <button type="submit" class="btn btn-secondary">Segna come Proprietario</button>
+                            </form>
+                            <div id="wlRegister"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FORM 5472: i dati dell'anno per compilare a mano Form 5472 e 1120 pro forma (solo aziende con la conformità accesa) -->
+                <div id="pack-5472" class="section">
+                    <div class="section-toolbar no-print">
+                        <div class="mini-stats-bar" id="pkStats">
+                            <div class="mini-stat">
+                                <span class="mini-stat-label">Stato</span>
+                                <span class="mini-stat-value">-</span>
+                            </div>
+                        </div>
+                        <div class="toolbar-actions">
+                            <select id="pkYear" aria-label="Anno fiscale" onchange="pkChangeYear()"></select>
+                            <button class="btn btn-secondary" onclick="openTaxProfile()">Dati fiscali</button>
+                            <button class="btn btn-secondary" id="pkCsvBtn" onclick="pkDownloadCsv()">Scarica CSV</button>
+                            <button class="btn btn-primary" id="pkPrintBtn" onclick="pkPrint()">Stampa</button>
+                        </div>
+                    </div>
+                    <div id="pkMessage" class="wise-message" hidden></div>
+                    <div id="pkBody"></div>
+                </div>
+
                 <!-- REMINDERS -->
                 <div id="reminders" class="section">
                     <div class="section-toolbar">
@@ -2101,7 +2305,7 @@
                             </div>
                             <div class="mini-stat">
                                 <span class="mini-stat-label">Totale aperto</span>
-                                <span class="mini-stat-value" id="miniNotesTotal">€0</span>
+                                <span class="mini-stat-value" id="miniNotesTotal">—</span>
                             </div>
                             <div class="mini-stat">
                                 <span class="mini-stat-label">Completate</span>
@@ -2715,6 +2919,18 @@
                     <label>Informazioni di pagamento</label>
                     <textarea id="settingsCompanyPayment" rows="3" placeholder="IBAN, coordinate bancarie, etc." autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-settings-company-payment"></textarea>
                 </div>
+                <div class="form-group" id="settingsTaxRow" hidden>
+                    <label>Dati fiscali</label>
+                    <div class="logo-rows"><div class="logo-row logo-row--text">
+                        <div class="logo-row-text">
+                            <strong>EIN, costituzione, proprietario</strong>
+                            <span>Quello che serve al Form 5472 e al pro forma 1120. Moneta base: <b id="settingsBaseCurrency">EUR</b>.</span>
+                        </div>
+                        <div class="logo-row-actions">
+                            <button type="button" class="btn btn-secondary" onclick="openTaxProfile()">Apri</button>
+                        </div>
+                    </div></div>
+                </div>
                 <!-- Logo: si carica e si toglie subito, senza passare da «Salva modifiche». -->
                 <div class="form-group">
                     <label>Logo</label>
@@ -2751,12 +2967,130 @@
         </div>
     </div>
 
+    <!-- DATI FISCALI (Form 5472 / 1120) -->
+    <div id="taxProfileModal" class="modal">
+        <div class="modal-content">
+            <h2>Dati fiscali</h2>
+            <form id="taxProfileForm">
+                <h3>Società</h3>
+                    <div class="form-group">
+                        <label for="tpLegalName">Ragione sociale</label>
+                        <input type="text" id="tpLegalName" maxlength="255" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-tpLegalName">
+                    </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tpEin">EIN</label>
+                        <input type="text" id="tpEin" placeholder="12-3456789" maxlength="10" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-tpEin">
+                    </div>
+                    <div class="form-group">
+                        <label for="tpStateFormation">Stato di costituzione</label>
+                        <input type="text" id="tpStateFormation" placeholder="WY" maxlength="2" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-tpStateFormation">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tpFormationDate">Data di costituzione</label>
+                        <input type="date" id="tpFormationDate"  autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-tpFormationDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="tpFiscalYearEnd">Fine anno fiscale (mese-giorno)</label>
+                        <input type="text" id="tpFiscalYearEnd" placeholder="12-31" maxlength="5" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-tpFiscalYearEnd">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tpActivity">Attività principale</label>
+                        <input type="text" id="tpActivity" maxlength="200" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-tpActivity">
+                    </div>
+                    <div class="form-group">
+                        <label for="tpActivityCode">Codice attività</label>
+                        <input type="text" id="tpActivityCode" placeholder="6 cifre" maxlength="6" inputmode="numeric" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-tpActivityCode">
+                    </div>
+                </div>
+                    <div class="form-group">
+                        <label for="tpAddr1">Indirizzo</label>
+                        <input type="text" id="tpAddr1" maxlength="200" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-tpAddr1">
+                    </div>
+                    <div class="form-group">
+                        <label for="tpAddr2">Indirizzo, seconda riga</label>
+                        <input type="text" id="tpAddr2" maxlength="200" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-tpAddr2">
+                    </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tpCity">Città</label>
+                        <input type="text" id="tpCity" maxlength="100" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-tpCity">
+                    </div>
+                    <div class="form-group">
+                        <label for="tpState">Stato</label>
+                        <input type="text" id="tpState" maxlength="50" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-tpState">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tpZip">CAP</label>
+                        <input type="text" id="tpZip" maxlength="20" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-tpZip">
+                    </div>
+                    <div class="form-group">
+                        <label for="tpCountry">Paese</label>
+                        <input type="text" id="tpCountry" maxlength="60" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-tpCountry">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="tpBaseCurrency">Moneta base</label>
+                    <select id="tpBaseCurrency">
+                        <option value="EUR">EUR (&euro;)</option>
+                        <option value="USD">USD ($)</option>
+                    </select>
+                    <p class="wise-note" id="tpBaseNote"></p>
+                </div>
+                <h3 style="margin-top:20px;">Proprietario</h3>
+                    <div class="form-group">
+                        <label for="tpOwnerName">Nome</label>
+                        <input type="text" id="tpOwnerName" maxlength="255" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-tpOwnerName">
+                    </div>
+                <div class="form-group">
+                    <label for="tpOwnerAddress">Indirizzo</label>
+                    <textarea id="tpOwnerAddress" rows="2" maxlength="500" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-tpOwnerAddress"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tpOwnerCountry">Paese</label>
+                        <input type="text" id="tpOwnerCountry" maxlength="60" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-tpOwnerCountry">
+                    </div>
+                    <div class="form-group">
+                        <label for="tpOwnerFtin">Codice fiscale estero (FTIN)</label>
+                        <input type="text" id="tpOwnerFtin" maxlength="50" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-tpOwnerFtin">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tpReferenceId">ID di riferimento</label>
+                        <input type="text" id="tpReferenceId" maxlength="50" placeholder="Lettere e numeri, sempre lo stesso" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-tpReferenceId">
+                        <button type="button" class="btn btn-secondary" id="tpReferenceUnlock" onclick="unlockTaxReference()" hidden style="margin-top:8px;">Cambia</button>
+                    </div>
+                    <div class="form-group">
+                        <label for="tpOwnership">Quota di possesso (%)</label>
+                        <input type="number" id="tpOwnership" min="0" max="100" step="0.01" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-tpOwnership">
+                    </div>
+                </div>
+                <p class="wise-note" id="tpError" style="color:var(--danger, #d9534f);" hidden></p>
+                <button type="submit" class="btn btn-primary" id="tpSubmit">Salva</button>
+                <button type="button" class="btn btn-secondary" onclick="closeTaxProfile()">Annulla</button>
+            </form>
+        </div>
+    </div>
+
     <script src="config.js"></script>
     <datalist id="accountOptions"></datalist>
     <script src="notes-logic.js"></script>
+    <script src="company-stats.js"></script>
     <script src="company-logo.js"></script>
     <script src="cost-labels.js"></script>
     <script src="period.js"></script>
+    <script src="money.js"></script>
+    <script src="activity.js"></script>
+    <script src="wise-ledger-ui.js"></script>
+    <script src="pack-5472-ui.js"></script>
     <script>
         // ==========================================
         // API CONFIGURATION - RENDER BACKEND
@@ -2770,15 +3104,43 @@
             return (n < 0 ? '-' : '') + symbol + abs;
         }
 
-        // Una spesa (o una regola) nella valuta in cui è stata scritta. `amount` è sempre in euro:
-        // una spesa in dollari tiene i dollari in `amount_original`.
+        // Moneta base dell'azienda attiva: in che valuta sono scritti `amount` di spese e totali
+        // (Scaling Catalyst in EUR, Oakstone Thirteen in USD). Si legge ogni volta dall'azienda attiva.
+        function baseCurrency() {
+            return Money.baseCurrency(companies.find(c => c.id == currentCompanyId));
+        }
+        function baseSymbol() {
+            return Money.symbolOf(baseCurrency());
+        }
+        // Dati fiscali, storico e Activity valgono per Oakstone e per le aziende nuove, non per Scaling Catalyst.
+        // Finché il server non dice di sì (compliance_enabled === true) restano nascosti.
+        function complianceEnabled() {
+            return Money.complianceEnabled(companies.find(c => c.id == currentCompanyId));
+        }
+        function applyComplianceUi() {
+            const on = complianceEnabled();
+            const nav = document.getElementById('navActivity');
+            if (nav) nav.hidden = !on;
+            const navWise = document.getElementById('navWiseLedger');
+            if (navWise) navWise.hidden = !on;
+            const navPack = document.getElementById('navPack5472');
+            if (navPack) navPack.hidden = !on;
+            const row = document.getElementById('settingsTaxRow');
+            if (row) row.hidden = !on;
+            const active = document.querySelector('.section.active');
+            if (!on && active && (active.id === 'activity' || active.id === 'wise-ledger' || active.id === 'pack-5472')) showSection('dashboard', document.querySelector('.sidebar-nav-item'));
+        }
+        function formatMoney(amount) {
+            return formatCurrency(amount, baseSymbol());
+        }
+
+        // Una spesa (o una regola) nella valuta in cui è stata scritta. `amount` è nella moneta base:
+        // una spesa scritta in un'altra valuta tiene la cifra scritta in `amount_original`.
         function writtenAmount(item) {
-            const cur = (item && item.currency) || 'EUR';
-            const original = item && item.amount_original != null ? parseFloat(item.amount_original) : null;
-            return { cur, value: cur !== 'EUR' && original != null ? original : parseFloat(item.amount) };
+            return Money.written(item, baseCurrency());
         }
         function formatIn(amount, cur) {
-            return formatCurrency(amount, currencySymbols[cur] || '\u20AC');
+            return formatCurrency(amount, currencySymbols[cur] || baseSymbol());
         }
 
         function formatCurrencyShort(amount, symbol = '\u20AC') {
@@ -2958,6 +3320,7 @@
 
         // Initialize
         document.addEventListener('DOMContentLoaded', async function() {
+            captureEmptyStats();
             renderIcons();
             await initApp();
             setupInvoiceDate();
@@ -3008,7 +3371,7 @@
 
             // Currency change handler
             document.getElementById('invoiceCurrency').addEventListener('change', function() {
-                const symbol = currencySymbols[this.value] || '\u20AC';
+                const symbol = currencySymbols[this.value] || baseSymbol();
                 document.getElementById('currencySymbol').textContent = symbol;
             });
 
@@ -3146,8 +3509,7 @@
             if (!inv) return;
             openInvoiceModal();
             document.getElementById('invoiceCustomer').value = inv.customer_id || inv.customerId || '';
-            document.getElementById('invoiceCurrency').value = inv.currency || 'EUR';
-            document.getElementById('currencySymbol').textContent = currencySymbols[inv.currency] || '€';
+            setInvoiceCurrency(inv.currency || baseCurrency());
             const container = document.getElementById('invoiceItemsContainer');
             container.innerHTML = '';
             const items = Array.isArray(inv.items) ? inv.items : (typeof inv.items === 'string' ? JSON.parse(inv.items) : []);
@@ -3225,7 +3587,7 @@
             moveNavIndicator(btn);
 
             // Update main header title
-            const titles = { dashboard: 'Dashboard', invoices: 'Fatture', customers: 'Clienti', expenses: 'Movimenti', recurring: 'Ricorrenti', reminders: 'Scadenze', notes: 'Note', 'expense-notes': 'Rimborsi', payments: 'Pagamenti', mail: 'Email', inbox: 'Posta', reports: 'Report', companies: 'Aziende' };
+            const titles = { dashboard: 'Dashboard', invoices: 'Fatture', customers: 'Clienti', expenses: 'Movimenti', recurring: 'Ricorrenti', reminders: 'Scadenze', notes: 'Note', 'expense-notes': 'Rimborsi', payments: 'Pagamenti', 'wise-ledger': 'Wise', 'pack-5472': 'Form 5472', mail: 'Email', inbox: 'Posta', reports: 'Report', activity: 'Activity', companies: 'Aziende' };
             document.getElementById('mainHeaderTitle').textContent = titles[sectionId] || sectionId;
             renderPeriodBar(sectionId);
 
@@ -3239,6 +3601,8 @@
                 checkReminders();
             } else if (sectionId === 'reports') {
                 generateReports();
+            } else if (sectionId === 'activity') {
+                if (complianceEnabled()) loadActivity();
             } else if (sectionId === 'customers') {
                 loadCustomers();
             } else if (sectionId === 'invoices') {
@@ -3257,6 +3621,10 @@
                 loadExpenseNotes();
             } else if (sectionId === 'payments') {
                 loadPayments();
+            } else if (sectionId === 'wise-ledger') {
+                if (complianceEnabled()) loadWiseLedger();
+            } else if (sectionId === 'pack-5472') {
+                if (complianceEnabled()) loadPack5472();
             } else if (sectionId === 'mail') {
                 loadMail();
             } else if (sectionId === 'inbox') {
@@ -3838,16 +4206,20 @@ att.hidden = !(m.attachments && m.attachments.length);
             showTableSkeleton('expenseNotesTable', 6);
             showTableSkeleton('remindersTable', 5);
             showTableSkeleton('notesTable', 4);
+            const loadingFor = currentCompanyId;
             try {
-                [customers, invoices, expenses, reminders, expenseNotes, notes, recurringRules] = await Promise.all([
-                    apiCall('GET', `/companies/${currentCompanyId}/customers`),
-                    apiCall('GET', `/companies/${currentCompanyId}/invoices`),
-                    apiCall('GET', `/companies/${currentCompanyId}/expenses`),
-                    apiCall('GET', `/companies/${currentCompanyId}/reminders`),
-                    apiCall('GET', `/companies/${currentCompanyId}/expense-notes`),
-                    apiCall('GET', `/companies/${currentCompanyId}/notes`),
-                    apiCall('GET', `/companies/${currentCompanyId}/recurring`)
+                const loaded = await Promise.all([
+                    apiCall('GET', `/companies/${loadingFor}/customers`),
+                    apiCall('GET', `/companies/${loadingFor}/invoices`),
+                    apiCall('GET', `/companies/${loadingFor}/expenses`),
+                    apiCall('GET', `/companies/${loadingFor}/reminders`),
+                    apiCall('GET', `/companies/${loadingFor}/expense-notes`),
+                    apiCall('GET', `/companies/${loadingFor}/notes`),
+                    apiCall('GET', `/companies/${loadingFor}/recurring`)
                 ]);
+                // Se nel frattempo si è cambiata azienda, questi dati sono dell'altra: si buttano.
+                if (loadingFor !== currentCompanyId) return;
+                [customers, invoices, expenses, reminders, expenseNotes, notes, recurringRules] = loaded;
                 customers = customers || [];
                 invoices = invoices || [];
                 expenses = expenses || [];
@@ -3862,7 +4234,40 @@ att.hidden = !(m.attachments && m.attachments.length);
             refreshInboxNav();
         }
 
+        // Cambiando azienda non deve restare niente dell'altra: dati, cache e viste si svuotano subito,
+        // prima che arrivino quelli nuovi (e moneta base e simboli seguono la nuova azienda).
+        function resetCompanyState() {
+            customers = []; invoices = []; expenses = []; reminders = []; notes = []; expenseNotes = []; recurringRules = [];
+            compensi = [];
+            wiseEnabled = true; wiseData = null;
+            mailData = null;
+            inboxState = { enabled: false, address: null }; inboxUnread = { count: 0, uids: [] }; inboxKnownUnread = null;
+            taxProfileData = null;
+            activityState = { rows: [], loading: false, done: false };
+            wlState = wlEmptyState();
+            pkState = pkEmptyState();
+            clearCompanyStats();
+        }
+
+        // Numeri e righe delle pagine per azienda: al cambio azienda tornano vuoti subito,
+        // senza aspettare che arrivino i dati nuovi (niente avanzi dell'azienda di prima).
+        const COMPANY_STAT_SELECTOR = '.mini-stat-value, #dashboard .stat-card .value, #dashboard .stat-trend';
+        const COMPANY_TABLES = ['customersTable', 'invoicesTable', 'expensesTable', 'remindersTable', 'recurringTable', 'notesTable', 'expenseNotesTable'];
+        function captureEmptyStats() {
+            document.querySelectorAll(COMPANY_STAT_SELECTOR).forEach(el => { el.dataset.empty = el.innerHTML; });
+        }
+        function clearCompanyStats() {
+            document.querySelectorAll(COMPANY_STAT_SELECTOR).forEach(el => {
+                if (el.dataset.empty !== undefined) el.innerHTML = el.dataset.empty;
+            });
+            COMPANY_TABLES.forEach(id => {
+                const body = document.querySelector('#' + id + ' tbody');
+                if (body) body.innerHTML = '';
+            });
+        }
+
         async function selectCompany(companyId) {
+            if (companyId != currentCompanyId) resetCompanyState();
             currentCompanyId = companyId;
             localStorage.setItem('currentCompanyId', companyId);
 
@@ -3887,9 +4292,16 @@ att.hidden = !(m.attachments && m.attachments.length);
             generateReports();
             checkReminders();
             checkNotesAlert();
+            // La sezione aperta in questo momento si ridisegna con la nuova azienda.
+            const active = document.querySelector('.section.active');
+            if (active && active.id === 'activity' && complianceEnabled()) loadActivity();
+            if (active && active.id === 'wise-ledger' && complianceEnabled()) loadWiseLedger();
+            if (active && active.id === 'pack-5472' && complianceEnabled()) loadPack5472();
+            if (active && active.id === 'recurring') loadRecurring();
         }
 
         function updateCompanyDisplay() {
+            applyComplianceUi();
             const company = companies.find(c => c.id == currentCompanyId);
             const selectedEl = document.getElementById('selectedCompany');
             const nameEl = document.getElementById('currentCompanyName');
@@ -4003,6 +4415,8 @@ att.hidden = !(m.attachments && m.attachments.length);
                     if (currentCompanyId == companyId) {
                         currentCompanyId = companies.length > 0 ? companies[0].id : null;
                         localStorage.setItem('currentCompanyId', currentCompanyId);
+                        resetCompanyState();
+                        if (currentCompanyId) await loadAllData();
                     }
                     loadCompanies();
                     updateCompanyDisplay();
@@ -4025,6 +4439,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             const company = companies.find(c => c.id == currentCompanyId);
             if (!company) return;
 
+            document.getElementById('settingsBaseCurrency').textContent = Money.baseCurrency(company);
             document.getElementById('settingsCompanyName').value = company.name || '';
             document.getElementById('settingsCompanyAddress').value = company.address || '';
             document.getElementById('settingsCompanyEmail').value = company.email || '';
@@ -4104,6 +4519,527 @@ att.hidden = !(m.attachments && m.attachments.length);
             }
         }
 
+
+        // ============= DATI FISCALI (Form 5472 / 1120) =============
+        let taxProfileData = null;     // { exists, base_currency, profile }
+        let taxRefUnlocked = false;    // l'ID di riferimento già scritto si cambia solo con una scelta esplicita
+
+        const TAX_FIELDS = {
+            legal_name: 'tpLegalName', ein: 'tpEin', state_of_formation: 'tpStateFormation', formation_date: 'tpFormationDate',
+            fiscal_year_end: 'tpFiscalYearEnd', business_activity: 'tpActivity', business_activity_code: 'tpActivityCode',
+            address_line1: 'tpAddr1', address_line2: 'tpAddr2', city: 'tpCity', state: 'tpState', postal_code: 'tpZip', country: 'tpCountry',
+            owner_name: 'tpOwnerName', owner_address: 'tpOwnerAddress', owner_country: 'tpOwnerCountry', owner_ftin: 'tpOwnerFtin',
+            reference_id: 'tpReferenceId', ownership_percent: 'tpOwnership'
+        };
+
+        // La moneta base si sceglie quando l'azienda è ancora vuota: poi le cifre scritte non si rigirano.
+        function companyHasRecords() {
+            return expenses.length > 0 || invoices.length > 0 || recurringRules.length > 0;
+        }
+
+        function fillTaxProfile(data) {
+            const p = data.profile || {};
+            Object.entries(TAX_FIELDS).forEach(([field, id]) => {
+                document.getElementById(id).value = p[field] == null ? '' : p[field];
+            });
+            const locked = !!(data.exists && p.reference_id);
+            taxRefUnlocked = false;
+            document.getElementById('tpReferenceId').disabled = locked;
+            document.getElementById('tpReferenceUnlock').hidden = !locked;
+            const base = document.getElementById('tpBaseCurrency');
+            base.value = data.base_currency || 'EUR';
+            const frozen = companyHasRecords();
+            base.disabled = frozen;
+            document.getElementById('tpBaseNote').textContent = frozen
+                ? 'Ci sono già spese o fatture scritte in questa moneta: non si cambia più.'
+                : 'In questa moneta sono scritte spese, totali e report. Si sceglie ora, a azienda vuota.';
+            const err = document.getElementById('tpError');
+            err.hidden = true; err.textContent = '';
+        }
+
+        function unlockTaxReference() {
+            if (!confirm('L\'ID di riferimento deve restare lo stesso ogni anno. Vuoi davvero cambiarlo?')) return;
+            taxRefUnlocked = true;
+            document.getElementById('tpReferenceId').disabled = false;
+            document.getElementById('tpReferenceUnlock').hidden = true;
+            document.getElementById('tpReferenceId').focus();
+        }
+
+        async function openTaxProfile() {
+            if (!currentCompanyId || !complianceEnabled()) return;
+            const companyId = currentCompanyId;
+            try {
+                const data = await apiCall('GET', `/companies/${companyId}/tax-profile`);
+                if (companyId !== currentCompanyId) return;
+                taxProfileData = data;
+                fillTaxProfile(data);
+                document.getElementById('taxProfileModal').classList.add('active');
+            } catch (e) {
+                showToast('Dati fiscali non caricati: ' + e.message, 'error');
+            }
+        }
+
+        function closeTaxProfile() {
+            document.getElementById('taxProfileModal').classList.remove('active');
+        }
+
+        document.getElementById('taxProfileForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const companyId = currentCompanyId;
+            if (!companyId) return;
+            const err = document.getElementById('tpError');
+            err.hidden = true;
+            const body = {};
+            Object.entries(TAX_FIELDS).forEach(([field, id]) => {
+                const el = document.getElementById(id);
+                if (field === 'reference_id' && el.disabled) return; // bloccato: resta com'è
+                body[field] = el.value;
+            });
+            if (taxRefUnlocked) body.confirm_reference_id_change = true;
+            try {
+                const wantedBase = document.getElementById('tpBaseCurrency').value;
+                const company = companies.find(c => c.id == companyId);
+                if (!document.getElementById('tpBaseCurrency').disabled && company && Money.baseCurrency(company) !== wantedBase) {
+                    const updated = await apiCall('PUT', `/companies/${companyId}/base-currency`, { base_currency: wantedBase });
+                    const i = companies.findIndex(c => c.id == companyId);
+                    if (i >= 0) companies[i] = Object.assign({}, companies[i], updated);
+                    document.getElementById('settingsBaseCurrency').textContent = Money.baseCurrency(companies[i]);
+                    loadExpenses(); loadInvoices(); loadRecurring(); updateDashboard(); generateReports();
+                }
+                const data = await apiCall('PUT', `/companies/${companyId}/tax-profile`, body);
+                if (companyId !== currentCompanyId) return;
+                taxProfileData = data;
+                closeTaxProfile();
+                showToast('Dati fiscali salvati', 'success');
+                const act = document.querySelector('.section.active');
+                if (act && act.id === 'pack-5472') loadPack5472();
+            } catch (ex) {
+                err.textContent = ex.message;
+                err.hidden = false;
+            }
+        });
+
+
+        // ============= FORM 5472: pacchetto dati dell'anno =============
+        // Il server mette in fila i campi dei moduli (Form 1120 pro forma e Form 5472, parte per parte); qui si mostrano,
+        // si stampano e si scaricano in CSV. Niente si scrive da qui: i dati si correggono nei Dati fiscali e nella pagina Wise.
+        function pkEmptyState() { return { year: null, pack: null }; }
+        let pkState = pkEmptyState();
+
+        function pkMessage(text, isError) {
+            const msg = document.getElementById('pkMessage');
+            msg.textContent = text;
+            msg.classList.toggle('is-error', !!isError);
+            msg.hidden = false;
+            document.getElementById('pkBody').hidden = true;
+            ['pkCsvBtn', 'pkPrintBtn', 'pkYear'].forEach(id => { document.getElementById(id).hidden = true; });
+        }
+
+        async function loadPack5472(year) {
+            if (!currentCompanyId || !complianceEnabled()) return;
+            const companyId = currentCompanyId;
+            const wanted = year != null ? year : pkState.year;
+            let pack;
+            try {
+                pack = await apiCall('GET', `/companies/${companyId}/form-5472-pack${wanted != null ? '?year=' + wanted : ''}`);
+            } catch (e) {
+                if (companyId !== currentCompanyId) return;
+                pkMessage('Non riesco a preparare il pacchetto: ' + e.message, true);
+                return;
+            }
+            if (companyId !== currentCompanyId) return;
+            pkState.pack = pack;
+            pkState.year = pack.fiscal_year;
+            document.getElementById('pkMessage').hidden = true;
+            document.getElementById('pkBody').hidden = false;
+            ['pkCsvBtn', 'pkPrintBtn', 'pkYear'].forEach(id => { document.getElementById(id).hidden = false; });
+            document.getElementById('pkYear').innerHTML = (pack.years || [pack.fiscal_year]).map(y => `<option value="${y}"${y === pack.fiscal_year ? ' selected' : ''}>Anno ${y}</option>`).join('');
+            renderPack5472();
+        }
+
+        function pkChangeYear() {
+            loadPack5472(parseInt(document.getElementById('pkYear').value, 10));
+        }
+
+        function pkFix(target) {
+            if (target === 'tax-profile') return openTaxProfile();
+            if (target === 'wise-ledger') return showSection('wise-ledger', document.getElementById('navWiseLedger'));
+        }
+
+        function renderPack5472() {
+            const pack = pkState.pack;
+            if (!pack) return;
+            const U = Pack5472Ui;
+            const r = pack.readiness;
+            document.getElementById('pkStats').innerHTML = `
+                <div class="mini-stat"><span class="mini-stat-label">Da sistemare</span><span class="mini-stat-value${r.errors ? ' is-pending' : ''}">${r.errors}</span></div>
+                <div class="mini-stat"><span class="mini-stat-label">Da controllare</span><span class="mini-stat-value">${r.warnings}</span></div>
+                <div class="mini-stat"><span class="mini-stat-label">Scadenza</span><span class="mini-stat-value">${escapeHtml(U.dayIt(pack.due_date) || '-')}</span></div>`;
+
+            const fixLabel = { 'tax-profile': 'Apri i dati fiscali', 'wise-ledger': 'Vai a Wise' };
+            const checks = pack.checks.slice().sort((a, b) => ({ error: 0, warning: 1, ok: 2 }[a.level] - { error: 0, warning: 1, ok: 2 }[b.level]));
+            const checksHtml = checks.map(c => `<li class="pk-check is-${c.level}">
+                <span class="pk-tag">${escapeHtml(U.levelLabel(c.level))}</span>
+                <span class="pk-check-body">${escapeHtml(c.label)}${c.detail ? `<small>${escapeHtml(c.detail)}</small>` : ''}</span>
+                ${c.fix ? `<button type="button" class="pk-fix" onclick="pkFix('${c.fix}')">${fixLabel[c.fix]}</button>` : ''}
+            </li>`).join('');
+
+            const fieldRow = f => {
+                let value;
+                if (f.value != null) value = `<strong>${escapeHtml(f.value)}</strong>`;
+                else if (f.manual) value = '<span class="pk-manual">Da compilare a mano</span>';
+                else if (f.optional) value = '<span class="pk-optional">Facoltativo — vuoto</span>';
+                else value = '<span class="pk-missing">MANCANTE</span>';
+                return `<tr><th>${escapeHtml(f.label)}</th><td>${value}${f.hint ? `<small>${escapeHtml(f.hint)}</small>` : ''}</td></tr>`;
+            };
+            const tableHtml = t => `<h3 class="pk-table-title">${escapeHtml(t.title)}</h3>
+                <div class="table-container"><table class="list-table"><thead><tr>${t.columns.map(c => `<th class="${c.kind === 'money' || c.kind === 'rate' || c.kind === 'int' ? 'num' : ''}">${escapeHtml(c.label)}</th>`).join('')}</tr></thead><tbody>
+                ${t.rows.length ? t.rows.map(row => `<tr>${t.columns.map(c => `<td class="${c.kind === 'money' || c.kind === 'rate' || c.kind === 'int' ? 'num' : ''}">${escapeHtml(U.cellText(row[c.key], c.kind))}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${t.columns.length}" class="empty-state">Nessuno in questo anno fiscale.</td></tr>`}
+                </tbody></table></div>
+                ${t.total != null ? `<p class="pk-total">Totale: <strong>${escapeHtml(U.cellText(t.total, 'money'))} ${escapeHtml(pack.base_currency)}</strong></p>` : ''}`;
+            const partsHtml = pack.parts.map(p => `<div class="card pk-part">
+                <h2>${escapeHtml(p.title)}</h2>
+                ${p.intro ? `<p class="wise-note">${escapeHtml(p.intro)}</p>` : ''}
+                ${p.fields.length ? `<table class="pk-fields"><tbody>${p.fields.map(fieldRow).join('')}</tbody></table>` : ''}
+                ${p.tables.map(tableHtml).join('')}
+            </div>`).join('');
+
+            document.getElementById('pkBody').innerHTML = `
+                <div class="pk-head">
+                    <h2>${escapeHtml(pack.company.name)} — anno fiscale ${pack.fiscal_year}</h2>
+                    <p>Dal ${escapeHtml(U.dayIt(pack.period.start))} al ${escapeHtml(U.dayIt(pack.period.end))} · importi in ${escapeHtml(pack.base_currency)} · preparato il ${escapeHtml(new Date(pack.generated_at).toLocaleDateString('it-IT'))}. I dati sono nell'ordine dei moduli, da ricopiare a mano.</p>
+                </div>
+                <div class="pk-status ${r.ready ? 'is-ready' : 'is-blocked'}" role="status">${escapeHtml(U.summaryText(pack))}</div>
+                <div class="card"><h2>Controlli di completezza</h2><ul class="pk-checks">${checksHtml}</ul></div>
+                ${partsHtml}`;
+        }
+
+        function pkPrint() { window.print(); }
+
+        function pkDownloadCsv() {
+            const pack = pkState.pack;
+            if (!pack) return;
+            const blob = new Blob([Pack5472Ui.toCsv(pack)], { type: 'text/csv;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = Pack5472Ui.csvFileName(pack);
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+
+        // ============= WISE: movimenti del conto e operazioni col proprietario =============
+        // I movimenti li legge il server da Wise e non si cambiano; qui si dà solo il tipo a ognuno.
+        function wlEmptyState() {
+            return { status: null, year: null, items: [], total: 0, owners: [], register: null, retried: false };
+        }
+        let wlState = wlEmptyState();
+
+        function wlMessage(text, isError) {
+            const msg = document.getElementById('wlMessage');
+            msg.textContent = text;
+            msg.classList.toggle('is-error', !!isError);
+            msg.hidden = false;
+            document.getElementById('wlBody').hidden = true;
+            document.getElementById('wlSyncBtn').hidden = true;
+        }
+
+        async function loadWiseLedger() {
+            if (!currentCompanyId || !complianceEnabled()) return;
+            const companyId = currentCompanyId;
+            let status;
+            try {
+                status = await apiCall('GET', `/companies/${companyId}/wise-ledger/status`);
+            } catch (e) {
+                if (companyId !== currentCompanyId) return;
+                wlMessage('Non riesco a leggere Wise: ' + e.message, true);
+                return;
+            }
+            if (companyId !== currentCompanyId) return;
+            wlState.status = status;
+            if (!status || !status.available) {
+                const name = (status && status.company_name) || (companies.find(c => c.id == companyId) || {}).name || 'questa azienda';
+                const needs = status && status.needs;
+                wlMessage(`Collega il Wise di ${name}. Serve il token di Wise di questa azienda sul server di Numbers (variabile ${needs ? needs.token_var : 'WISE_API_TOKEN_' + companyId}), e il profilo business se ne ha più d\'uno (${needs ? needs.profile_var : 'WISE_PROFILE_ID_' + companyId}). Il Wise di un\'altra azienda non si usa mai qui.`);
+                document.getElementById('wlStats').innerHTML = '<div class="mini-stat"><span class="mini-stat-label">Movimenti</span><span class="mini-stat-value">-</span></div>';
+                return;
+            }
+            document.getElementById('wlMessage').hidden = true;
+            document.getElementById('wlBody').hidden = false;
+            document.getElementById('wlSyncBtn').hidden = false;
+            const yearSel = document.getElementById('wlYear');
+            const years = status.years && status.years.length ? status.years : [status.current_year];
+            if (!years.includes(wlState.year)) wlState.year = status.current_year;
+            yearSel.innerHTML = years.map(y => `<option value="${y}"${y === wlState.year ? ' selected' : ''}>Anno ${y}</option>`).join('');
+            await Promise.all([wlLoadOwners(), wlLoadMovements(), wlLoadRegister()]);
+            if (companyId !== currentCompanyId) return;
+            renderWiseLedger();
+            // La prima volta il server sta ancora leggendo il conto: si riguarda una volta sola dopo qualche secondo.
+            if (status.count === 0 && !wlState.retried) {
+                wlState.retried = true;
+                setTimeout(() => {
+                    const active = document.querySelector('.section.active');
+                    if (active && active.id === 'wise-ledger' && companyId === currentCompanyId) loadWiseLedger();
+                }, 4000);
+            }
+        }
+
+        async function wlLoadOwners() {
+            const r = await apiCall('GET', `/companies/${currentCompanyId}/wise-ledger/owner-names`);
+            wlState.owners = (r && r.names) || [];
+        }
+        async function wlLoadMovements() {
+            const scope = document.getElementById('wlScope').value;
+            const r = await apiCall('GET', `/companies/${currentCompanyId}/wise-ledger/movements?year=${wlState.year}${scope === 'unclassified' ? '&unclassified=1' : ''}`);
+            wlState.items = (r && r.items) || [];
+            wlState.total = (r && r.total) || 0;
+        }
+        async function wlLoadRegister() {
+            wlState.register = await apiCall('GET', `/companies/${currentCompanyId}/wise-ledger/owner-register?year=${wlState.year}`);
+        }
+
+        function wlChangeYear() {
+            wlState.year = parseInt(document.getElementById('wlYear').value, 10);
+            wlReloadAll();
+        }
+        async function wlReloadAll() {
+            const companyId = currentCompanyId;
+            try { await Promise.all([wlLoadMovements(), wlLoadRegister()]); }
+            catch (e) { showToast('Non riesco ad aggiornare: ' + e.message, 'error'); return; }
+            if (companyId === currentCompanyId) renderWiseLedger();
+        }
+        async function wlReloadMovements() {
+            const companyId = currentCompanyId;
+            try { await wlLoadMovements(); }
+            catch (e) { showToast('Non riesco ad aggiornare: ' + e.message, 'error'); return; }
+            if (companyId === currentCompanyId) renderWiseLedger();
+        }
+
+        async function wiseLedgerSync() {
+            if (!currentCompanyId) return;
+            const companyId = currentCompanyId;
+            const btn = document.getElementById('wlSyncBtn');
+            btn.disabled = true;
+            try {
+                const r = await apiCall('POST', `/companies/${companyId}/wise-ledger/sync`, {});
+                showToast(r.added ? `Letti ${r.added} movimenti nuovi` : 'Nessun movimento nuovo', 'success');
+            } catch (e) {
+                showToast(e.message, 'error');
+            } finally {
+                btn.disabled = false;
+            }
+            if (companyId === currentCompanyId) loadWiseLedger();
+        }
+
+        function wlBaseMoney(n) { return formatMoney(n); }
+
+        function renderWiseLedger() {
+            const base = (wlState.status && wlState.status.base_currency) || baseCurrency();
+            const classes = (wlState.status && wlState.status.classes) || [];
+            const labelOf = key => (classes.find(c => c.key === key) || {}).label || '';
+            const unclassified = wlState.items.filter(WiseLedgerUi.needsAttention).length;
+            const last = wlState.status && wlState.status.last_imported_at ? new Date(wlState.status.last_imported_at).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+            const syncErr = wlState.status && wlState.status.sync && wlState.status.sync.error;
+            document.getElementById('wlStats').innerHTML = `
+                <div class="mini-stat"><span class="mini-stat-label">Movimenti letti</span><span class="mini-stat-value">${wlState.status.count}</span></div>
+                <div class="mini-stat"><span class="mini-stat-label">Da classificare (anno)</span><span class="mini-stat-value${wlState.register && unclassified ? ' is-pending' : ''}">${document.getElementById('wlScope').value === 'unclassified' ? wlState.total : unclassified}</span></div>
+                <div class="mini-stat"><span class="mini-stat-label">Ultima lettura</span><span class="mini-stat-value">${escapeHtml(last)}</span></div>`;
+            document.getElementById('wlNote').textContent = syncErr
+                ? 'Wise non ha lasciato leggere il conto: ' + syncErr + ' I movimenti già letti restano qui sotto.'
+                : 'I movimenti letti da Wise non si cambiano e non si cancellano: cambia solo il tipo che gli dai, e ogni cambio resta scritto in Activity.';
+
+            const tbody = document.querySelector('#wlTable tbody');
+            if (wlState.items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="empty-state">${wlState.status.count === 0 ? 'Sto leggendo il conto Wise… se non compare niente, premi Sincronizza.' : 'Nessun movimento da mostrare.'}</td></tr>`;
+            } else {
+                const ownerKeys = new Set(wlState.owners.map(o => o.name.toLowerCase()));
+                tbody.innerHTML = wlState.items.map(m => {
+                    const opts = WiseLedgerUi.optionsFor(m, classes);
+                    const cur = m.effective.key;
+                    const select = `<select aria-label="Tipo del movimento" onchange="wlClassify(${m.id}, this.value)">
+                        <option value=""${cur ? '' : ' selected'}>Non classificato</option>
+                        ${opts.map(c => `<option value="${c.key}"${c.key === cur ? ' selected' : ''}>${escapeHtml(c.label)}</option>`).join('')}
+                    </select>`;
+                    const note = WiseLedgerUi.effectiveNote(m);
+                    const canMark = m.kind !== 'conversione' && m.kind !== 'commissione' && m.counterparty && !ownerKeys.has(m.counterparty.toLowerCase());
+                    const sign = m.direction === 'out' ? '−' : '+';
+                    const fx = WiseLedgerUi.fxNote(m);
+                    const orig = m.currency !== m.base_currency ? `${wiseMoney(m.amount, m.currency)} · ` : '';
+                    return `<tr>
+                        <td>${escapeHtml(WiseLedgerUi.dayIt(m.day))}</td>
+                        <td>${escapeHtml(m.counterparty || WiseLedgerUi.kindLabel(m.kind))}${canMark ? `<button type="button" class="wl-link" onclick="wlMarkOwner(${m.id})">Proprietario</button>` : ''}<span class="num-sub">${escapeHtml(WiseLedgerUi.kindLabel(m.kind))}</span></td>
+                        <td>${escapeHtml(m.reference || '')}</td>
+                        <td class="${cur ? '' : 'wl-attn'}">${select}${note ? `<span class="num-sub">${escapeHtml(note)}</span>` : ''}</td>
+                        <td class="num"><strong>${sign}${wlBaseMoney(m.base_amount)}</strong>${(orig || fx) ? `<span class="num-sub">${escapeHtml(orig + fx)}</span>` : ''}</td>
+                    </tr>`;
+                }).join('');
+            }
+
+            // Nomi «Proprietario»
+            document.getElementById('wlOwnerNames').innerHTML = wlState.owners.length
+                ? wlState.owners.map(o => `<span class="wl-chip">${escapeHtml(o.name)}<button type="button" aria-label="Togli ${escapeHtml(o.name)}" onclick="wlRemoveOwner(${o.id})">×</button></span>`).join('')
+                : '<p class="wise-note">Nessun nome «Proprietario» ancora: scrivi qui sotto il nome con cui lui compare su Wise.</p>';
+
+            renderWlRegister(base, labelOf);
+        }
+
+        function renderWlRegister(base, labelOf) {
+            const r = wlState.register;
+            const box = document.getElementById('wlRegister');
+            if (!r) { box.innerHTML = ''; return; }
+            const t = r.totals;
+            const total = (label, value) => `<div class="wl-total"><span>${label}</span><strong>${wlBaseMoney(value)}</strong></div>`;
+            const group = (title, rows) => `<div class="wl-group"><h3>${title}</h3>
+                <div class="table-container"><table class="list-table"><thead><tr><th>Data</th><th>Controparte</th><th>Riferimento</th><th class="num">Importo</th></tr></thead><tbody>
+                ${rows.length ? rows.map(x => `<tr>
+                    <td>${escapeHtml(WiseLedgerUi.dayIt(x.date))}</td>
+                    <td>${escapeHtml(x.counterparty || '')}</td>
+                    <td>${escapeHtml(x.reference || '')}</td>
+                    <td class="num"><strong>${wlBaseMoney(x.amount_base)}</strong><span class="num-sub">${escapeHtml((x.original_currency !== base ? wiseMoney(x.original_amount, x.original_currency) + ' · ' : '') + WiseLedgerUi.fxNote({ fx_rate: x.fx_rate, fx_source: x.fx_source, fx_rate_date: x.fx_rate_date, currency: x.original_currency, base_currency: base }))}</span></td>
+                </tr>`).join('') : '<tr><td colspan="4" class="empty-state">Nessuno in questo anno fiscale.</td></tr>'}
+                </tbody></table></div></div>`;
+            const check = r.loan_check;
+            const checkText = check.expected_closing == null ? 'Scrivi il saldo iniziale per far tornare i conti del prestito.'
+                : check.difference == null ? `Saldo finale atteso: ${wlBaseMoney(check.expected_closing)} (iniziale + presi − dati).`
+                : check.difference === 0 ? 'I conti tornano: saldo iniziale + presi − dati = saldo finale.'
+                : `Non tornano: saldo finale atteso ${wlBaseMoney(check.expected_closing)}, scritto ${wlBaseMoney(t.loan_closing_balance)} (differenza ${wlBaseMoney(check.difference)}).`;
+            const val = v => v == null ? '' : String(v).replace('.', ',');
+            box.innerHTML = `
+                <p class="wise-note">Anno fiscale ${r.fiscal_year}: dal ${WiseLedgerUi.dayIt(r.from)} al ${WiseLedgerUi.dayIt(r.to)}. Importi in ${escapeHtml(base)}.</p>
+                <div class="wl-totals">
+                    ${total('Conferimenti di capitale', t.contributions)}
+                    ${total('Distribuzioni', t.distributions)}
+                    ${total('Prestiti presi dal proprietario', t.loans_received)}
+                    ${total('Prestiti rimborsati', t.loans_repaid)}
+                </div>
+                <form class="wl-loan" onsubmit="return wlSaveLoan(event)">
+                    <label>Saldo iniziale prestiti<input type="text" inputmode="decimal" id="wlLoanOpening" value="${escapeHtml(val(t.loan_opening_balance))}" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-wl-loan-open"></label>
+                    <label>Saldo finale prestiti<input type="text" inputmode="decimal" id="wlLoanClosing" value="${escapeHtml(val(t.loan_closing_balance))}" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-wl-loan-close"></label>
+                    <label>Interessi dell'anno<input type="text" inputmode="decimal" id="wlLoanInterest" value="${escapeHtml(val(t.loan_interest))}" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-wl-loan-int"></label>
+                    <button type="submit" class="btn btn-secondary">Salva saldi</button>
+                </form>
+                <p class="wl-check${check.difference ? ' is-off' : ''}">${escapeHtml(checkText)}</p>
+                ${group('Conferimenti di capitale', r.contributions)}
+                ${group('Distribuzioni', r.distributions)}
+                ${group('Prestiti presi dal proprietario', r.loans_received)}
+                ${group('Prestiti rimborsati al proprietario', r.loans_repaid)}`;
+        }
+
+        async function wlClassify(id, key) {
+            const companyId = currentCompanyId;
+            try {
+                await apiCall('PUT', `/companies/${companyId}/wise-ledger/movements/${id}/classify`, { class: key || null });
+            } catch (e) {
+                showToast(e.message, 'error');
+            }
+            if (companyId === currentCompanyId) wlReloadAll();
+        }
+
+        async function wlMarkOwner(id) {
+            const m = wlState.items.find(x => x.id === id);
+            if (!m || !m.counterparty) return;
+            if (!confirm(`Segnare «${m.counterparty}» come Proprietario? Le entrate da lui diventano conferimenti di capitale, le uscite verso di lui distribuzioni.`)) return;
+            await wlPostOwner(m.counterparty);
+        }
+        async function wlAddOwner(ev) {
+            ev.preventDefault();
+            const input = document.getElementById('wlOwnerInput');
+            if (!input.value.trim()) return false;
+            await wlPostOwner(input.value);
+            input.value = '';
+            return false;
+        }
+        async function wlPostOwner(name) {
+            const companyId = currentCompanyId;
+            try {
+                await apiCall('POST', `/companies/${companyId}/wise-ledger/owner-names`, { name });
+                await wlLoadOwners();
+            } catch (e) { showToast(e.message, 'error'); return; }
+            if (companyId === currentCompanyId) wlReloadAll().then(() => renderWiseLedger());
+        }
+        async function wlRemoveOwner(id) {
+            const companyId = currentCompanyId;
+            try {
+                await apiCall('DELETE', `/companies/${companyId}/wise-ledger/owner-names/${id}`);
+                await wlLoadOwners();
+            } catch (e) { showToast(e.message, 'error'); return; }
+            if (companyId === currentCompanyId) wlReloadAll().then(() => renderWiseLedger());
+        }
+        async function wlSaveLoan(ev) {
+            ev.preventDefault();
+            const companyId = currentCompanyId;
+            try {
+                wlState.register = await apiCall('PUT', `/companies/${companyId}/wise-ledger/owner-loans/${wlState.year}`, {
+                    opening_balance: document.getElementById('wlLoanOpening').value,
+                    closing_balance: document.getElementById('wlLoanClosing').value,
+                    interest: document.getElementById('wlLoanInterest').value
+                });
+                showToast('Saldi salvati', 'success');
+            } catch (e) { showToast(e.message, 'error'); return false; }
+            if (companyId === currentCompanyId) renderWiseLedger();
+            return false;
+        }
+
+        // ============= ACTIVITY (storico delle modifiche, sola lettura) =============
+        const ACTIVITY_PAGE = 50;
+        let activityState = { rows: [], loading: false, done: false };
+
+        async function loadActivity(more = false) {
+            if (!currentCompanyId || activityState.loading) return;
+            const companyId = currentCompanyId;
+            const entity = document.getElementById('activityEntity').value;
+            const msg = document.getElementById('activityMessage');
+            if (!more) activityState = { rows: [], loading: false, done: false };
+            activityState.loading = true;
+            try {
+                const last = activityState.rows[activityState.rows.length - 1];
+                const qs = `?limit=${ACTIVITY_PAGE}` + (entity ? `&entity=${entity}` : '') + (more && last ? `&before=${last.id}` : '');
+                const rows = await apiCall('GET', `/companies/${companyId}/audit${qs}`) || [];
+                if (companyId !== currentCompanyId) return;
+                activityState.rows = more ? activityState.rows.concat(rows) : rows;
+                activityState.done = rows.length < ACTIVITY_PAGE;
+                msg.hidden = true;
+            } catch (e) {
+                msg.textContent = 'Non riesco a leggere lo storico: ' + e.message;
+                msg.classList.add('is-error'); msg.hidden = false;
+            } finally {
+                activityState.loading = false;
+            }
+            if (companyId === currentCompanyId) renderActivity();
+        }
+
+        function activityChangesHtml(entry) {
+            if (entry.action === 'delete') return '<span class="num-sub">Resta nel registro, nascosta</span>';
+            const list = Activity.changes(entry);
+            if (list.length === 0) return '<span class="num-sub">—</span>';
+            const shown = list.slice(0, 4).map(c => entry.action === 'create'
+                ? `${escapeHtml(c.label)}: <strong>${escapeHtml(Activity.formatValue(c.to))}</strong>`
+                : `${escapeHtml(c.label)}: ${escapeHtml(Activity.formatValue(c.from))} → <strong>${escapeHtml(Activity.formatValue(c.to))}</strong>`);
+            if (list.length > 4) shown.push(`<span class="num-sub">e altri ${list.length - 4}</span>`);
+            return shown.join('<br>');
+        }
+
+        function renderActivity() {
+            const tbody = document.querySelector('#activityTable tbody');
+            const rows = activityState.rows;
+            document.getElementById('activityCount').textContent = rows.length;
+            document.getElementById('activityMore').hidden = activityState.done || rows.length === 0;
+            if (rows.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Ancora nessuna modifica registrata.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = rows.map(r => `<tr>
+                <td>${new Date(r.created_at).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</td>
+                <td>${Activity.actorLabel(r)}</td>
+                <td>${escapeHtml(Activity.entityLabel(r.entity))}${Activity.subject(r) ? ' · ' + escapeHtml(Activity.subject(r)) : ''}</td>
+                <td>${escapeHtml(Activity.actionLabel(r.action))}</td>
+                <td>${activityChangesHtml(r)}</td>
+            </tr>`).join('');
+        }
+
         function closeSettingsModal() {
             document.getElementById('settingsModal').classList.remove('active');
         }
@@ -4138,6 +5074,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                     companies = await apiCall('GET', '/companies') || [];
                     currentCompanyId = companies.length > 0 ? companies[0].id : null;
                     localStorage.setItem('currentCompanyId', currentCompanyId);
+                    resetCompanyState();
                     if (currentCompanyId) await loadAllData();
                     closeSettingsModal();
                     updateCompanyDisplay();
@@ -4216,39 +5153,35 @@ att.hidden = !(m.attachments && m.attachments.length);
 
             const companyCustomers = customers;
 
-            if (companyCustomers.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="3" class="empty-state">Nessun cliente presente. Aggiungi il primo cliente!</td></tr>';
-                return;
-            }
-
             const customerRevenues = {};
             Period.filter(invoices, invoiceDate, appPeriod).forEach(inv => {
                 const cid = inv.customer_id || inv.customerId;
                 if (!customerRevenues[cid]) customerRevenues[cid] = 0;
-                customerRevenues[cid] += parseFloat(inv.total);
+                customerRevenues[cid] += Money.invoiceInBase(inv, baseCurrency());
             });
+
+            // Mini-stats clienti: si ricalcolano anche a lista vuota, così non restano quelli dell'azienda di prima
+            const stats = CompanyStats.customerStats(companyCustomers, customerRevenues);
+            document.getElementById('miniCustomerCount').textContent = stats.count;
+            document.getElementById('miniCustomerAvg').textContent = formatMoney(stats.avg);
+            document.getElementById('miniBestCustomer').textContent = stats.bestName || '-';
+
+            if (companyCustomers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" class="empty-state">Nessun cliente presente. Aggiungi il primo cliente!</td></tr>';
+            }
 
             companyCustomers.forEach(customer => {
                 const revenue = customerRevenues[customer.id] || 0;
                 const row = tbody.insertRow();
                 row.innerHTML = `
                     <td><strong>${escapeHtml(customer.name)}</strong></td>
-                    <td class="num"><strong>${formatCurrency(revenue)}</strong></td>
+                    <td class="num"><strong>${formatMoney(revenue)}</strong></td>
                     <td class="action-btns">
                         <button class="btn btn-secondary" onclick="openCustomerModal('${customer.id}')">Modifica</button>
                         <button class="btn btn-danger" onclick="deleteCustomer('${customer.id}')">Elimina</button>
                     </td>
                 `;
             });
-
-            // Mini-stats clienti
-            const totalCustRevenue = Object.values(customerRevenues).reduce((s, v) => s + v, 0);
-            const avgRevenue = companyCustomers.length > 0 ? totalCustRevenue / companyCustomers.length : 0;
-            const bestId = Object.entries(customerRevenues).sort((a, b) => b[1] - a[1])[0];
-            const bestCustomer = bestId ? companyCustomers.find(c => c.id == bestId[0]) : null;
-            document.getElementById('miniCustomerCount').textContent = companyCustomers.length;
-            document.getElementById('miniCustomerAvg').textContent = formatCurrency(avgRevenue);
-            document.getElementById('miniBestCustomer').textContent = bestCustomer ? bestCustomer.name : '-';
 
             updateCustomerSelects();
         }
@@ -4361,7 +5294,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                 div.innerHTML = `
                     <div>
                         <strong style="font-size:14px;">${escapeHtml(note.description)}</strong>
-                        <span style="color:var(--text-secondary); font-size:13px; margin-left:8px;">${formatCurrency(note.amount)}</span>
+                        <span style="color:var(--text-secondary); font-size:13px; margin-left:8px;">${formatMoney(note.amount)}</span>
                         ${note.notes ? '<br><small style="color:var(--text-secondary);">' + escapeHtml(note.notes) + '</small>' : ''}
                     </div>
                     <button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:13px; margin:0;" onclick="addNoteToInvoice(${note.id}, this.parentElement)">+ Aggiungi</button>
@@ -4428,6 +5361,12 @@ att.hidden = !(m.attachments && m.attachments.length);
             document.getElementById('invoiceTotal').textContent = total.toFixed(2);
         }
 
+        // La valuta della fattura nel modulo, col suo simbolo accanto al totale. Di base è la moneta dell'azienda.
+        function setInvoiceCurrency(cur) {
+            document.getElementById('invoiceCurrency').value = cur;
+            document.getElementById('currencySymbol').textContent = currencySymbols[cur] || baseSymbol();
+        }
+
         function openInvoiceModal(invoiceId = null) {
             if (!currentCompanyId) {
                 alert('Seleziona prima un\'azienda!');
@@ -4463,7 +5402,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                 document.getElementById('invoiceNumber').value = inv.invoice_number || inv.number;
                 document.getElementById('invoiceDate').value = (inv.date || inv.invoice_date || '').split('T')[0];
                 document.getElementById('invoiceCustomer').value = inv.customer_id || inv.customerId || '';
-                document.getElementById('invoiceCurrency').value = inv.currency || 'EUR';
+                setInvoiceCurrency(inv.currency || baseCurrency());
                 const items = Array.isArray(inv.items) ? inv.items : (typeof inv.items === 'string' ? JSON.parse(inv.items) : []);
                 if (items.length === 0) {
                     addInvoiceItem();
@@ -4483,6 +5422,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                 document.getElementById('invoiceModalTitle').textContent = 'Nuova fattura';
                 document.getElementById('invoiceSubmitBtn').textContent = 'Crea fattura e genera PDF';
                 document.getElementById('invoiceNumber').value = getNextInvoiceNumber();
+                setInvoiceCurrency(baseCurrency());
                 addInvoiceItem();
             }
 
@@ -4586,11 +5526,11 @@ att.hidden = !(m.attachments && m.attachments.length);
         // Mini-stats fatture: sul periodo scelto, senza guardare il filtro per cliente.
         function updateInvoiceStats() {
             const list = Period.filter(invoices, invoiceDate, appPeriod);
-            const totalInvAmount = list.reduce((s, i) => s + parseFloat(i.total || 0), 0);
+            const totalInvAmount = list.reduce((s, i) => s + Money.invoiceInBase(i, baseCurrency()), 0);
             const avgInv = list.length > 0 ? totalInvAmount / list.length : 0;
-            document.getElementById('miniInvoiceTotal').textContent = formatCurrency(totalInvAmount);
+            document.getElementById('miniInvoiceTotal').textContent = formatMoney(totalInvAmount);
             document.getElementById('miniInvoiceCount').textContent = list.length;
-            document.getElementById('miniInvoiceAvg').textContent = formatCurrency(avgInv);
+            document.getElementById('miniInvoiceAvg').textContent = formatMoney(avgInv);
         }
 
         function loadInvoices() {
@@ -4633,8 +5573,8 @@ att.hidden = !(m.attachments && m.attachments.length);
             sorted.forEach(invoice => {
                 const cid = invoice.customer_id || invoice.customerId;
                 const customer = customers.find(c => c.id == cid);
-                const currency = invoice.currency || 'EUR';
-                const symbol = currencySymbols[currency] || '\u20AC';
+                const currency = invoice.currency || baseCurrency();
+                const symbol = currencySymbols[currency] || baseSymbol();
                 const date = invoice.invoice_date || invoice.date;
                 const number = invoice.invoice_number || invoice.number;
                 const row = tbody.insertRow();
@@ -4686,7 +5626,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                 companyId: currentCompanyId,
                 items: invoice.items || [],
                 total: parseFloat(invoice.total),
-                currency: invoice.currency || 'EUR'
+                currency: invoice.currency || baseCurrency()
             };
         }
 
@@ -4754,7 +5694,7 @@ att.hidden = !(m.attachments && m.attachments.length);
 
             const customer = customers.find(c => c.id == (invoice.customerId || invoice.customer_id));
             const company = companies.find(c => c.id == (invoice.companyId || currentCompanyId));
-            const symbol = currencySymbols[invoice.currency] || '\u20AC';
+            const symbol = currencySymbols[invoice.currency] || baseSymbol();
             const invoiceDate = new Date(invoice.date || invoice.invoice_date);
 
             const items = typeof invoice.items === 'string' ? JSON.parse(invoice.items) : invoice.items;
@@ -4852,7 +5792,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             doc.setFontSize(10);
             doc.setTextColor(...ink);
             doc.text(invoiceDate.toLocaleDateString('it-IT'), m, detY + 6);
-            doc.text(invoice.currency || 'EUR', colTo, detY + 6);
+            doc.text(invoice.currency || baseCurrency(), colTo, detY + 6);
 
             // ─── VOCI ───
             let tY = detY + 24;
@@ -4967,7 +5907,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                 document.getElementById('expenseLink').value = expense.link || '';
             } else {
                 document.getElementById('expenseModalTitle').textContent = 'Nuova spesa';
-                document.getElementById('expenseCurrency').value = 'EUR';
+                document.getElementById('expenseCurrency').value = baseCurrency();
                 setupExpenseDate();
             }
 
@@ -5047,7 +5987,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                     category: expense.category || '',
                     account: expense.account || '',
                     amount: parseFloat(document.getElementById('expenseConfirmAmount').value),
-                    currency: expense.currency || 'EUR'
+                    currency: expense.currency || baseCurrency()
                 };
                 if (expense.notes != null) data.notes = expense.notes;
                 await apiCall('PUT', `/expenses/${id}`, data);
@@ -5104,7 +6044,7 @@ att.hidden = !(m.attachments && m.attachments.length);
         }
 
         function compensoQuota(c) {
-            return c.share === 1 ? 'tutto' : `metà di ${formatCurrency(c.amount_eur)}`;
+            return c.share === 1 ? 'tutto' : `metà di ${formatCurrency(c.amount_eur, '\u20AC')}`;
         }
 
         function loadExpenses() {
@@ -5138,7 +6078,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                         <td>${escapeHtml(c.name || 'Prelievo')}<span class="badge badge-compenso badge-inline" title="Soldi tuoi presi dall'azienda: non sono una spesa e non toccano il netto">Compenso</span></td>
                         <td>Compenso personale · ${compensoQuota(c)}</td>
                         <td>Wise Business</td>
-                        <td class="num"><strong>${formatCurrency(c.counted_eur)}</strong></td>
+                        <td class="num"><strong>${formatCurrency(c.counted_eur, '\u20AC')}</strong></td>
                         <td class="action-btns"></td>
                     `;
                     return;
@@ -5152,9 +6092,9 @@ att.hidden = !(m.attachments && m.attachments.length);
                     <td>${expense.account ? escapeHtml(expense.account) : ''}</td>
                     <td class="num">${(() => {
                         const w = writtenAmount(expense);
-                        return w.cur === 'EUR'
-                            ? `<strong>${formatCurrency(expense.amount)}</strong>`
-                            : `<strong>${formatIn(w.value, w.cur)}</strong><span class="num-sub">${formatCurrency(expense.amount)}</span>`;
+                        return w.cur === baseCurrency()
+                            ? `<strong>${formatMoney(expense.amount)}</strong>`
+                            : `<strong>${formatIn(w.value, w.cur)}</strong><span class="num-sub">${formatMoney(expense.amount)}</span>`;
                     })()}</td>
                     <td class="action-btns">
                         ${badge && badge.tone === 'pending' ? `<button class="btn btn-primary" onclick="openExpenseConfirm(${expense.id})">Conferma</button>` : ''}
@@ -5173,8 +6113,8 @@ att.hidden = !(m.attachments && m.attachments.length);
             const totalCompensi = shownCompensi.reduce((s, c) => s + (c.counted_eur || 0), 0);
             const pending = shownExpenses.filter(e => { const b = CostLabels.expenseBadge(e); return b && b.tone === 'pending'; }).length;
             const pendingEl = document.getElementById('miniExpensePending');
-            document.getElementById('miniExpenseTotal').textContent = formatCurrency(totalExp);
-            document.getElementById('miniCompensiTotal').textContent = formatCurrency(totalCompensi);
+            document.getElementById('miniExpenseTotal').textContent = formatMoney(totalExp);
+            document.getElementById('miniCompensiTotal').textContent = formatCurrency(totalCompensi, '\u20AC');
             document.getElementById('miniExpenseCount').textContent = moves.length;
             pendingEl.textContent = pending;
             pendingEl.classList.toggle('is-pending', pending > 0);
@@ -5298,7 +6238,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             const companyName = company ? company.name : '';
             const number = invoice.invoice_number || invoice.number;
             const date = new Date(invoice.invoice_date || invoice.date).toLocaleDateString('it-IT');
-            const symbol = currencySymbols[invoice.currency || 'EUR'] || '\u20AC';
+            const symbol = currencySymbols[invoice.currency || baseCurrency()] || baseSymbol();
             await readyInvoiceLogo();
             const pdf = generatePDF(buildInvoicePdfData(invoice), 'blob');
             invoiceMailFile = { name: pdf.fileName, blob: pdf.blob };
@@ -5356,7 +6296,7 @@ att.hidden = !(m.attachments && m.attachments.length);
         let wiseQuoteTimer = null;
 
         function wiseMoney(amount, currency) {
-            if (currency === 'EUR') return formatCurrency(amount);
+            if (currency === baseCurrency()) return formatMoney(amount);
             const n = parseFloat(amount || 0);
             return n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' }) + ' ' + currency;
         }
@@ -5515,7 +6455,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                     <span class="mini-stat-label">Saldo ${escapeHtml(b.currency)}</span>
                     <span class="mini-stat-value">${wiseMoney(b.amount, b.currency)}</span>
                 </div>`);
-            if (stats.length === 0) stats.push('<div class="mini-stat"><span class="mini-stat-label">Saldo Wise</span><span class="mini-stat-value">' + formatCurrency(0) + '</span></div>');
+            if (stats.length === 0) stats.push('<div class="mini-stat"><span class="mini-stat-label">Saldo Wise</span><span class="mini-stat-value">' + formatMoney(0) + '</span></div>');
             stats.push(`
                 <div class="mini-stat">
                     <span class="mini-stat-label">Da confermare</span>
@@ -5936,12 +6876,20 @@ att.hidden = !(m.attachments && m.attachments.length);
                 return;
             }
 
-            let csv = 'Data,Descrizione,Categoria,Importo\n';
+            // Fuori dall'euro il file porta anche la cifra scritta e il cambio usato, utili per il registro.
+            const base = baseCurrency();
+            const withFx = base !== 'EUR';
+            let csv = 'Data,Descrizione,Categoria,Importo' + (withFx ? ` ${base},Valuta scritta,Cifra scritta,Cambio,Data del cambio,Fonte del cambio` : '') + '\n';
 
             expenses.forEach(exp => {
                 const date = exp.expense_date || exp.date;
                 const description = exp.description.replace(/,/g, ' ');
-                csv += `${date},${description},${exp.category || '-'},${parseFloat(exp.amount).toFixed(2)}\n`;
+                csv += `${date},${description},${exp.category || '-'},${parseFloat(exp.amount).toFixed(2)}`;
+                if (withFx) {
+                    const w = writtenAmount(exp);
+                    csv += `,${w.cur},${w.value.toFixed(2)},${exp.fx_rate != null ? exp.fx_rate : ''},${exp.fx_rate_date ? String(exp.fx_rate_date).split('T')[0] : ''},${exp.fx_source || ''}`;
+                }
+                csv += '\n';
             });
 
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -5997,7 +6945,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                         <td>${stato}</td>
                         <td>${rule.account ? escapeHtml(rule.account) : ''}</td>
                         <td><span class="cost-type cost-type--${CostLabels.ruleType(rule)}">${CostLabels.ruleTypeLabel(rule)}</span></td>
-                        <td class="num"><strong>${formatIn(rule.amount, rule.currency || 'EUR')}</strong></td>
+                        <td class="num"><strong>${formatIn(rule.amount, rule.currency || baseCurrency())}</strong></td>
                         <td class="action-btns">
                             <button class="btn btn-secondary" onclick="openRecurringModal(${rule.id})">Modifica</button>
                             ${active ? `<button class="btn btn-secondary" onclick="stopRecurring(${rule.id})">Stoppa</button>` : ''}
@@ -6008,9 +6956,9 @@ att.hidden = !(m.attachments && m.attachments.length);
             }
 
             const active = recurringRules.filter(ruleIsActive);
-            const monthly = active.reduce((s, r) => s + (r.frequency === 'yearly' ? parseFloat(r.amount) / 12 : parseFloat(r.amount || 0)), 0);
+            const monthly = active.reduce((s, r) => { const a = Money.ruleAmountInBase(r, expenses, baseCurrency()); return s + (r.frequency === 'yearly' ? a / 12 : a); }, 0);
             document.getElementById('miniRecurringActive').textContent = active.length;
-            document.getElementById('miniRecurringMonthly').textContent = formatCurrency(monthly);
+            document.getElementById('miniRecurringMonthly').textContent = formatMoney(monthly);
             document.getElementById('miniRecurringStopped').textContent = recurringRules.length - active.length;
             refreshAccountOptions();
         }
@@ -6026,7 +6974,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                 document.getElementById('recurringId').value = rule.id;
                 document.getElementById('recurringName').value = rule.name;
                 document.getElementById('recurringAmount').value = rule.amount;
-                document.getElementById('recurringCurrency').value = rule.currency || 'EUR';
+                document.getElementById('recurringCurrency').value = rule.currency || baseCurrency();
                 document.getElementById('recurringFrequency').value = rule.frequency || 'monthly';
                 document.getElementById('recurringDay').value = rule.day_of_month || 1;
                 document.getElementById('recurringCategory').value = rule.category || 'Software';
@@ -6037,6 +6985,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                 document.getElementById('recurringCostType').value = CostLabels.ruleType(rule);
             } else {
                 document.getElementById('recurringModalTitle').textContent = 'Nuova spesa ricorrente';
+                document.getElementById('recurringCurrency').value = baseCurrency();
                 document.getElementById('recurringStart').value = nowPeriod();
             }
             initAccountPicker('recurringAccount');
@@ -6396,6 +7345,14 @@ att.hidden = !(m.attachments && m.attachments.length);
             const tbody = document.querySelector('#remindersTable tbody');
             tbody.innerHTML = '';
 
+            // Mini-stats scadenze: si ricalcolano anche a lista vuota, così non restano quelle dell'azienda di prima
+            const stats = CompanyStats.reminderStats(reminders, NotesLogic.todayISO(), NotesLogic.toISODate);
+            document.getElementById('miniReminderPending').textContent = stats.pending;
+            document.getElementById('miniReminderDone').textContent = stats.done;
+            document.getElementById('miniReminderNext').textContent = stats.nextDate
+                ? new Date(stats.nextDate).toLocaleDateString('it-IT')
+                : '-';
+
             if (reminders.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Nessuna scadenza presente. Aggiungi la prima scadenza!</td></tr>';
                 return;
@@ -6427,16 +7384,6 @@ att.hidden = !(m.attachments && m.attachments.length);
                     </td>
                 `;
             });
-
-            // Mini-stats scadenze
-            const pending = reminders.filter(r => !r.completed).length;
-            const done = reminders.filter(r => r.completed).length;
-            const nextReminder = sortedReminders.find(r => !r.completed && NotesLogic.toISODate(r.due_date || r.date) >= NotesLogic.todayISO());
-            document.getElementById('miniReminderPending').textContent = pending;
-            document.getElementById('miniReminderDone').textContent = done;
-            document.getElementById('miniReminderNext').textContent = nextReminder
-                ? new Date(nextReminder.due_date || nextReminder.date).toLocaleDateString('it-IT')
-                : '-';
         }
 
         async function markReminderDone(reminderId) {
@@ -6513,7 +7460,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             const companyInvoices = Period.filter(invoices, invoiceDate, appPeriod);
             const companyExpenses = Period.filter(expenses, expenseDate, appPeriod);
 
-            const totalRevenue = companyInvoices.reduce((sum, inv) => sum + parseFloat(inv.total || 0), 0);
+            const totalRevenue = companyInvoices.reduce((sum, inv) => sum + Money.invoiceInBase(inv, baseCurrency()), 0);
             // Le spese includono gia' i rimborsi fatturati (voci auto-create con categoria 'Rimborso fatturato')
             const totalExpensesAmount = companyExpenses.reduce((sum, exp) => sum + parseFloat(exp.amount || 0), 0);
             const billedReimbursements = companyExpenses
@@ -6525,10 +7472,10 @@ att.hidden = !(m.attachments && m.attachments.length);
 
             const currentYear = new Date().getFullYear();
 
-            animateValue(document.getElementById('totalRevenue'), totalRevenue, v => formatCurrency(v));
-            animateValue(document.getElementById('totalExpenses'), totalExpensesAmount, v => formatCurrency(v));
-            animateValue(document.getElementById('netRevenue'), netRevenue, v => formatCurrency(v));
-            animateValue(document.getElementById('totalCompensi'), totalCompensi, v => formatCurrency(v));
+            animateValue(document.getElementById('totalRevenue'), totalRevenue, v => formatMoney(v));
+            animateValue(document.getElementById('totalExpenses'), totalExpensesAmount, v => formatMoney(v));
+            animateValue(document.getElementById('netRevenue'), netRevenue, v => formatMoney(v));
+            animateValue(document.getElementById('totalCompensi'), totalCompensi, v => formatCurrency(v, '\u20AC'));
             animateValue(document.getElementById('monthInvoices'), companyInvoices.length, v => String(Math.round(v)));
 
             // Confronto. Con un mese o un anno: il periodo prima. Con «Tutto» i totali sono
@@ -6609,7 +7556,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                         return invDate.getMonth() === date.getMonth() &&
                                invDate.getFullYear() === date.getFullYear();
                     })
-                    .reduce((sum, inv) => sum + parseFloat(inv.total), 0);
+                    .reduce((sum, inv) => sum + Money.invoiceInBase(inv, baseCurrency()), 0);
 
                 const monthExpenses = expenses
                     .filter(exp => {
@@ -6629,7 +7576,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                     labels: months,
                     datasets: [
                         {
-                            label: 'Fatturato (\u20AC)',
+                            label: `Fatturato (${baseSymbol()})`,
                             data: revenues,
                             borderColor: '#8D9BFF',
                             backgroundColor: '#8D9BFF',
@@ -6647,7 +7594,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                             pointStyle: 'circle'
                         },
                         {
-                            label: 'Spese (\u20AC)',
+                            label: `Spese (${baseSymbol()})`,
                             data: expensesData,
                             borderColor: '#5F69B8',
                             backgroundColor: '#5F69B8',
@@ -6703,7 +7650,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                             callbacks: {
                                 label: function(ctx) {
                                     const v = ctx.parsed.y || 0;
-                                    return '  ' + ctx.dataset.label.replace(' (€)', '') + ': €' + v.toLocaleString('it-IT', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+                                    return '  ' + ctx.dataset.label.replace(/ \(.+\)$/, '') + ': ' + baseSymbol() + v.toLocaleString('it-IT', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
                                 }
                             }
                         }
@@ -6733,8 +7680,8 @@ att.hidden = !(m.attachments && m.attachments.length);
                                 padding: 10,
                                 maxTicksLimit: 6,
                                 callback: function(value) {
-                                    if (value >= 1000) return '\u20AC' + (value / 1000) + 'k';
-                                    return '\u20AC' + value.toLocaleString('it-IT');
+                                    if (value >= 1000) return baseSymbol() + (value / 1000) + 'k';
+                                    return baseSymbol() + value.toLocaleString('it-IT');
                                 }
                             }
                         }
@@ -6755,7 +7702,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             invoices.forEach(inv => {
                 const cid = inv.customer_id || inv.customerId;
                 if (!customerRevenues[cid]) customerRevenues[cid] = 0;
-                customerRevenues[cid] += parseFloat(inv.total);
+                customerRevenues[cid] += Money.invoiceInBase(inv, baseCurrency());
             });
 
             const sorted = Object.entries(customerRevenues)
@@ -6779,7 +7726,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                 data: {
                     labels: labels,
                     datasets: [{
-                        label: 'Fatturato (\u20AC)',
+                        label: `Fatturato (${baseSymbol()})`,
                         data: data,
                         backgroundColor: 'rgba(141, 155, 255, 0.8)',
                         borderColor: '#8D9BFF',
@@ -6800,7 +7747,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                             beginAtZero: true,
                             ticks: {
                                 callback: function(value) {
-                                    return '\u20AC' + value.toLocaleString('it-IT');
+                                    return baseSymbol() + value.toLocaleString('it-IT');
                                 }
                             }
                         }
@@ -6841,7 +7788,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                     return expDate.getMonth() === month && expDate.getFullYear() == year;
                 });
 
-                const monthRevenue = monthInvoices.reduce((sum, inv) => sum + parseFloat(inv.total || 0), 0);
+                const monthRevenue = monthInvoices.reduce((sum, inv) => sum + Money.invoiceInBase(inv, baseCurrency()), 0);
                 const monthExpenseTotal = monthExpenses.reduce((sum, exp) => sum + parseFloat(exp.amount || 0), 0);
                 const monthNet = monthRevenue - monthExpenseTotal;
 
@@ -6854,9 +7801,9 @@ att.hidden = !(m.attachments && m.attachments.length);
                 row.innerHTML = `
                     <td><strong>${monthNames[month]}</strong></td>
                     <td>${monthInvoices.length}</td>
-                    <td class="num"><strong>${formatCurrency(monthRevenue)}</strong></td>
-                    <td class="num"><strong>${formatCurrency(monthExpenseTotal)}</strong></td>
-                    <td class="num${monthNet < 0 ? ' neg' : ''}"><strong>${formatCurrency(monthNet)}</strong></td>
+                    <td class="num"><strong>${formatMoney(monthRevenue)}</strong></td>
+                    <td class="num"><strong>${formatMoney(monthExpenseTotal)}</strong></td>
+                    <td class="num${monthNet < 0 ? ' neg' : ''}"><strong>${formatMoney(monthNet)}</strong></td>
                 `;
             }
 
@@ -6865,9 +7812,9 @@ att.hidden = !(m.attachments && m.attachments.length);
             totalRow.innerHTML = `
                 <td><strong>Totale ${year}</strong></td>
                 <td>${yearInvoices}</td>
-                <td class="num"><strong>${formatCurrency(yearTotal)}</strong></td>
-                <td class="num"><strong>${formatCurrency(yearExpenses)}</strong></td>
-                <td class="num${(yearTotal - yearExpenses) < 0 ? ' neg' : ''}"><strong>${formatCurrency(yearTotal - yearExpenses)}</strong></td>
+                <td class="num"><strong>${formatMoney(yearTotal)}</strong></td>
+                <td class="num"><strong>${formatMoney(yearExpenses)}</strong></td>
+                <td class="num${(yearTotal - yearExpenses) < 0 ? ' neg' : ''}"><strong>${formatMoney(yearTotal - yearExpenses)}</strong></td>
             `;
         }
 
@@ -6883,7 +7830,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                 const cid = inv.customer_id || inv.customerId;
                 if (!customerData[cid]) customerData[cid] = { count: 0, total: 0 };
                 customerData[cid].count++;
-                customerData[cid].total += parseFloat(inv.total);
+                customerData[cid].total += Money.invoiceInBase(inv, baseCurrency());
             });
 
             const sorted = Object.entries(customerData).sort((a, b) => b[1].total - a[1].total);
@@ -6901,8 +7848,8 @@ att.hidden = !(m.attachments && m.attachments.length);
                 row.innerHTML = `
                     <td><strong>${customer ? escapeHtml(customer.name) : 'Cliente eliminato'}</strong></td>
                     <td>${data.count}</td>
-                    <td class="num"><strong>${formatCurrency(data.total)}</strong></td>
-                    <td class="num">${formatCurrency(average)}</td>
+                    <td class="num"><strong>${formatMoney(data.total)}</strong></td>
+                    <td class="num">${formatMoney(average)}</td>
                 `;
             });
         }
@@ -7097,7 +8044,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             const done = expenseNotes.filter(n => n.completed);
             const totalOpen = pending.reduce((s, n) => s + parseFloat(n.amount || 0), 0);
             document.getElementById('miniNotesPending').textContent = pending.length;
-            document.getElementById('miniNotesTotal').textContent = formatCurrency(totalOpen);
+            document.getElementById('miniNotesTotal').textContent = formatMoney(totalOpen);
             document.getElementById('miniNotesDone').textContent = done.length;
 
             if (expenseNotes.length === 0) {
@@ -7134,7 +8081,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                     <td><strong>${escapeHtml(note.description)}</strong>${receiptsBadge}${note.notes ? '<br><small style="color:var(--text-secondary)">' + escapeHtml(note.notes) + '</small>' : ''}</td>
 
                     <td>${escapeHtml(customerLabel)}</td>
-                    <td class="num"><strong>${formatCurrency(note.amount)}</strong></td>
+                    <td class="num"><strong>${formatMoney(note.amount)}</strong></td>
                     <td>${statusBadge}</td>
                     <td class="action-btns">
                         ${!note.completed ? `<button class="btn btn-success" onclick="completeExpenseNote(${note.id})">Fatto</button>` : ''}
@@ -7196,7 +8143,9 @@ att.hidden = !(m.attachments && m.attachments.length);
                 return;
             }
 
-            let csv = 'Numero Fattura,Data,Cliente,Valuta,Importo\n';
+            const base = baseCurrency();
+            const withFx = base !== 'EUR';
+            let csv = 'Numero Fattura,Data,Cliente,Valuta,Importo' + (withFx ? `,Importo ${base},Cambio,Data del cambio,Fonte del cambio` : '') + '\n';
 
             invoices.forEach(inv => {
                 const cid = inv.customer_id || inv.customerId;
@@ -7204,9 +8153,11 @@ att.hidden = !(m.attachments && m.attachments.length);
                 const customerName = customer ? customer.name.replace(/,/g, ' ') : 'Cliente eliminato';
                 const date = inv.invoice_date || inv.date;
                 const number = inv.invoice_number || inv.number;
-                const currency = inv.currency || 'EUR';
+                const currency = inv.currency || base;
 
-                csv += `${number},${date},${customerName},${currency},${parseFloat(inv.total).toFixed(2)}\n`;
+                csv += `${number},${date},${customerName},${currency},${parseFloat(inv.total).toFixed(2)}`;
+                if (withFx) csv += `,${Money.invoiceInBase(inv, base).toFixed(2)},${inv.fx_rate != null ? inv.fx_rate : ''},${inv.fx_rate_date ? String(inv.fx_rate_date).split('T')[0] : ''},${inv.fx_source || ''}`;
+                csv += '\n';
             });
 
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
