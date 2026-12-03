@@ -1237,6 +1237,19 @@
         .wise-note { margin: 0 0 16px; font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
         #wiseStats .mini-stat-value.is-pending { color: var(--warning); }
         .wise-note[hidden] { display: none; }
+        /* «?» accanto alle funzioni e il fumetto che le spiega (help.js) */
+        .help-dot { position: relative; display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 18px; height: 18px; min-height: 0; margin: 0 0 0 6px; padding: 0; vertical-align: middle; border: 1px solid var(--border-strong); border-radius: 50%; background: transparent; color: var(--text-secondary); font: 600 12px/1 var(--font-body); letter-spacing: 0; text-transform: none; cursor: help; }
+        .help-dot::after { content: ''; position: absolute; inset: -11px; }
+        .help-dot[aria-describedby] { color: var(--text-primary); border-color: var(--green-border); background: var(--green-light); }
+        @media (hover: hover) { .help-dot:hover { color: var(--text-primary); border-color: var(--green-border); background: var(--green-light); } }
+        .help-dot:focus-visible { outline: 2px solid var(--green-hover); outline-offset: 2px; }
+        .help-tip { position: fixed; z-index: 4000; width: max-content; max-width: min(320px, calc(100vw - 24px)); padding: 12px 14px; background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: 12px; box-shadow: var(--elev-4); color: var(--text-primary); font: 400 14px/1.5 var(--font-body); text-align: left; white-space: pre-line; pointer-events: none; visibility: hidden; opacity: 0; }
+        .help-tip.is-open { visibility: visible; opacity: 1; }
+        @media (prefers-reduced-motion: no-preference) { .help-dot { transition-property: scale, color, background-color, border-color; transition-duration: 150ms; transition-timing-function: ease-out; } .help-dot:active { scale: 0.96; } .help-tip.is-open { transition: opacity 150ms ease-out; } }
+        .help-inline { display: inline-flex; align-items: center; }
+        .filter-bar:has(.help-inline) { flex-wrap: wrap; row-gap: 12px; }
+        .filter-bar .help-inline select { min-width: 132px; }
+        @media print { .help-dot, .help-tip { display: none !important; } }
         /* Elenco dei beneficiari: al posto della tendina del sistema, che con nomi lunghi era illeggibile. */
         .wise-picker { position: relative; }
         .wise-picker-button {
@@ -2131,7 +2144,7 @@
                     <div class="section-toolbar">
                         <div class="mini-stats-bar">
                             <div class="mini-stat">
-                                <span class="mini-stat-label">Voci mostrate</span>
+                                <span class="mini-stat-label">Voci mostrate<button type="button" class="help-dot" data-help="activity" aria-label="Che cos'è?">?</button></span>
                                 <span class="mini-stat-value" id="activityCount">0</span>
                             </div>
                         </div>
@@ -2184,6 +2197,7 @@
                         </div>
                         <div class="toolbar-actions">
                             <button class="btn btn-secondary" id="wlSyncBtn" onclick="wiseLedgerSync()">Sincronizza</button>
+                            <button type="button" class="help-dot" data-help="wl-sync" aria-label="Che cos'è?">?</button>
                         </div>
                     </div>
                     <div id="wlMessage" class="wise-message" hidden></div>
@@ -2191,11 +2205,12 @@
                         <div class="card">
                             <div class="card-toolbar">
                                 <div class="filter-bar">
-                                    <select id="wlYear" aria-label="Anno fiscale" onchange="wlChangeYear()"></select>
+                                    <span class="help-inline"><select id="wlYear" aria-label="Anno fiscale" onchange="wlChangeYear()"></select><button type="button" class="help-dot" data-help="wl-year" aria-label="Che cos'è?">?</button></span>
                                     <select id="wlScope" aria-label="Quali movimenti" onchange="wlReloadMovements()">
                                         <option value="all">Tutti i movimenti</option>
                                         <option value="unclassified">Non classificati</option>
                                     </select>
+                                    <span class="help-inline">Tipi<button type="button" class="help-dot" data-help="wl-type" aria-label="Che cos'è?">?</button></span>
                                 </div>
                             </div>
                             <p class="wise-note" id="wlNote">I movimenti letti da Wise non si cambiano e non si cancellano: cambia solo il tipo che gli dai, e ogni cambio resta scritto in Activity.</p>
@@ -2215,12 +2230,13 @@
                             </div>
                         </div>
                         <div class="card">
-                            <h2>Operazioni col proprietario</h2>
+                            <h2>Operazioni col proprietario<button type="button" class="help-dot" data-help="wl-register" aria-label="Che cos'è?">?</button></h2>
                             <p class="wise-note">Per le parti IV e V del Form 5472. Una entrata da un nome «Proprietario» è un conferimento di capitale, una uscita verso di lui è una distribuzione. Conversioni e commissioni non sono mai operazioni col proprietario. I prestiti si segnano a mano, dal tipo del movimento.</p>
                             <div class="wl-owner-names" id="wlOwnerNames"></div>
                             <form class="wl-owner-add" id="wlOwnerForm" onsubmit="return wlAddOwner(event)">
                                 <input type="text" id="wlOwnerInput" maxlength="255" autocomplete="off" placeholder="Nome come compare su Wise" aria-label="Nome del proprietario" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-wl-owner">
                                 <button type="submit" class="btn btn-secondary">Segna come Proprietario</button>
+                                <button type="button" class="help-dot" data-help="wl-owner" aria-label="Che cos'è?">?</button>
                             </form>
                             <div id="wlRegister"></div>
                         </div>
@@ -2237,10 +2253,10 @@
                             </div>
                         </div>
                         <div class="toolbar-actions">
-                            <select id="pkYear" aria-label="Anno fiscale" onchange="pkChangeYear()"></select>
-                            <button class="btn btn-secondary" onclick="openTaxProfile()">Dati fiscali</button>
-                            <button class="btn btn-secondary" id="pkCsvBtn" onclick="pkDownloadCsv()">Scarica CSV</button>
-                            <button class="btn btn-primary" id="pkPrintBtn" onclick="pkPrint()">Stampa</button>
+                            <span class="help-inline"><select id="pkYear" aria-label="Anno fiscale" onchange="pkChangeYear()"></select><button type="button" class="help-dot" data-help="pk-year" aria-label="Che cos'è?">?</button></span>
+                            <span class="help-inline"><button class="btn btn-secondary" onclick="openTaxProfile()">Dati fiscali</button><button type="button" class="help-dot" data-help="pk-tax" aria-label="Che cos'è?">?</button></span>
+                            <span class="help-inline"><button class="btn btn-secondary" id="pkCsvBtn" onclick="pkDownloadCsv()">Scarica CSV</button><button type="button" class="help-dot" data-help="pk-csv" aria-label="Che cos'è?">?</button></span>
+                            <span class="help-inline"><button class="btn btn-primary" id="pkPrintBtn" onclick="pkPrint()">Stampa</button><button type="button" class="help-dot" data-help="pk-print" aria-label="Che cos'è?">?</button></span>
                         </div>
                     </div>
                     <div id="pkMessage" class="wise-message" hidden></div>
@@ -3152,6 +3168,7 @@
     <datalist id="accountOptions"></datalist>
     <script src="notes-logic.js"></script>
     <script src="company-stats.js"></script>
+    <script src="help.js"></script>
     <script src="company-logo.js"></script>
     <script src="cost-labels.js"></script>
     <script src="period.js"></script>
@@ -4766,7 +4783,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                 </tbody></table></div>
                 ${t.total != null ? `<p class="pk-total">Totale: <strong>${escapeHtml(U.cellText(t.total, 'money'))} ${escapeHtml(pack.base_currency)}</strong></p>` : ''}`;
             const partsHtml = pack.parts.map(p => `<div class="card pk-part">
-                <h2>${escapeHtml(p.title)}</h2>
+                <h2>${escapeHtml(p.title)}${Help.dot('pk-' + p.id)}</h2>
                 ${p.intro ? `<p class="wise-note">${escapeHtml(p.intro)}</p>` : ''}
                 ${p.fields.length ? `<table class="pk-fields"><tbody>${p.fields.map(fieldRow).join('')}</tbody></table>` : ''}
                 ${p.tables.map(tableHtml).join('')}
@@ -4778,7 +4795,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                     <p>Dal ${escapeHtml(U.dayIt(pack.period.start))} al ${escapeHtml(U.dayIt(pack.period.end))} · importi in ${escapeHtml(pack.base_currency)} · preparato il ${escapeHtml(new Date(pack.generated_at).toLocaleDateString('it-IT'))}. I dati sono nell'ordine dei moduli, da ricopiare a mano.</p>
                 </div>
                 <div class="pk-status ${r.ready ? 'is-ready' : 'is-blocked'}" role="status">${escapeHtml(U.summaryText(pack))}</div>
-                <div class="card"><h2>Controlli di completezza</h2><ul class="pk-checks">${checksHtml}</ul></div>
+                <div class="card"><h2>Controlli di completezza${Help.dot('pk-checks')}</h2><ul class="pk-checks">${checksHtml}</ul></div>
                 ${partsHtml}`;
         }
 
@@ -4913,7 +4930,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             const syncErr = wlState.status && wlState.status.sync && wlState.status.sync.error;
             document.getElementById('wlStats').innerHTML = `
                 <div class="mini-stat"><span class="mini-stat-label">Movimenti letti</span><span class="mini-stat-value">${wlState.status.count}</span></div>
-                <div class="mini-stat"><span class="mini-stat-label">Da classificare (anno)</span><span class="mini-stat-value${wlState.register && unclassified ? ' is-pending' : ''}">${document.getElementById('wlScope').value === 'unclassified' ? wlState.total : unclassified}</span></div>
+                <div class="mini-stat"><span class="mini-stat-label">Da classificare (anno)${Help.dot('wl-unclassified')}</span><span class="mini-stat-value${wlState.register && unclassified ? ' is-pending' : ''}">${document.getElementById('wlScope').value === 'unclassified' ? wlState.total : unclassified}</span></div>
                 <div class="mini-stat"><span class="mini-stat-label">Ultima lettura</span><span class="mini-stat-value">${escapeHtml(last)}</span></div>`;
             document.getElementById('wlNote').textContent = syncErr
                 ? 'Wise non ha lasciato leggere il conto: ' + syncErr + ' I movimenti già letti restano qui sotto.'
@@ -4959,8 +4976,8 @@ att.hidden = !(m.attachments && m.attachments.length);
             const box = document.getElementById('wlRegister');
             if (!r) { box.innerHTML = ''; return; }
             const t = r.totals;
-            const total = (label, value) => `<div class="wl-total"><span>${label}</span><strong>${wlBaseMoney(value)}</strong></div>`;
-            const group = (title, rows) => `<div class="wl-group"><h3>${title}</h3>
+            const total = (label, value, help) => `<div class="wl-total"><span>${label}${Help.dot(help)}</span><strong>${wlBaseMoney(value)}</strong></div>`;
+            const group = (title, rows, help) => `<div class="wl-group"><h3>${title}${Help.dot(help)}</h3>
                 <div class="table-container"><table class="list-table"><thead><tr><th>Data</th><th>Controparte</th><th>Riferimento</th><th class="num">Importo</th></tr></thead><tbody>
                 ${rows.length ? rows.map(x => `<tr>
                     <td>${escapeHtml(WiseLedgerUi.dayIt(x.date))}</td>
@@ -4978,22 +4995,23 @@ att.hidden = !(m.attachments && m.attachments.length);
             box.innerHTML = `
                 <p class="wise-note">Anno fiscale ${r.fiscal_year}: dal ${WiseLedgerUi.dayIt(r.from)} al ${WiseLedgerUi.dayIt(r.to)}. Importi in ${escapeHtml(base)}.</p>
                 <div class="wl-totals">
-                    ${total('Conferimenti di capitale', t.contributions)}
-                    ${total('Distribuzioni', t.distributions)}
-                    ${total('Prestiti presi dal proprietario', t.loans_received)}
-                    ${total('Prestiti rimborsati', t.loans_repaid)}
+                    ${total('Conferimenti di capitale', t.contributions, 'wl-contributions')}
+                    ${total('Distribuzioni', t.distributions, 'wl-distributions')}
+                    ${total('Prestiti presi dal proprietario', t.loans_received, 'wl-loans-received')}
+                    ${total('Prestiti rimborsati', t.loans_repaid, 'wl-loans-repaid')}
                 </div>
                 <form class="wl-loan" onsubmit="return wlSaveLoan(event)">
                     <label>Saldo iniziale prestiti<input type="text" inputmode="decimal" id="wlLoanOpening" value="${escapeHtml(val(t.loan_opening_balance))}" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-wl-loan-open"></label>
                     <label>Saldo finale prestiti<input type="text" inputmode="decimal" id="wlLoanClosing" value="${escapeHtml(val(t.loan_closing_balance))}" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-wl-loan-close"></label>
                     <label>Interessi dell'anno<input type="text" inputmode="decimal" id="wlLoanInterest" value="${escapeHtml(val(t.loan_interest))}" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-wl-loan-int"></label>
                     <button type="submit" class="btn btn-secondary">Salva saldi</button>
+                    ${Help.dot('wl-loan-balances')}
                 </form>
                 <p class="wl-check${check.difference ? ' is-off' : ''}">${escapeHtml(checkText)}</p>
-                ${group('Conferimenti di capitale', r.contributions)}
-                ${group('Distribuzioni', r.distributions)}
-                ${group('Prestiti presi dal proprietario', r.loans_received)}
-                ${group('Prestiti rimborsati al proprietario', r.loans_repaid)}`;
+                ${group('Conferimenti di capitale', r.contributions, 'wl-contributions')}
+                ${group('Distribuzioni', r.distributions, 'wl-distributions')}
+                ${group('Prestiti presi dal proprietario', r.loans_received, 'wl-loans-received')}
+                ${group('Prestiti rimborsati al proprietario', r.loans_repaid, 'wl-loans-repaid')}`;
         }
 
         async function wlClassify(id, key) {
