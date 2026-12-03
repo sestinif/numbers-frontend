@@ -1048,6 +1048,8 @@
             /* …e l'importo */
             .list-table td.num { order: 2; flex: 0 0 auto; font-size: 15px; color: var(--text-primary); }
             .list-table td.num strong { font-weight: 500; }
+            /* Wise: sotto l'importo c'è la riga del cambio, lunga: va a capo invece di allargare la pagina */
+            #wlTable td.num, #wlRegister .list-table td.num { flex: 0 1 auto; max-width: 56%; text-align: right; overflow-wrap: anywhere; }
             #invoicesTable td:nth-child(3)::before, #customersTable td:nth-child(1)::before, #companiesTable td:nth-child(1)::before,
             #expensesTable td:nth-child(2)::before, #recurringTable td:nth-child(1)::before, #expenseNotesTable td:nth-child(2)::before,
             #remindersTable td:nth-child(1)::before, #notesTable td:nth-child(1)::before, #wlTable td:nth-child(2)::before, .list-table td.num::before { content: none; }
