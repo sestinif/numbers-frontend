@@ -23,7 +23,9 @@
         { id: 3, name: 'Castello Fitness', address: 'Corso Italia 4, Torino', vat_number: 'IT00000000003' },
         { id: 4, name: 'Delta Dental Group', address: 'Viale Europa 88, Roma', vat_number: 'IT00000000004' },
         { id: 5, name: 'Studio Eridano di Marco Bianchi e Associati', address: 'Piazza Duomo 2, Firenze', vat_number: 'IT00000000005' },
-        { id: 6, name: 'Fjord Wellness AS', address: 'Storgata 9, Oslo', vat_number: 'NO000000006' }
+        { id: 6, name: 'Fjord Wellness AS', address: 'Storgata 9, Oslo', vat_number: 'NO000000006' },
+        { id: 7, name: 'Della Vittoria (esempio)', address: '', vat_number: '' },
+        { id: 8, name: 'Limitless (esempio)', address: '', vat_number: '' }
     ];
     // [mesi fa, giorno, cliente, totale, valuta]
     const plan = [
@@ -46,6 +48,15 @@
         customer_id: p[2], total: p[3], currency: p[4],
         items: [{ description: 'Consulenza marketing', amount: p[3] }]
     })).filter(inv => inv.invoice_date <= iso(today));
+    // Pagamenti: saldato lo storico, aperti il mese scorso e due fatture di due mesi fa (cifre inventate).
+    invoices.forEach((inv, i) => {
+        const open = inv.invoice_date >= monthDay(1, 1);
+        inv.paid = !open;
+        inv.paid_date = !open && i < 12 ? iso(new Date(new Date(inv.invoice_date).getTime() + 12 * 86400000)) : null;
+    });
+    invoices.push(
+        { id: 190, invoice_number: 90, invoice_date: monthDay(2, 6), customer_id: 7, total: 2500, currency: 'EUR', paid: false, paid_date: null, items: [{ description: 'Consulenza', amount: 2500 }] },
+        { id: 191, invoice_number: 91, invoice_date: monthDay(2, 12), customer_id: 8, total: 2000, currency: 'EUR', paid: false, paid_date: null, items: [{ description: 'Consulenza', amount: 2000 }] });
 
     const expenses = [];
     let eid = 500;
@@ -236,6 +247,8 @@
         ].filter(e => e.expense_date <= iso(today)),
         reminders: [], 'expense-notes': [], notes: [], recurring: []
     };
+    tables2.invoices.forEach(inv => { inv.paid = false; inv.paid_date = null; });
+    tables2.invoices.push({ id: 203, invoice_number: 3, invoice_date: monthDay(1, 10), customer_id: 21, total: 4800, currency: 'USD', paid: true, paid_date: monthDay(1, 24), items: [{ description: 'Retainer', amount: 4800 }] });
     const taxProfiles = {};   // per azienda, in memoria
     const auditMock = [
         { id: 9, company_id: 2, user_id: 1, actor: 'user', entity: 'invoice', entity_id: 202, action: 'create', before_data: null, after_data: { id: 202, invoice_number: 2, total: '1000.00', currency: 'EUR', base_total: '1100.00', fx_rate: '1.100000' }, created_at: new Date(Date.now() - 3600e3).toISOString() },
@@ -254,9 +267,15 @@
         if (!u.startsWith(API)) return realFetch(url, opts);
         const method = (opts && opts.method) || 'GET';
         const path = u.slice(API.length).split('?')[0];
-        if (method === 'POST' && /\/accounts\/move$/.test(path)) {
+        // Spunta «Pagata», come il server: senza data vale oggi.
+        const paidM = path.match(/^\/invoices\/(\d+)\/paid$/);
+        if (paidM && method === 'PUT') {
             const b = JSON.parse(opts.body || '{}');
-            return json({ expenses: 3, rules: 2, to: b.to });
+            const inv = invoices.concat(tables2.invoices).find(i => i.id === Number(paidM[1]));
+            if (!inv) return Promise.resolve(new Response('{"error":"Fattura non trovata"}', { status: 404 }));
+            inv.paid_date = b.paid ? (b.paid_date || (inv.paid ? inv.paid_date : iso(today))) : null;
+            inv.paid = b.paid;
+            return json(Object.assign({}, inv));
         }
         if (method === 'POST' && /\/accounts\/move$/.test(path)) {
             const b = JSON.parse(opts.body || '{}');
