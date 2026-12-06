@@ -8,7 +8,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
     <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=3">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
-    <title>Numbers - Invoice Management</title>
+    <title>Numbers</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -32,7 +32,7 @@
             --elev-1: 0 0 0 0 transparent;
             --elev-2: 0 0 0 0 transparent;
             --elev-3: 0 0 0 0 transparent;
-            --elev-4: 0 16px 48px rgba(0, 0, 0, 0.5);
+            --elev-4: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 48px rgba(0, 0, 0, 0.5);
             --bg-primary: #14141B;
             --bg-secondary: #1B1B24;
             --bg-card: #1B1B24;
@@ -43,6 +43,7 @@
             --border-color: rgba(255, 255, 255, 0.08);
             --border-strong: rgba(255, 255, 255, 0.16);
             --border-glow: rgba(255, 255, 255, 0.16);
+            --border-hover: rgba(255, 255, 255, 0.24);
             --text-primary: #EDEDF3;
             --text-secondary: #9A9AA8;
             --text-tertiary: #9A9AA8;
@@ -160,7 +161,7 @@
             background: var(--primary-green);
             z-index: 5000;
             opacity: 0;
-            transition: transform 0.3s ease, opacity 0.3s ease;
+            transition: transform 300ms var(--ease-out), opacity 150ms ease-out;
         }
         #topProgress.active { opacity: 1; }
 
@@ -187,9 +188,9 @@
         .dropzone {
             border: 1px dashed var(--border-strong); border-radius: 8px; padding: 22px;
             text-align: center; color: var(--text-secondary); font-size: 14px;
-            cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease; background: transparent;
+            cursor: pointer; transition: border-color 150ms ease-out, background 150ms ease-out; background: transparent;
         }
-        @media (hover: hover) { .dropzone:hover { border-color: rgba(255, 255, 255, 0.24); background: transparent; } }
+        @media (hover: hover) { .dropzone:hover { border-color: var(--border-hover); background: transparent; } }
         .dropzone.dragover { border-color: var(--primary-green); background: var(--green-light); color: var(--text-primary); }
         .dropzone__icon { display:flex; justify-content:center; margin-bottom: 8px; color: var(--text-secondary); }
         .dropzone__icon svg, .dropzone__icon i { width: 28px; height: 28px; }
@@ -199,7 +200,7 @@
         .nav-indicator {
             position: absolute; left: 12px; right: 12px; height: 0; top: 0;
             border-radius: 8px; background: var(--bg-elev);
-            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), height 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+            transition: transform 250ms var(--ease-out), height 250ms var(--ease-out), opacity 150ms ease-out;
             pointer-events: none; z-index: 0; opacity: 0;
         }
 
@@ -221,12 +222,12 @@
         .chip {
             padding: 8px 2px 10px; border: 0; border-bottom: 2px solid transparent; border-radius: 0;
             background: none; color: var(--text-secondary); font-family: var(--font-body); font-size: 14px; font-weight: 400;
-            cursor: pointer; white-space: nowrap; transition: color 0.15s ease;
+            cursor: pointer; white-space: nowrap; transition: color 150ms ease-out;
         }
         @media (hover: hover) { .chip:hover { color: var(--text-primary); border-color: transparent; } }
         .chip.active { background: none; color: var(--text-primary); font-weight: 500; border-bottom-color: var(--primary-green); }
         /* Header ordinabili */
-        th.sortable { cursor: pointer; user-select: none; white-space: nowrap; transition: color 0.2s ease; }
+        th.sortable { cursor: pointer; user-select: none; white-space: nowrap; transition: color 150ms ease-out; }
         @media (hover: hover) { th.sortable:hover { color: var(--text-primary); } }
         th.sortable .sort-caret { opacity: 0.5; margin-left: 5px; font-size: 13px; }
         th.sortable.sorted .sort-caret { opacity: 1; color: var(--primary-green); }
@@ -243,7 +244,7 @@
             width: 260px; position: fixed; left: 0; top: 0; bottom: 0;
             background: var(--bg-primary); border-right: 1px solid var(--border-color);
             display: flex; flex-direction: column; z-index: 200;
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: transform 300ms var(--ease-out);
         }
 
         .sidebar-logo { padding: 24px 20px 20px; display: flex; flex-direction: row; align-items: center; gap: 12px; }
@@ -258,7 +259,7 @@
         .logo-mark { width: 30px; height: 30px; flex-shrink: 0; display: block; }
         .logo-text { font-family: var(--font-display); font-size: 16px; font-weight: 500; color: var(--text-primary); }
 
-        .sidebar-nav { position: relative; display: flex; flex-direction: column; padding: 4px 12px 16px; flex: 1; gap: 2px; overflow-y: auto; }
+        .sidebar-nav { position: relative; display: flex; flex-direction: column; padding: 4px 12px 16px; flex: 1; gap: 2px; overflow-y: auto; overscroll-behavior: contain; }
 
         .nav-group-label { font-size: 13px; font-weight: 400; color: var(--text-secondary); padding: 16px 12px 6px; user-select: none; pointer-events: none; }
         .nav-group-label:first-child { padding-top: 4px; }
@@ -268,7 +269,7 @@
             padding: 9px 12px; border-radius: 8px; color: var(--text-secondary);
             border: none; background: none; width: 100%; text-align: left;
             font-size: 15px; font-weight: 400; font-family: var(--font-body);
-            cursor: pointer; transition: color 0.15s ease; position: relative; z-index: 1;
+            cursor: pointer; transition: color 150ms ease-out; position: relative; z-index: 1;
         }
 
         @media (hover: hover) { .sidebar-nav-item:hover { color: var(--text-primary); } }
@@ -296,7 +297,7 @@
             padding: 8px 12px; border-radius: 8px; color: var(--text-secondary);
             border: none; background: none; width: 100%; text-align: left;
             font-size: 14px; font-weight: 400; font-family: var(--font-body);
-            cursor: pointer; transition: color 0.15s ease;
+            cursor: pointer; transition: color 150ms ease-out;
         }
 
         @media (hover: hover) { .sidebar-footer-btn:hover { background: none; color: var(--text-primary); } }
@@ -329,7 +330,9 @@
             border-bottom: 1px solid var(--border-color); align-items: center; gap: 14px;
         }
 
-        .hamburger { background: none; border: none; color: var(--text-primary); font-family: inherit; font-size: 21px; line-height: 1; cursor: pointer; padding: 4px 6px 4px 0; }
+        /* 44px da toccare, icona da 20 a filo del margine (il -12px compensa l'area in più) */
+        .hamburger { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px; margin: -12px -8px -12px -12px; padding: 0; background: none; border: none; color: var(--text-primary); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .hamburger svg[stroke="currentColor"] { stroke-width: 2; }
 
         .mobile-logo { font-family: var(--font-display); font-size: 17px; font-weight: 500; color: var(--text-primary); }
 
@@ -355,7 +358,7 @@
 
         .section.active {
             display: block;
-            animation: sectionIn 0.2s ease;
+            animation: sectionIn 150ms ease-out;
         }
 
         @keyframes sectionIn {
@@ -401,10 +404,10 @@
             border: 1px solid var(--border-strong); border-radius: 8px;
             font-size: 16px; font-weight: 400; font-family: var(--font-body);
             background: transparent; color: var(--text-primary);
-            transition: border-color 0.15s ease;
+            transition: border-color 150ms ease-out;
         }
 
-        @media (hover: hover) { .form-group input:hover, .form-group textarea:hover, .form-group select:hover { border-color: rgba(255, 255, 255, 0.24); background: transparent; } }
+        @media (hover: hover) { .form-group input:hover, .form-group textarea:hover, .form-group select:hover { border-color: var(--border-hover); background: transparent; } }
 
         .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; background: transparent; }
 
@@ -413,7 +416,7 @@
             padding: 8px 16px; border: 1px solid transparent; border-radius: 999px;
             font-size: 14px; font-weight: 500; font-family: var(--font-body); white-space: nowrap;
             cursor: pointer; margin-right: 8px; margin-bottom: 8px;
-            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+            transition: background 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
         }
 
         .btn-primary { background: var(--primary-green); color: var(--bg-primary); border-color: var(--primary-green); }
@@ -448,11 +451,7 @@
 
         td strong { font-family: var(--font-body); font-weight: 500; }
 
-        tr {
-            transition: background 0.2s ease;
-        }
-
-        tbody tr { transition: background 0.15s ease; }
+        tbody tr { transition: background 150ms ease-out; }
         @media (hover: hover) { tr:hover { background: none; box-shadow: none; } }
 
         /* ===== STATS GRID ===== */
@@ -465,9 +464,10 @@
 
         .stat-card h3 { font-size: 13px; font-weight: 400; margin-bottom: 6px; color: var(--text-secondary); font-family: var(--font-body); }
 
+        /* Un importo non si taglia mai coi puntini: se non ci sta va a capo, ma resta intero */
         .stat-card .value {
             font-family: var(--font-display); font-size: 25px; font-weight: 400; letter-spacing: -0.02em;
-            color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            color: var(--text-primary); overflow-wrap: anywhere;
         }
 
         .stat-trend { display: block; margin-top: 6px; padding: 0; border-radius: 0; background: none; font-size: 13px; font-weight: 400; color: var(--text-secondary); font-family: var(--font-body); }
@@ -494,10 +494,10 @@
             padding: 9px 12px; border-radius: 8px; color: var(--text-primary);
             cursor: pointer; font-size: 14px; font-weight: 400; font-family: var(--font-body);
             display: flex; align-items: center; gap: 8px; width: 100%;
-            transition: border-color 0.15s ease;
+            transition: border-color 150ms ease-out;
         }
 
-        @media (hover: hover) { .company-selector:hover { border-color: rgba(255, 255, 255, 0.24); } }
+        @media (hover: hover) { .company-selector:hover { border-color: var(--border-hover); } }
 
         .company-selector #selectedCompany {
             flex: 1; min-width: 0;
@@ -546,7 +546,7 @@
         .company-mark[hidden] { display: none; }
 
         /* Logo nelle impostazioni dell'azienda */
-        .logo-rows { display: grid; gap: 0; border: 1px solid var(--border-color); border-radius: 10px; }
+        .logo-rows { display: grid; gap: 0; border: 1px solid var(--border-color); border-radius: 12px; }
         .logo-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 14px; }
         .logo-row + .logo-row { border-top: 1px solid var(--border-color); }
         .logo-row-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -618,7 +618,7 @@
 
         .mini-stat-value {
             font-family: var(--font-display); font-size: 25px; font-weight: 400; letter-spacing: -0.02em;
-            color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            color: var(--text-primary); overflow-wrap: anywhere;
         }
 
         .toolbar-actions { display: flex; align-items: center; gap: 8px; padding: 0; border-left: 0; flex-shrink: 0; }
@@ -647,7 +647,7 @@
         .inbox-from { font-size: 14px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .inbox-title { grid-column: 1; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .inbox-date { grid-column: 2; grid-row: 1; font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
-        .inbox-row.unread .inbox-title, .inbox-row.unread .inbox-from { color: var(--text-primary); font-weight: 600; }
+        .inbox-row.unread .inbox-title, .inbox-row.unread .inbox-from { color: var(--text-primary); font-weight: 500; }
         .inbox-pager { display: flex; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid var(--border-color); }
         .inbox-pager .btn { margin: 0; }
         .inbox-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; align-items: center; }
@@ -666,7 +666,7 @@
         .inbox-bell { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; background: none; border: 1px solid var(--border-strong); border-radius: 50%; color: var(--text-primary); cursor: pointer; }
         .inbox-bell[hidden] { display: none; }
         @media (hover: hover) { .inbox-bell:hover { border-color: var(--text-secondary); } }
-        .inbox-bell-count { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--danger); color: var(--bg-primary); font-size: 12px; font-weight: 600; line-height: 18px; text-align: center; font-family: var(--font-display); }
+        .inbox-bell-count { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--danger); color: var(--bg-primary); font-size: 12px; font-weight: 500; line-height: 18px; text-align: center; font-family: var(--font-display); }
         .inbox-bell.is-quiet .inbox-bell-count { display: none; }
         .inbox-bell-mobile { margin-left: auto; width: 32px; height: 32px; }
         .source-link { display: inline-block; margin-left: 8px; color: var(--text-secondary); text-decoration: none; font-size: 13px; line-height: 1; padding: 2px 4px; border: 1px solid var(--border-strong); border-radius: 6px; }
@@ -682,7 +682,7 @@
             display: flex; align-items: center; gap: 8px; padding: 8px 12px;
             background: transparent; border: 1px solid var(--border-strong); border-radius: 8px;
             color: var(--text-primary); font-family: var(--font-body); font-size: 14px; font-weight: 400;
-            cursor: pointer; transition: background 0.15s ease;
+            cursor: pointer; transition: background 150ms ease-out;
         }
 
         @media (hover: hover) { .quick-action-btn:hover { background: var(--bg-hover); border-color: var(--border-strong); color: var(--text-primary); } }
@@ -745,7 +745,7 @@
         }
 
         /* ===== MOBILE RESPONSIVE ===== */
-        .company-selector .company-caret { font-size: 13px; color: var(--text-secondary); }
+        .company-selector .company-caret { flex-shrink: 0; color: var(--text-secondary); }
 
         #noteAlertModal .btn-success { background: var(--primary-green); color: var(--bg-primary); border-color: var(--primary-green); }
 
@@ -809,7 +809,7 @@
 
         td.action-btns > * { display: none; }
 
-        td.action-btns::after { content: '\22EF'; font-size: 17px; line-height: 1; opacity: 0; transition: opacity 0.15s ease; }
+        td.action-btns::after { content: '\22EF'; font-size: 17px; line-height: 1; opacity: 0; transition: opacity 150ms ease-out; }
 
         tbody tr:focus-visible td.action-btns::after { opacity: 1; }
         @media (hover: hover) { tbody tr:hover td.action-btns::after { opacity: 1; } }
@@ -901,6 +901,9 @@
             .main-header h1 {
                 font-size: 23px;
             }
+
+            /* La posta ha già il suo campanello nella barra in alto: qui sarebbe il secondo */
+            .main-header #inboxBell { display: none; }
 
             .content {
                 padding: 8px 20px 40px;
@@ -1093,7 +1096,7 @@
         .row-sheet {
             position: absolute; left: 0; right: 0; bottom: 0; max-height: 86vh; max-height: 86dvh;
             overflow-y: auto; overscroll-behavior: contain; outline: none;
-            background: var(--bg-card); border-top: 1px solid var(--border-color); border-radius: 20px 20px 0 0;
+            background: var(--bg-card); border-top: 1px solid var(--border-color); border-radius: 20px 20px 0 0; box-shadow: var(--elev-4);
             padding: 10px 20px calc(22px + env(safe-area-inset-bottom));
             animation: rowSheetUp 220ms ease-out both;
         }
@@ -1178,7 +1181,7 @@
         #invoicesTable td.paid-cell { white-space: nowrap; }
 
         #incassi { max-width: 820px; }
-        .incassi-total { display: flex; flex-direction: column; gap: 6px; padding: 22px 20px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; }
+        .incassi-total { display: flex; flex-direction: column; gap: 6px; padding: 22px 20px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; }
         .incassi-total .mini-stat-value { font-size: 40px; line-height: 1.1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
         .incassi-note { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text-secondary); text-wrap: pretty; }
         p.incassi-note { margin-top: 20px; }
@@ -1239,6 +1242,13 @@
         .stat-card__go { grid-column: 3; grid-row: 1 / span 2; color: var(--text-secondary); font-size: 19px; text-align: right; }
         .stat-card--link:focus-visible { outline: 2px solid rgba(var(--green-rgb), 0.6); outline-offset: 2px; }
         @media (hover: hover) { button.stat-card--link:hover { border-color: var(--border-strong); } }
+        /* Sul telefono la cifra va sotto l'etichetta: accanto, un importo lungo copriva il riepilogo */
+        @media (max-width: 768px) {
+            button.stat-card--link { grid-template-columns: minmax(0, 1fr) 10px; }
+            .stat-card--link .value { grid-column: 1; grid-row: 2; margin-top: 4px; white-space: normal; }
+            .stat-card--link .tag { grid-row: 3; max-width: 100%; }
+            .stat-card__go { grid-column: 2; grid-row: 1 / span 3; }
+        }
         @media (prefers-reduced-motion: no-preference) {
             button.stat-card--link { transition: scale 150ms ease-out, border-color 150ms ease-out; }
             button.stat-card--link:active { scale: 0.96; }
@@ -1281,7 +1291,7 @@
         .pk-check-body { flex: 1; min-width: 0; }
         .pk-check-body small { display: block; margin-top: 2px; font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
         .pk-fix { background: none; border: 0; padding: 0; font: inherit; font-size: 13px; color: var(--text-secondary); text-decoration: underline; cursor: pointer; white-space: nowrap; }
-        .pk-fix:hover { color: var(--text-primary); }
+        @media (hover: hover) { .pk-fix:hover { color: var(--text-primary); } }
         .pk-fields { width: 100%; border-collapse: collapse; }
         .pk-fields th, .pk-fields td { padding: 8px 12px 8px 0; border-top: 1px solid var(--border-color); text-align: left; vertical-align: top; font-size: 14px; }
         .pk-fields tr:first-child th, .pk-fields tr:first-child td { border-top: 0; }
@@ -1316,7 +1326,7 @@
         #wlTable select { max-width: 230px; padding: 6px 28px 6px 10px; font-size: 13px; }
         #wlTable td.wl-attn select { border-color: var(--warning); }
         .wl-link { background: none; border: 0; padding: 0; margin-left: 8px; font: inherit; font-size: 12px; color: var(--text-secondary); text-decoration: underline; cursor: pointer; }
-        .wl-link:hover { color: var(--text-primary); }
+        @media (hover: hover) { .wl-link:hover { color: var(--text-primary); } }
         .wl-owner-names { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
         .wl-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--border-color); border-radius: 999px; font-size: 13px; }
         .wl-chip button { background: none; border: 0; padding: 0; font-size: 15px; line-height: 1; color: var(--text-secondary); cursor: pointer; }
@@ -1336,7 +1346,7 @@
         #wiseStats .mini-stat-value.is-pending { color: var(--warning); }
         .wise-note[hidden] { display: none; }
         /* «?» accanto alle funzioni e il fumetto che le spiega (help.js) */
-        .help-dot { position: relative; display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 18px; height: 18px; min-height: 0; margin: 0 0 0 6px; padding: 0; vertical-align: middle; border: 1px solid var(--border-strong); border-radius: 50%; background: transparent; color: var(--text-secondary); font: 600 12px/1 var(--font-body); letter-spacing: 0; text-transform: none; cursor: help; }
+        .help-dot { position: relative; display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 18px; height: 18px; min-height: 0; margin: 0 0 0 6px; padding: 0; vertical-align: middle; border: 1px solid var(--border-strong); border-radius: 50%; background: transparent; color: var(--text-secondary); font: 500 12px/1 var(--font-body); letter-spacing: 0; text-transform: none; cursor: help; }
         .help-dot::after { content: ''; position: absolute; inset: -11px; }
         .help-dot[aria-describedby] { color: var(--text-primary); border-color: var(--green-border); background: var(--green-light); }
         @media (hover: hover) { .help-dot:hover { color: var(--text-primary); border-color: var(--green-border); background: var(--green-light); } }
@@ -1355,7 +1365,7 @@
             background: transparent; border: 1px solid var(--border-strong); border-radius: 8px; cursor: pointer;
             color: var(--text-primary); font-family: var(--font-body); font-size: 15px; font-weight: 400; text-align: left;
         }
-        @media (hover: hover) { .wise-picker-button:hover { border-color: rgba(255, 255, 255, 0.24); } }
+        @media (hover: hover) { .wise-picker-button:hover { border-color: var(--border-hover); } }
         .wise-picker-button:focus-visible, .wise-picker-button[aria-expanded="true"] { outline: none; border-color: var(--primary-green); }
         .wise-picker-button > svg { flex-shrink: 0; color: var(--text-secondary); }
         .wise-picker-value { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
@@ -1420,7 +1430,7 @@
            Un selettore solo, in cima alle pagine che hanno una data: frecce + Mese / Anno / Tutto. */
         .period-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 28px; }
         .period-bar[hidden] { display: none; }
-        .period-step, .period-modes { display: inline-flex; align-items: center; gap: 2px; padding: 3px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; }
+        .period-step, .period-modes { display: inline-flex; align-items: center; gap: 2px; padding: 3px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 10px; }
         .period-arrow, .period-mode {
             display: inline-flex; align-items: center; justify-content: center; height: 32px; border: 0; border-radius: 6px;
             background: transparent; color: var(--text-secondary); font-family: var(--font-body); font-size: 15px; font-weight: 400; cursor: pointer;
@@ -1498,56 +1508,23 @@
             .cost-type { font-size: 13px; }
         }
 
-        /* ===== PREMIUM LAYER — luce dall'alto, ombre nere a strati, nessun alone colorato ===== */
+        /* ===== SUPERFICI — piene, una sola luce: niente veli, sfumature, sfocature o aloni colorati =====
+           Bordi per la struttura (schede, liste, campi); ombra nera a strati solo per ciò che galleggia
+           (finestre, menu, avvisi, scheda di riga: --elev-4). L'accento indaco è un pieno, mai un'ombra. */
         :root { --ease-out: cubic-bezier(0.16, 1, 0.3, 1); }
-        .main-content {
-            background:
-                radial-gradient(900px 420px at 55% -90px, rgba(141, 155, 255, 0.075), transparent 70%),
-                var(--bg-primary);
-        }
-        .main-header { background: rgba(20, 20, 27, 0.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-        .sidebar {
-            background: linear-gradient(180deg, #181821 0%, #13131A 100%);
-            box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.04), 10px 0 28px -18px rgba(0, 0, 0, 0.7);
-        }
-        .sidebar-nav-item.active {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.045));
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.35);
-        }
-        /* Le tabelle stanno su schede «trasparenti»: il rilievo va solo alle schede vere */
-        .card:not(:has(> .table-container)) {
-            background: linear-gradient(180deg, #1F1F29 0%, #1A1A23 100%);
-            border-color: rgba(255, 255, 255, 0.07);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 32px -16px rgba(0, 0, 0, 0.6);
-        }
-        .modal { background: rgba(8, 8, 12, 0.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-        .modal-content {
-            background: linear-gradient(180deg, #22222D 0%, #1C1C26 100%);
-            border-color: rgba(255, 255, 255, 0.07);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 30px 70px -20px rgba(0, 0, 0, 0.75), 0 8px 24px -8px rgba(0, 0, 0, 0.5);
-        }
-        .btn-primary {
-            background-image: linear-gradient(180deg, #A9B4FF 0%, #8D9BFF 100%);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 18px -8px rgba(141, 155, 255, 0.5);
-            transition: filter 0.2s var(--ease-out), transform 0.15s var(--ease-out), box-shadow 0.2s var(--ease-out), background 0.15s ease;
-        }
-        @media (hover: hover) { .btn-primary:hover { filter: brightness(1.07); } }
-        .btn-primary:active { transform: translateY(1px); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25), 0 1px 2px rgba(0, 0, 0, 0.3); }
-        .btn-primary:disabled { filter: none; box-shadow: none; }
-        /* Campi leggermente incassati; il focus accende un anello morbido */
+        .sidebar-nav-item.active { background: var(--bg-elev); }
+        .modal-content { background: var(--bg-card); border-color: var(--border-color); }
         input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea {
             background-color: rgba(255, 255, 255, 0.025);
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
         }
+        /* Il focus: bordo indaco più un anello tenue da 3px, uguale su ogni campo */
         input:focus, select:focus, textarea:focus {
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3), 0 0 0 3px rgba(141, 155, 255, 0.16) !important;
+            box-shadow: 0 0 0 3px rgba(var(--green-rgb), 0.16) !important;
         }
 
         /* ===== better-ui: una sola grammatica =====
            Raggi concentrici (esterno = interno + padding + bordo), variazioni come pillola,
            cifre-riepilogo in una scheda divisa da fili, righe con più aria, pressione 0.96. */
-        .period-step, .period-modes { border-radius: 10px; }
-
         .stat-trend.up, .stat-trend.down { display: inline-block; margin-top: 8px; padding: 3px 7px; border-radius: 6px; font-size: 12px; font-weight: 500; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: top; }
         .stat-trend.up { background: rgba(79, 209, 161, 0.14); color: var(--money-in); }
         .stat-trend.down { background: rgba(var(--danger-rgb), 0.14); color: var(--danger); }
@@ -1579,13 +1556,12 @@
         th.num, td.num { font-variant-numeric: tabular-nums; }
 
         /* Pressione: 0.96 in 150ms, mai sui bottoni disabilitati, solo per chi accetta il movimento */
-        .btn, .period-arrow, .period-mode, .quick-action-btn, .sidebar-footer-btn, .inbox-bell, .row-sheet__close { -webkit-tap-highlight-color: transparent; }
+        .btn, .period-arrow, .period-mode, .quick-action-btn, .sidebar-footer-btn, .inbox-bell, .row-sheet__close, button.stat-card--link, .help-dot { -webkit-tap-highlight-color: transparent; }
         @media (prefers-reduced-motion: no-preference) {
-            .btn, .btn-primary { transition-property: background-color, border-color, color, filter, box-shadow, scale; transition-duration: 150ms; transition-timing-function: ease-out; }
+            .btn { transition-property: background-color, border-color, color, scale; transition-duration: 150ms; transition-timing-function: ease-out; }
             .period-arrow, .period-mode, .quick-action-btn, .sidebar-footer-btn, .inbox-bell, .row-sheet__close { transition-property: color, background-color, border-color, scale; transition-duration: 150ms; transition-timing-function: ease-out; }
-            .btn:not(:disabled):active, .period-arrow:active, .period-mode:active, .quick-action-btn:active,
-            .sidebar-footer-btn:active, .inbox-bell:active, .row-sheet__close:active { scale: 0.96; }
-            .btn-primary:not(:disabled):active { transform: none; }
+            .btn:not(:disabled):active, .period-arrow:not(:disabled):active, .period-mode:not(:disabled):active, .quick-action-btn:not(:disabled):active,
+            .sidebar-footer-btn:not(:disabled):active, .inbox-bell:not(:disabled):active, .row-sheet__close:not(:disabled):active { scale: 0.96; }
         }
 
         /* ===== better-ui, giro profondo ===== */
@@ -1603,6 +1579,18 @@
             .modal-content, .confirm-box, .company-dropdown.active { animation-name: fadeIn; }
             .row-sheet { animation-name: rowSheetFade; }
             .toast, .toast.show, .toast.hide { transform: none; filter: none; transition-property: opacity; transition-duration: 150ms; }
+            /* Niente scorrimento: menu laterale, indicatore della voce attiva e barra di caricamento cambiano in dissolvenza */
+            .sidebar, .nav-indicator { transition: opacity 150ms ease-out; }
+            #topProgress { transition: opacity 150ms ease-out; }
+        }
+        @media (prefers-reduced-motion: reduce) and (max-width: 768px) {
+            /* Il menu chiuso sparisce davvero: compare in dissolvenza invece di scivolare dentro */
+            .sidebar:not(.sidebar-open) { opacity: 0; visibility: hidden; transition: opacity 150ms ease-out, visibility 0s linear 150ms; }
+            .sidebar.sidebar-open { opacity: 1; visibility: visible; transition: opacity 150ms ease-out, visibility 0s; }
+        }
+        /* La freccia del mese gira in 150ms quando si apre (solo con movimento accettato) */
+        @media (prefers-reduced-motion: no-preference) {
+            .month summary::after { transition: rotate 150ms ease-out; }
         }
 
         /* Aree cliccabili da almeno 44px dietro i controlli piccoli: la dimensione disegnata non cambia */
@@ -1633,7 +1621,7 @@
     <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
 
     <div class="mobile-header">
-        <button class="hamburger" onclick="toggleSidebar()">&#9776;</button>
+        <button class="hamburger" onclick="toggleSidebar()" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>
         <a class="mobile-logo" href="https://numbers-frontend-two.vercel.app" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit;">Numbers</a>
         <button type="button" class="inbox-bell inbox-bell-mobile" id="inboxBellMobile" hidden onclick="goToInbox()" aria-label="Posta: nuove email"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span class="inbox-bell-count"></span></button>
     </div>
@@ -1745,7 +1733,7 @@
                 <div class="company-selector" onclick="toggleCompanyDropdown()">
                     <span id="selectedCompanyMark" class="company-mark" hidden></span>
                     <span id="selectedCompany">Seleziona Azienda</span>
-                    <span class="company-caret">&#9660;</span>
+                    <svg class="company-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
                 </div>
                 <div class="company-dropdown" id="companyDropdown"></div>
             </div>
@@ -2575,7 +2563,7 @@
 
                 <div class="form-group">
                     <label>Descrizione *</label>
-                    <input type="text" id="expenseNoteDescription" required placeholder="Es: Volo Malta-Bologna, Hotel Milano..." autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-expense-note-description">
+                    <input type="text" id="expenseNoteDescription" required placeholder="Es. volo Malta–Bologna, hotel a Milano" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-expense-note-description">
                 </div>
 
                 <input type="hidden" id="expenseNoteAction" value="invoice">
@@ -2589,7 +2577,7 @@
 
                 <div class="form-group">
                     <label>Note aggiuntive</label>
-                    <input type="text" id="expenseNoteNotes" placeholder="Dettagli opzionali..." autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-expense-note-notes">
+                    <input type="text" id="expenseNoteNotes" placeholder="Dettagli, se servono" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-expense-note-notes">
                 </div>
 
                 <div class="form-group">
@@ -2660,7 +2648,7 @@
                 </div>
                 <div class="form-group">
                     <label>Informazioni di pagamento</label>
-                    <textarea id="companyPayment" rows="3" placeholder="IBAN, PayPal, etc." autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-company-payment"></textarea>
+                    <textarea id="companyPayment" rows="3" placeholder="IBAN, PayPal, ecc." autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-company-payment"></textarea>
                 </div>
                 <button type="submit" class="btn btn-primary">Salva azienda</button>
                 <button type="button" class="btn btn-secondary" onclick="closeCompanyModal()">Annulla</button>
@@ -2798,7 +2786,7 @@
                 <div class="form-group">
                     <label>Categoria *</label>
                     <select id="expenseCategory" required>
-                        <option value="">Seleziona categoria...</option>
+                        <option value="">Seleziona categoria…</option>
                         <option value="Ufficio">Ufficio e materiali</option>
                         <option value="Software">Software e abbonamenti</option>
                         <option value="Marketing">Marketing e pubblicità</option>
@@ -3152,7 +3140,7 @@
                 </div>
                 <div class="form-group">
                     <label>Informazioni di pagamento</label>
-                    <textarea id="settingsCompanyPayment" rows="3" placeholder="IBAN, coordinate bancarie, etc." autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-settings-company-payment"></textarea>
+                    <textarea id="settingsCompanyPayment" rows="3" placeholder="IBAN, coordinate bancarie, ecc." autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-settings-company-payment"></textarea>
                 </div>
                 <div class="form-group" id="settingsTaxRow" hidden>
                     <label>Dati fiscali</label>
@@ -3458,6 +3446,8 @@
             const from = el._lastValue || 0;
             const to = Number(target) || 0;
             if (from === to) { el.textContent = formatter(to); el._lastValue = to; return; }
+            // Movimento ridotto: la cifra arriva subito, senza contare
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = formatter(to); el._lastValue = to; return; }
             const dur = 700, start = performance.now();
             const ease = t => 1 - Math.pow(1 - t, 3);
             function frame(now) {

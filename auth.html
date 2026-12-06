@@ -8,7 +8,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
     <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=3">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
-    <title>Numbers - Login</title>
+    <title>Numbers — Accedi</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -20,7 +20,7 @@
 
         .form-section.active {
             display: block;
-            animation: fadeIn 0.4s ease;
+            animation: fadeIn 150ms ease-out;
         }
 
         .error-message.active {
@@ -69,7 +69,7 @@
 
         /* Movimento ridotto: l'errore compare in dissolvenza, senza scossa */
         @media (prefers-reduced-motion: reduce) {
-            .error-message.active { animation: fadeIn 0.2s ease; }
+            .error-message.active { animation: fadeIn 150ms ease-out; }
         }
     </style>
 </head>
@@ -117,11 +117,11 @@
             <div id="loginForm" class="form-section active">
                 <form onsubmit="handleLogin(event)">
                     <div class="form-group">
-                        <label>Email</label>
+                        <label for="loginEmail">Email</label>
                         <input type="email" id="loginEmail" placeholder="tua@email.com" autocomplete="email" required>
                     </div>
                     <div class="form-group">
-                        <label>Password</label>
+                        <label for="loginPassword">Password</label>
                         <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" required>
                     </div>
                     <button type="submit" class="btn" id="loginBtn">Accedi</button>
@@ -134,7 +134,7 @@
             <!-- Loading -->
             <div id="loading" class="loading">
                 <div class="spinner"></div>
-                <p style="margin-top: 12px; color: var(--text-secondary);">Caricamento...</p>
+                <p style="margin-top: 12px; color: var(--text-secondary);">Caricamento…</p>
             </div>
         </div>
     </div>
