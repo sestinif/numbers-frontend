@@ -11,7 +11,7 @@
     <title>Numbers</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500;600&family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500;600&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
@@ -81,7 +81,7 @@
             background: var(--bg-primary);
             min-height: 100vh; min-height: 100dvh;
             color: var(--text-primary);
-            /* Inter Tight è caricato da 200 a 600 (Hanken Grotesk resta solo per i testi del grafico, scritti nel JS): mai un grassetto finto. */
+            /* Inter Tight è caricato da 200 a 600: mai un grassetto finto. */
             font-synthesis: none;
             font-feature-settings: "tnum" 1, "cv05" 1, "ss01" 1;
             -webkit-font-smoothing: antialiased;
@@ -8148,8 +8148,8 @@ att.hidden = !(m.attachments && m.attachments.length);
                         {
                             label: `Fatturato (${baseSymbol()})`,
                             data: revenues,
-                            borderColor: '#8D9BFF',
-                            backgroundColor: '#8D9BFF',
+                            borderColor: '#1F3FD6',
+                            backgroundColor: '#1F3FD6',
                             cubicInterpolationMode: 'monotone',
                             tension: 0.4,
                             fill: false,
@@ -8158,16 +8158,16 @@ att.hidden = !(m.attachments && m.attachments.length);
                             borderJoinStyle: 'round',
                             pointRadius: 0,
                             pointHoverRadius: 4,
-                            pointHoverBackgroundColor: '#8D9BFF',
-                            pointHoverBorderColor: '#1B1B24',
+                            pointHoverBackgroundColor: '#1F3FD6',
+                            pointHoverBorderColor: '#FFFFFF',
                             pointHoverBorderWidth: 2,
                             pointStyle: 'circle'
                         },
                         {
                             label: `Spese (${baseSymbol()})`,
                             data: expensesData,
-                            borderColor: '#5F69B8',
-                            backgroundColor: '#5F69B8',
+                            borderColor: '#8C8C8C',
+                            backgroundColor: '#8C8C8C',
                             cubicInterpolationMode: 'monotone',
                             tension: 0.4,
                             fill: false,
@@ -8175,8 +8175,8 @@ att.hidden = !(m.attachments && m.attachments.length);
                             borderCapStyle: 'round',
                             pointRadius: 0,
                             pointHoverRadius: 4,
-                            pointHoverBackgroundColor: '#5F69B8',
-                            pointHoverBorderColor: '#1B1B24',
+                            pointHoverBackgroundColor: '#8C8C8C',
+                            pointHoverBorderColor: '#FFFFFF',
                             pointHoverBorderWidth: 2
                         }
                     ]
@@ -8195,8 +8195,8 @@ att.hidden = !(m.attachments && m.attachments.length);
                             position: 'top',
                             align: 'end',
                             labels: {
-                                color: '#9A9AA8',
-                                font: { family: 'Hanken Grotesk', size: 12, weight: '400' },
+                                color: '#6B6B6B',
+                                font: { family: 'Inter Tight', size: 12, weight: '400' },
                                 padding: 18,
                                 usePointStyle: true,
                                 pointStyle: 'circle',
@@ -8205,9 +8205,9 @@ att.hidden = !(m.attachments && m.attachments.length);
                             }
                         },
                         tooltip: {
-                            backgroundColor: '#23232E',
-                            titleColor: '#9A9AA8',
-                            bodyColor: '#EDEDF3',
+                            backgroundColor: '#0A0A0A',
+                            titleColor: '#B3B3B3',
+                            bodyColor: '#FFFFFF',
                             borderColor: 'rgba(255, 255, 255, 0.08)',
                             borderWidth: 1,
                             padding: 12,
@@ -8215,8 +8215,8 @@ att.hidden = !(m.attachments && m.attachments.length);
                             displayColors: true,
                             usePointStyle: true,
                             boxPadding: 6,
-                            titleFont: { family: 'Hanken Grotesk', size: 12, weight: '400' },
-                            bodyFont: { family: 'Hanken Grotesk', size: 13, weight: '500' },
+                            titleFont: { family: 'Inter Tight', size: 12, weight: '400' },
+                            bodyFont: { family: 'Inter Tight', size: 13, weight: '500' },
                             callbacks: {
                                 label: function(ctx) {
                                     const v = ctx.parsed.y || 0;
@@ -8230,8 +8230,8 @@ att.hidden = !(m.attachments && m.attachments.length);
                             grid: { display: false },
                             border: { display: false },
                             ticks: {
-                                color: '#9A9AA8',
-                                font: { family: 'Hanken Grotesk', size: 12, weight: '400' },
+                                color: '#6B6B6B',
+                                font: { family: 'Inter Tight', size: 12, weight: '400' },
                                 padding: 8,
                                 maxRotation: 0,
                                 autoSkipPadding: 16
@@ -8240,13 +8240,13 @@ att.hidden = !(m.attachments && m.attachments.length);
                         y: {
                             beginAtZero: true,
                             grid: {
-                                color: 'rgba(255, 255, 255, 0.05)',
+                                color: 'rgba(10, 10, 10, 0.06)',
                                 drawBorder: false
                             },
                             border: { display: false },
                             ticks: {
-                                color: '#9A9AA8',
-                                font: { family: 'Hanken Grotesk', size: 12, weight: '400' },
+                                color: '#6B6B6B',
+                                font: { family: 'Inter Tight', size: 12, weight: '400' },
                                 padding: 10,
                                 maxTicksLimit: 6,
                                 callback: function(value) {
@@ -8298,8 +8298,8 @@ att.hidden = !(m.attachments && m.attachments.length);
                     datasets: [{
                         label: `Fatturato (${baseSymbol()})`,
                         data: data,
-                        backgroundColor: 'rgba(141, 155, 255, 0.8)',
-                        borderColor: '#8D9BFF',
+                        backgroundColor: 'rgba(31, 63, 214, 0.85)',
+                        borderColor: '#1F3FD6',
                         borderWidth: 2
                     }]
                 },
