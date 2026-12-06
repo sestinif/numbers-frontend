@@ -36,10 +36,12 @@
     }
 
     // Il tondo come HTML: <img> del logo o le iniziali. Il src è già un data URL controllato.
+    // L'app è bianca: nel tondo va il logo scuro, come in fattura. Prima quello «per le fatture»,
+    // se no quello dell'app con la classe is-inverted (il CSS lo inverte).
     function markHtml(company, extraClass) {
         const cls = 'company-mark' + (extraClass ? ' ' + extraClass : '');
-        const src = appLogo(company);
-        if (src) return `<span class="${cls}" aria-hidden="true"><img src="${src}" alt=""></span>`;
+        const source = invoiceSource(company);
+        if (source) return `<span class="${cls}" aria-hidden="true"><img src="${source.src}" alt=""${source.invert ? ' class="is-inverted"' : ''}></span>`;
         return `<span class="${cls}" data-label="${initials(company && company.name)}" aria-hidden="true"></span>`;
     }
 

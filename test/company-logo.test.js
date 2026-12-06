@@ -18,8 +18,16 @@ test('senza logo il tondo mostra le iniziali dell\'azienda', () => {
 
 test('con il logo il tondo ha l\'immagine, niente iniziali', () => {
     const html = L.markHtml({ name: 'Oakstone Thirteen LLC', logo: WHITE });
-    assert.match(html, /^<span class="company-mark" aria-hidden="true"><img src="data:image\/svg\+xml;base64,[^"]+" alt=""><\/span>$/);
+    assert.match(html, /^<span class="company-mark" aria-hidden="true"><img src="data:image\/svg\+xml;base64,[^"]+" alt="" class="is-inverted"><\/span>$/);
     assert.doesNotMatch(html, /data-label/);
+});
+
+test('sull\'app bianca il tondo usa il logo scuro: quello «per le fatture», se no quello dell\'app invertito', () => {
+    const dark = L.markHtml({ name: 'X', logo: WHITE, logo_invoice: BLACK });
+    assert.ok(dark.includes('src="' + BLACK + '"'));
+    assert.doesNotMatch(dark, /is-inverted/);
+    assert.match(L.markHtml({ name: 'X', logo: WHITE }), /class="is-inverted"/);
+    assert.doesNotMatch(L.markHtml({ name: 'X', logo_invoice: BLACK }), /is-inverted|data-label/);
 });
 
 test('un logo che non è un data URL SVG/PNG non entra nella pagina', () => {

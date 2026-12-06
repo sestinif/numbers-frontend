@@ -1666,22 +1666,20 @@
         .table-search svg, .table-search i { left: 15px; }
         .form-group label { font-size: 12.5px; color: var(--text-secondary); }
 
-        /* «Da incassare»: la cifra protagonista, senza scatola */
+        /* «Da incassare»: una riga sotto le cifre del periodo, fra due fili, e porta agli Incassi */
         button.stat-card--link {
-            grid-template-columns: minmax(0, 1fr) 12px; gap: 0 16px; margin: 0 0 64px; padding: 0;
-            background: none; border: 0; border-radius: 0; container-type: inline-size;
+            grid-template-columns: minmax(0, 1fr) auto 12px; gap: 6px 20px; align-items: center; margin: 0 0 56px; padding: 20px 0;
+            background: none; border: 0; border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); border-radius: 0;
         }
-        button.stat-card--link h3 { grid-column: 1; grid-row: 1; margin: 0 0 4px; }
+        button.stat-card--link h3 { grid-column: 1; grid-row: 1; margin: 0; }
         button.stat-card--link .value {
-            grid-column: 1; grid-row: 2; margin: 0; white-space: normal;
-            font-size: min(112px, calc((100cqi - 28px) / 6.6)); font-weight: 200; line-height: 1; letter-spacing: -0.05em;
-            overflow-wrap: anywhere;
-            color: var(--text-primary);
+            grid-column: 2; grid-row: 1 / span 2; margin: 0; white-space: nowrap;
+            font-size: 30px; font-weight: 300; line-height: 1; letter-spacing: -0.035em; color: var(--text-primary);
         }
-        button.stat-card--link .tag { grid-column: 1; grid-row: 3; margin-top: 14px; }
-        .stat-card__go { grid-column: 2; grid-row: 1 / span 3; align-self: center; color: var(--text-tertiary); font-size: 24px; }
+        button.stat-card--link .tag { margin-top: 0; }
+        .stat-card__go { grid-column: 3; grid-row: 1 / span 2; align-self: center; color: var(--text-tertiary); font-size: 22px; }
         @media (hover: hover) {
-            button.stat-card--link:hover { border-color: transparent; }
+            button.stat-card--link:hover { border-color: var(--border-color); }
             button.stat-card--link:hover .stat-card__go { color: var(--text-primary); }
         }
         @media (prefers-reduced-motion: no-preference) {
@@ -1690,7 +1688,14 @@
         }
 
         /* Le cifre del periodo: niente scheda, solo spazio */
-        .stats-grid { gap: 40px; margin: 0 0 64px; padding: 0; overflow: visible; background: none; border: 0; border-radius: 0; }
+        .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px; margin: 0 0 48px; padding: 0; overflow: visible; background: none; border: 0; border-radius: 0; }
+        /* Il Fatturato è la cifra protagonista: una riga tutta sua, grande e leggera */
+        .stats-grid > .stat-card:first-child { grid-column: 1 / -1; margin-bottom: 16px; }
+        .stats-grid > .stat-card:first-child h3 { margin-bottom: 6px; }
+        .stats-grid > .stat-card:first-child .value {
+            font-size: min(112px, calc(100cqi / 6.6)); font-weight: 200; line-height: 1; letter-spacing: -0.05em;
+        }
+        .stats-grid > .stat-card:first-child .stat-trend { margin-top: 14px; font-size: 13px; }
         .stat-card { padding: 0; box-shadow: none; container-type: inline-size; }
         .stat-card h3 { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
         .stat-card .value { font-size: min(34px, calc(100cqi / 5.8)); font-weight: 300; line-height: 1.05; letter-spacing: -0.035em; }
@@ -1712,6 +1717,17 @@
             .mini-stat-value { font-size: 30px; line-height: 1.05; }
         }
         .section-toolbar { border-bottom-color: var(--border-color); padding-bottom: 32px; }
+        /* Clienti: una lista corta di colonne non si stira su tutto lo schermo (nome e importo restano vicini) */
+        #customers, .content:has(#customers.active) .period-bar, .content:has(#customers.active) .period-notice { max-width: 880px; }
+        /* «Miglior cliente» è un nome, non una cifra: testo pieno, allineato in basso con i numeri accanto */
+        #miniBestCustomer { font-size: 17px; font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+        @media (min-width: 769px) {
+            #customers .section-toolbar { flex-wrap: nowrap; }
+            #customers .mini-stats-bar { flex: 1 1 auto; min-width: 0; }
+            #customers .mini-stat { justify-content: space-between; }
+            #customers .mini-stat:last-child { flex: 1 1 auto; min-width: 0; }
+            #miniBestCustomer { padding-bottom: 2px; }
+        }
 
         /* Tabelle */
         th { font-size: 12.5px; color: var(--text-tertiary); }
@@ -1726,6 +1742,11 @@
             color: var(--tone); font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none;
         }
         .tag::before { content: ''; flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+        /* Logo dell'azienda sul bianco: il logo dell'app (chiaro) si inverte, come in fattura */
+        .company-mark img.is-inverted { filter: invert(1); }
+        /* Nelle impostazioni il logo «per l'app» si vede su scuro, com'è stato caricato */
+        #settingsLogoApp { background: #0A0A0A; color: #FFFFFF; }
 
         /* Tondi di riga: più tenui sul bianco */
         .row-mark, .wise-picker-mark { background: color-mix(in srgb, var(--mark) 14%, transparent); }
@@ -1760,7 +1781,7 @@
         @media (max-width: 1024px) {
             .content { padding: 28px 32px 48px; }
             .main-header { padding: 22px 32px; }
-            .stats-grid { gap: 32px 24px; }
+            .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; }
             .mini-stat-value { font-size: 24px; }
         }
         /* Telefono */
@@ -1772,8 +1793,12 @@
             .quick-actions { gap: 8px; margin-bottom: 44px; }
             .quick-action-btn { padding: 14px 4px 12px; border-radius: 16px; font-size: 13px; }
             .quick-action-btn svg { width: 18px; height: 18px; }
-            button.stat-card--link { margin-bottom: 44px; }
-            .stats-grid { gap: 28px 16px; margin-bottom: 44px; }
+            button.stat-card--link { grid-template-columns: minmax(0, 1fr) 12px; margin-bottom: 44px; padding: 18px 0; }
+            button.stat-card--link .value { grid-column: 1; grid-row: 2; margin-top: 4px; font-size: 28px; }
+            button.stat-card--link #dashOpenNote { grid-row: 3; }
+            .stat-card__go { grid-column: 2; grid-row: 1 / span 3; }
+            .stats-grid > .stat-card:last-child:nth-child(odd) { grid-column: auto; }
+            .stats-grid { gap: 28px 16px; margin-bottom: 36px; }
             .stat-card .value { font-size: min(26px, calc(100cqi / 5.8)); }
             .period-step, .period-modes { border-radius: 14px; }
             .period-arrow, .period-mode { border-radius: 11px; }
@@ -1986,14 +2011,6 @@
                         </button>
                     </div>
 
-                    <!-- Su tutti i mesi, non sul periodo scelto: un ritardo di ottobre si vede anche guardando dicembre. -->
-                    <button type="button" class="stat-card stat-card--link" onclick="openIncassi()">
-                        <h3>Da incassare</h3>
-                        <div class="value" id="dashOpen">—</div>
-                        <div id="dashOpenNote"></div>
-                        <span class="stat-card__go" aria-hidden="true">&#8250;</span>
-                    </button>
-
                     <div class="stats-grid">
                         <div class="stat-card">
                             <h3>Fatturato</h3>
@@ -2021,6 +2038,14 @@
                             <div class="stat-trend" id="monthInvoicesTrend"></div>
                         </div>
                     </div>
+
+                    <!-- Su tutti i mesi, non sul periodo scelto: un ritardo di ottobre si vede anche guardando dicembre. -->
+                    <button type="button" class="stat-card stat-card--link" onclick="openIncassi()">
+                        <h3>Da incassare</h3>
+                        <div class="value" id="dashOpen">—</div>
+                        <div id="dashOpenNote"></div>
+                        <span class="stat-card__go" aria-hidden="true">&#8250;</span>
+                    </button>
 
                     <div class="card">
                         <h2>Andamento finanziario</h2>
