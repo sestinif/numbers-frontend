@@ -1797,6 +1797,16 @@
         .nav-group-label { font-weight: 600; color: var(--text-primary); margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--border-color); border-radius: 0; }
         .nav-group-label:first-child { margin-top: 0; border-top: 0; }
 
+        /* Ultimo giro (12/2026) */
+        /* Rimborsi già fatturati: il JS li mette a metà trasparenza e il testo scendeva sotto 4.5:1.
+           Restano «spenti» col grigio del testo secondario, a piena opacità; il bollino «Fatturato» tiene il suo colore. */
+        #expenseNotesTable tbody tr[style*="opacity"] { opacity: 1 !important; }
+        #expenseNotesTable tbody tr[style*="opacity"] td,
+        #expenseNotesTable tbody tr[style*="opacity"] td strong { color: var(--text-secondary); }
+        /* Fra tablet e portatile piccolo una tabella larga (Ricorrenti) faceva scorrere tutta la pagina di lato:
+           ora scorre solo la tabella, dentro la sua colonna. */
+        @media (min-width: 769px) { .table-container { overflow-x: auto; } }
+
         /* Tablet */
         @media (max-width: 1024px) {
             .content { padding: 28px 32px 48px; }
@@ -3257,7 +3267,7 @@
                         <input type="month" id="recurringStart" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-recurring-start">
                     </div>
                     <div class="form-group">
-                        <label>Fino al mese <span style="color:var(--text-tertiary);font-weight:400">(vuoto = sempre)</span></label>
+                        <label>Fino al mese <span style="color:var(--text-secondary);font-weight:400">(vuoto = sempre)</span></label>
                         <input type="month" id="recurringEnd" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-recurring-end">
                     </div>
                 </div>
