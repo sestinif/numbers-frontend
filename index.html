@@ -1674,7 +1674,7 @@
         button.stat-card--link h3 { grid-column: 1; grid-row: 1; margin: 0; }
         button.stat-card--link .value {
             grid-column: 2; grid-row: 1 / span 2; margin: 0; white-space: nowrap;
-            font-size: 30px; font-weight: 300; line-height: 1; letter-spacing: -0.035em; color: var(--text-primary);
+            font-size: 30px; font-weight: 500; line-height: 1; letter-spacing: -0.03em; color: var(--text-primary);
         }
         button.stat-card--link .tag { margin-top: 0; }
         .stat-card__go { grid-column: 3; grid-row: 1 / span 2; align-self: center; color: var(--text-tertiary); font-size: 22px; }
@@ -1689,16 +1689,16 @@
 
         /* Le cifre del periodo: niente scheda, solo spazio */
         .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px; margin: 0 0 48px; padding: 0; overflow: visible; background: none; border: 0; border-radius: 0; }
-        /* Il Fatturato è la cifra protagonista: una riga tutta sua, grande e leggera */
+        /* Il Fatturato è la cifra protagonista: una riga tutta sua, grande e piena */
         .stats-grid > .stat-card:first-child { grid-column: 1 / -1; margin-bottom: 16px; }
         .stats-grid > .stat-card:first-child h3 { margin-bottom: 6px; }
         .stats-grid > .stat-card:first-child .value {
-            font-size: min(112px, calc(100cqi / 6.6)); font-weight: 200; line-height: 1; letter-spacing: -0.05em;
+            font-size: min(104px, calc(100cqi / 7.2)); font-weight: 600; line-height: 1; letter-spacing: -0.045em;
         }
         .stats-grid > .stat-card:first-child .stat-trend { margin-top: 14px; font-size: 13px; }
         .stat-card { padding: 0; box-shadow: none; container-type: inline-size; }
         .stat-card h3 { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
-        .stat-card .value { font-size: min(34px, calc(100cqi / 5.8)); font-weight: 300; line-height: 1.05; letter-spacing: -0.035em; }
+        .stat-card .value { font-size: min(34px, calc(100cqi / 5.8)); font-weight: 500; line-height: 1.05; letter-spacing: -0.03em; }
         .stat-trend.up, .stat-trend.down { margin-top: 10px; padding: 0; border-radius: 0; background: none; font-size: 12.5px; white-space: normal; overflow: visible; text-overflow: clip; }
         .stat-trend.up { color: var(--money-in); }
         .stat-trend.down { color: var(--danger); }
@@ -1710,7 +1710,7 @@
 
         /* Indicatori delle liste: cifre leggere, niente scheda */
         .mini-stat-label { font-size: 12.5px; }
-        .mini-stat-value { font-weight: 300; letter-spacing: -0.035em; }
+        .mini-stat-value { font-weight: 500; letter-spacing: -0.03em; }
         @media (min-width: 769px) {
             .mini-stats-bar { gap: 48px; overflow: visible; background: none; border: 0; border-radius: 0; }
             .mini-stat { padding: 0; box-shadow: none; }
@@ -1754,7 +1754,7 @@
 
         /* Incassi */
         .incassi-total { padding: 0 0 8px; background: none; border: 0; border-radius: 0; gap: 4px; container-type: inline-size; }
-        .incassi-total .mini-stat-value { font-size: min(88px, calc(100cqi / 6.6)); overflow-wrap: anywhere; font-weight: 200; line-height: 1; letter-spacing: -0.05em; }
+        .incassi-total .mini-stat-value { font-size: min(84px, calc(100cqi / 7.2)); overflow-wrap: anywhere; font-weight: 600; line-height: 1; letter-spacing: -0.045em; }
         .incassi-total .tag { margin-top: 12px; }
         .incassi-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; margin-top: 40px; }
         .pay-list, .month { border-color: var(--border-color); border-radius: 16px; }
@@ -1763,14 +1763,14 @@
         /* Finestre: bianche, staccate da un'ombra a strati invece che da un bordo */
         .modal-content, .confirm-box { border-color: transparent; border-radius: 22px; box-shadow: var(--elev-4); }
         .modal-content h2 { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; }
-        .invoice-total strong { font-size: 32px; font-weight: 300; letter-spacing: -0.035em; color: var(--text-primary); }
+        .invoice-total strong { font-size: 32px; font-weight: 500; letter-spacing: -0.03em; color: var(--text-primary); }
         .toast { border-color: transparent; border-radius: 14px; }
 
         /* Scheda di riga */
         .row-sheet { border-top-color: transparent; border-radius: 22px 22px 0 0; container-type: inline-size; }
         .row-sheet__title { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; }
         .row-sheet__close { border-color: transparent; background: var(--bg-elev); border-radius: 999px; }
-        .row-sheet__amount { font-size: min(56px, calc(100cqi / 6.6)); overflow-wrap: anywhere; font-weight: 200; line-height: 1; letter-spacing: -0.05em; margin: 18px 0 4px; }
+        .row-sheet__amount { font-size: min(54px, calc(100cqi / 7.2)); overflow-wrap: anywhere; font-weight: 600; line-height: 1; letter-spacing: -0.045em; margin: 18px 0 4px; }
         .row-sheet__actions { padding: 0 16px; background: var(--bg-elev); border-color: transparent; border-radius: 14px; }
         .row-sheet__action { border-top-color: rgba(10, 10, 10, 0.06); }
         @media (min-width: 641px) {
