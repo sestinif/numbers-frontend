@@ -1,24 +1,24 @@
 :root {
-    color-scheme: dark;
-    /* Stessi valori dell'app. --primary-green è il nome storico dell'accento indaco. */
-    --primary-green: #8D9BFF;
-    --green-hover: #A3AEFF;
-    --green-rgb: 141, 155, 255;
-    --green-light: rgba(141, 155, 255, 0.12);
+    color-scheme: light;
+    /* Stessi valori dell'app (Bianco). --primary-green è il nome storico dell'accento, oggi blu inchiostro. */
+    --primary-green: #1F3FD6;
+    --green-hover: #1934B5;
+    --green-rgb: 31, 63, 214;
+    --green-light: rgba(31, 63, 214, 0.07);
     --green-glow: 0 0 0 0 transparent;
-    --bg-primary: #14141B;
-    --bg-secondary: #1B1B24;
-    --bg-card: #1B1B24;
-    --bg-elev: #23232E;
-    --bg-hover: #262632;
-    --border-color: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.16);
-    --text-primary: #EDEDF3;
-    --text-secondary: #9A9AA8;
-    --money-in: #4FD1A1;
-    --error: #F58A9B;
-    --font-display: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-body: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+    --bg-primary: #FFFFFF;
+    --bg-secondary: #F4F4F3;
+    --bg-card: #FFFFFF;
+    --bg-elev: #F4F4F3;
+    --bg-hover: #EDEDEC;
+    --border-color: rgba(10, 10, 10, 0.07);
+    --border-strong: rgba(10, 10, 10, 0.14);
+    --text-primary: #0A0A0A;
+    --text-secondary: #6B6B6B;
+    --money-in: #0F7B4F;
+    --error: #C0262D;
+    --font-display: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-body: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 * {
@@ -35,9 +35,9 @@ body {
 .container, .auth-container { width: 100%; max-width: 360px; animation: fadeInUp 300ms ease-out both; }
 @keyframes fadeInUp { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } }
 .logo-section { text-align: center; margin-bottom: 28px; }
-.logo-mark { display: block; margin: 0 auto 16px; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.55)); }
+.logo-mark { display: block; margin: 0 auto 16px; filter: drop-shadow(0 6px 14px rgba(10, 10, 10, 0.14)); }
 .logo-icon {
-    width: 44px; height: 44px; background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 10px;
+    width: 44px; height: 44px; background: var(--bg-card); border: 1px solid rgba(10, 10, 10, 0.14); border-radius: 10px;
     display: inline-flex; align-items: center; justify-content: center;
     font-size: 23px; font-weight: 500; font-family: var(--font-display); color: var(--money-in); margin-bottom: 14px;
 }
@@ -63,7 +63,7 @@ input::placeholder { color: var(--text-secondary); font-weight: 400; }
 @media (hover: hover) { .btn:hover { background: var(--green-hover); } }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .message, .error-message, .success-message { padding: 12px 14px; border-radius: 8px; font-size: 14px; margin-bottom: 18px; display: none; }
-.message.error, .error-message { background: rgba(245, 138, 155, 0.12); border: 1px solid rgba(245, 138, 155, 0.4); color: var(--error); }
+.message.error, .error-message { background: rgba(192, 38, 45, 0.06); border: 1px solid rgba(192, 38, 45, 0.25); color: var(--error); }
 .message.success, .success-message { background: var(--bg-elev); border: 1px solid var(--border-color); color: var(--text-primary); }
 .message.active, .error-message.active, .success-message.active { display: block; animation: fadeIn 150ms ease-out; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -74,7 +74,7 @@ input::placeholder { color: var(--text-secondary); font-weight: 400; }
 
 /* ===== Superfici piene: niente velo di luce, sfumature o alone indaco sotto il bottone ===== */
 :root { --ease-out: cubic-bezier(0.16, 1, 0.3, 1); }
-input { background-color: rgba(255, 255, 255, 0.025); transition: border-color 150ms ease-out, box-shadow 150ms ease-out; }
+input { background-color: var(--bg-elev); transition: border-color 150ms ease-out, box-shadow 150ms ease-out; }
 input:focus { box-shadow: 0 0 0 3px rgba(var(--green-rgb), 0.16); }
 /* Pressione 0.96 (mai sul bottone disabilitato) e entrata in dissolvenza per chi riduce il movimento */
 .btn { -webkit-tap-highlight-color: transparent; }
@@ -85,3 +85,16 @@ input:focus { box-shadow: 0 0 0 3px rgba(var(--green-rgb), 0.16); }
 @media (prefers-reduced-motion: reduce) {
     .container, .auth-container { animation-name: fadeIn; }
 }
+
+/* ===== AUDACE · BIANCO (12/2026): niente scheda, la pagina è la superficie =====
+   Campi pieni e tenui senza bordo (il blu compare col focus), bottone blu a pillola, titoli in 600. */
+.logo-text { font-weight: 600; letter-spacing: -0.025em; }
+.card, .auth-card { padding: 8px 0 0; background: none; border: 0; border-radius: 0; }
+h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+label { font-size: 12.5px; }
+input { border-color: transparent; border-radius: 12px; height: 48px; padding: 0 14px; }
+@media (hover: hover) { input:hover:not(:focus) { border-color: var(--border-strong); } }
+input:focus { background-color: var(--bg-primary); }
+.btn { height: 48px; border-radius: 999px; color: #FFFFFF; }
+.message.success, .success-message { border-color: transparent; border-radius: 12px; }
+.message.error, .error-message { border-radius: 12px; }
