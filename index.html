@@ -4016,7 +4016,8 @@
         }
 
         // Duplica fattura
-        function duplicateInvoice(invoiceId) {
+        // { blankAmounts: true }: stesse voci ma importi vuoti (fatture da fare: la cifra cambia ogni mese).
+        function duplicateInvoice(invoiceId, opts = {}) {
             const inv = invoices.find(i => i.id == invoiceId);
             if (!inv) return;
             openInvoiceModal();
@@ -4031,11 +4032,11 @@
                 const last = document.getElementById(`item-${invoiceItemCounter - 1}`);
                 if (last) {
                     last.querySelector('.item-description').value = it.description || '';
-                    last.querySelector('.item-amount').value = parseFloat(it.amount || 0).toFixed(2);
+                    last.querySelector('.item-amount').value = opts.blankAmounts ? '' : parseFloat(it.amount || 0).toFixed(2);
                 }
             });
             calculateInvoiceTotal();
-            showToast('Fattura duplicata: rivedi e salva', 'info');
+            showToast(opts.blankAmounts ? 'Fattura preparata: scrivi gli importi di questo mese e salva' : 'Fattura duplicata: rivedi e salva', 'info');
         }
 
         // Indicatore nav scorrevole
@@ -6212,7 +6213,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             for (const e of p.todo) rows.push(`<div class="pay-row todo-row">
                     ${mark(e)}
                     <div class="pay-row__text"><span class="pay-row__title">${name(e)}</span><span class="pay-row__sub">A ${prev}: ${writtenText(e.last)}${e.last.invoices > 1 ? ` (${e.last.invoices} fatture)` : ''}</span></div>
-                    <button type="button" class="btn btn-secondary" onclick="duplicateInvoice(${e.lastInvoiceId})" aria-label="Prepara fattura per ${name(e)}">Prepara fattura</button>
+                    <button type="button" class="btn btn-secondary" onclick="duplicateInvoice(${e.lastInvoiceId}, { blankAmounts: true })" aria-label="Prepara fattura per ${name(e)}">Prepara fattura</button>
                     <div class="todo-row__actions">
                         <button type="button" class="todo-link" onclick="skipTodo(${e.customer_id}, '${p.month}', this)">Non a ${month}</button>
                         <button type="button" class="todo-link" onclick="skipTodo(${e.customer_id}, null, this)">Ha smesso, non suggerirlo più</button>
@@ -6230,7 +6231,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             document.getElementById('todoList').innerHTML = empty + (rows.length ? `<div class="pay-list">${rows.join('')}</div>` : '');
             document.getElementById('todoRule').textContent =
                 `Da fare: chi hai fatturato a ${prev} e a ${month} non ancora; sparisce appena la fattura c'è. ` +
-                `Previsione: quello che hai già fatturato a ${month} più, per chi manca, quanto gli hai fatturato a ${prev}. Chi togli non entra nella previsione.`;
+                `Previsione: è una stima, perché gli importi cambiano ogni mese. È quello che hai già fatturato a ${month} più, per chi manca, quanto gli hai fatturato a ${prev}. Chi togli non entra nella previsione. «Prepara fattura» copia cliente, valuta e voci, con gli importi da scrivere.`;
         }
 
         function redrawTodo() {
