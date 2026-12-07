@@ -6198,11 +6198,18 @@ att.hidden = !(m.attachments && m.attachments.length);
         }
 
         const writtenText = last => last.written.map(w => w.currency ? formatIn(w.total, w.currency) : formatMoney(w.total)).join(' + ');
+        // «A novembre: €4.200,00» (o «ultima a settembre: …» se non è il mese scorso). Solo come riferimento.
+        function lastLabel(last, lower) {
+            const name = Period.monthLabel(last.month).split(' ')[0];
+            const head = `${lower ? 'a' : 'A'} ${name}`;
+            return `${head}: ${writtenText(last)}${last.invoices > 1 ? ` (${last.invoices} fatture)` : ''}`;
+        }
         function renderTodo() {
             if (!currentCompanyId) return;
             const p = todoPlan();
             const month = Period.monthLabel(p.month).split(' ')[0];
             const prev = Period.monthLabel(p.previous).split(' ')[0];
+            const first = Period.monthLabel(p.lookback[0]).split(' ')[0];
             document.getElementById('todoTitle').textContent = `Fatture da fare a ${month}`;
             document.getElementById('todoInvoiced').textContent = formatMoney(p.forecast.invoiced);
             document.getElementById('todoMissing').textContent = formatMoney(p.forecast.missing);
@@ -6212,7 +6219,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             const rows = [];
             for (const e of p.todo) rows.push(`<div class="pay-row todo-row">
                     ${mark(e)}
-                    <div class="pay-row__text"><span class="pay-row__title">${name(e)}</span><span class="pay-row__sub">A ${prev}: ${writtenText(e.last)}${e.last.invoices > 1 ? ` (${e.last.invoices} fatture)` : ''}</span></div>
+                    <div class="pay-row__text"><span class="pay-row__title">${name(e)}</span><span class="pay-row__sub">${lastLabel(e.last)}</span></div>
                     <button type="button" class="btn btn-secondary" onclick="duplicateInvoice(${e.lastInvoiceId}, { blankAmounts: true })" aria-label="Prepara fattura per ${name(e)}">Prepara fattura</button>
                     <div class="todo-row__actions">
                         <button type="button" class="todo-link" onclick="skipTodo(${e.customer_id}, '${p.month}', this)">Non a ${month}</button>
@@ -6222,16 +6229,16 @@ att.hidden = !(m.attachments && m.attachments.length);
             if (p.done.length) rows.push(`<div class="todo-done"><span class="tag tag--ok">Già fatte</span> ${p.done.map(name).join(', ')}</div>`);
             for (const e of p.skipped) rows.push(`<div class="pay-row todo-row todo-row--skipped">
                     ${mark(e)}
-                    <div class="pay-row__text"><span class="pay-row__title">${name(e)}</span><span class="pay-row__sub">${e.skip.month ? `Tolto solo a ${month}` : 'Tolto dal suggerimento'}${e.last ? ` · a ${prev}: ${writtenText(e.last)}` : ''}</span></div>
+                    <div class="pay-row__text"><span class="pay-row__title">${name(e)}</span><span class="pay-row__sub">${e.skip.month ? `Tolto solo a ${month}` : 'Tolto dal suggerimento'}${e.last ? ` · ${lastLabel(e.last, true)}` : ''}</span></div>
                     <button type="button" class="btn btn-secondary" onclick="unskipTodo(${e.skip.id}, this)">Rimetti</button>
                 </div>`);
             let empty = '';
-            if (!rows.length) empty = `<p class="incassi-empty">A ${prev} non ci sono fatture: niente da suggerire.</p>`;
+            if (!rows.length) empty = `<p class="incassi-empty">Negli ultimi 3 mesi non ci sono fatture: niente da suggerire.</p>`;
             else if (!p.todo.length) empty = `<p class="incassi-empty">Tutte le fatture di ${month} sono fatte.</p>`;
             document.getElementById('todoList').innerHTML = empty + (rows.length ? `<div class="pay-list">${rows.join('')}</div>` : '');
             document.getElementById('todoRule').textContent =
-                `Da fare: chi hai fatturato a ${prev} e a ${month} non ancora; sparisce appena la fattura c'è. ` +
-                `Previsione: è una stima, perché gli importi cambiano ogni mese. È quello che hai già fatturato a ${month} più, per chi manca, quanto gli hai fatturato a ${prev}. Chi togli non entra nella previsione. «Prepara fattura» copia cliente, valuta e voci, con gli importi da scrivere.`;
+                `Da fare: chi hai fatturato almeno una volta da ${first} a ${prev} e a ${month} non ancora; sparisce appena la fattura c'è. ` +
+                `Previsione: è una stima, perché gli importi cambiano ogni mese. È quello che hai già fatturato a ${month} più, per chi manca, quanto gli hai fatturato nel suo ultimo mese. Chi togli non entra nella previsione. «Prepara fattura» copia cliente, valuta e voci, con gli importi da scrivere.`;
         }
 
         function redrawTodo() {

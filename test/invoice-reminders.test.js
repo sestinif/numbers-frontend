@@ -13,13 +13,31 @@ test('il mese prima, anche a gennaio', () => {
     assert.strictEqual(R.previousMonth('2027-01'), '2026-12');
 });
 
-test('da fare: chi è stato fatturato il mese scorso e questo mese no', () => {
-    const p = run([inv(1, '2026-11-02', 1, 4200), inv(2, '2026-11-09', 2, 6400), inv(3, '2026-12-03', 1, 4200), inv(4, '2026-10-05', 3, 900)]);
-    assert.deepStrictEqual(p.todo.map(e => e.name), ['Blue Harbor']);
+test('da fare: chi è stato fatturato negli ultimi 3 mesi chiusi e questo mese no', () => {
+    const p = run([inv(1, '2026-11-02', 1, 4200), inv(2, '2026-11-09', 2, 6400), inv(3, '2026-12-03', 1, 4200),
+        inv(4, '2026-10-05', 3, 900), inv(5, '2026-09-30', 4, 300), inv(6, '2026-08-31', 5, 700)]);
+    assert.deepStrictEqual(p.lookback, ['2026-09', '2026-10', '2026-11']);
+    assert.deepStrictEqual(p.todo.map(e => e.name), ['Blue Harbor', 'Castello', 'Delta']);
     assert.deepStrictEqual(p.done.map(e => e.name), ['Aurora']);
     assert.strictEqual(p.todo[0].lastInvoiceId, 2);
-    // Castello era di ottobre: non è «mensile» per questa regola
-    assert.ok(!p.todo.concat(p.done).some(e => e.name === 'Castello'));
+    // D'Aprile è di agosto: fuori dai 3 mesi
+    assert.ok(!p.todo.concat(p.done).some(e => e.customer_id === 5));
+});
+
+test('il riferimento è l\'ultimo mese fatturato del cliente, non la somma dei 3 mesi', () => {
+    const p = run([inv(1, '2026-09-03', 3, 800), inv(2, '2026-10-03', 3, 900), inv(3, '2026-10-20', 3, 100), inv(4, '2026-12-01', 1, 50)]);
+    const c = p.todo[0];
+    assert.strictEqual(c.last.month, '2026-10');
+    assert.strictEqual(c.last.total, 1000);
+    assert.strictEqual(c.last.invoices, 2);
+    assert.strictEqual(c.lastInvoiceId, 3);
+    assert.strictEqual(p.forecast.expected, 1050);
+});
+
+test('a gennaio la finestra scavalca l\'anno', () => {
+    const p = run([inv(1, '2026-10-05', 3, 900)], [], '2027-01');
+    assert.deepStrictEqual(p.lookback, ['2026-10', '2026-11', '2026-12']);
+    assert.strictEqual(p.todo.length, 1);
 });
 
 test('appena la fattura del mese esiste, il suggerimento sparisce', () => {
