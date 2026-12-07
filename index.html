@@ -1687,6 +1687,36 @@
             button.stat-card--link:hover .stat-card__go { translate: 2px 0; }
         }
 
+        /* Dashboard: «Da incassare» e «Previsione del mese» una sotto l'altra, fra fili, poi lo spazio */
+        .dash-links { margin: 0 0 56px; }
+        .dash-links > button.stat-card--link { margin: 0; }
+        .dash-links > button.stat-card--link + button.stat-card--link { border-top: 0; }
+        .tag--idle { --tone: var(--text-secondary); }
+
+        /* Incassi: le fatture da fare questo mese */
+        #todoBlock { scroll-margin-top: 88px; }
+        .todo-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0 0 14px; }
+        .todo-figures > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+        .todo-figure { font-size: 20px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+        .todo-figure--main { color: var(--text-primary); font-weight: 600; }
+        .todo-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+        .todo-row__actions { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: -4px; }
+        .todo-link { min-height: 32px; padding: 0; background: none; border: 0; color: var(--text-secondary); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border-strong); cursor: pointer; }
+        .todo-link:disabled { opacity: 0.5; cursor: default; }
+        @media (hover: hover) { .todo-link:not(:disabled):hover { color: var(--text-primary); } }
+        .todo-row .btn { margin: 0; white-space: nowrap; }
+        .todo-done { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; padding: 12px 0; border-top: 1px solid var(--border-color); font-size: 13px; color: var(--text-secondary); }
+        .todo-done .tag { align-self: center; }
+        .todo-row--skipped .pay-row__title { color: var(--text-secondary); }
+        @media (max-width: 768px) {
+            .todo-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+            .todo-figures > div:last-child { grid-column: 1 / -1; }
+            .todo-figure--main { font-size: 26px; }
+            .todo-row { grid-template-columns: minmax(0, 1fr) auto; }
+            .todo-row__actions { grid-column: 1 / -1; }
+            .todo-link { min-height: 44px; }
+        }
+
         /* Le cifre del periodo: niente scheda, solo spazio */
         .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px; margin: 0 0 48px; padding: 0; overflow: visible; background: none; border: 0; border-radius: 0; }
         /* Il Fatturato è la cifra protagonista: una riga tutta sua, grande e piena */
@@ -1825,7 +1855,8 @@
             .quick-action-btn svg { width: 18px; height: 18px; }
             button.stat-card--link { grid-template-columns: minmax(0, 1fr) 12px; margin-bottom: 44px; padding: 18px 0; }
             button.stat-card--link .value { grid-column: 1; grid-row: 2; margin-top: 4px; font-size: 28px; }
-            button.stat-card--link #dashOpenNote { grid-row: 3; }
+            button.stat-card--link #dashOpenNote, button.stat-card--link #dashTodoNote { grid-row: 3; }
+            .dash-links { margin-bottom: 44px; }
             .stat-card__go { grid-column: 2; grid-row: 1 / span 3; }
             .stats-grid > .stat-card:last-child:nth-child(odd) { grid-column: auto; }
             .stats-grid { gap: 28px 16px; margin-bottom: 36px; }
@@ -2066,13 +2097,22 @@
                         </div>
                     </div>
 
-                    <!-- Su tutti i mesi, non sul periodo scelto: un ritardo di ottobre si vede anche guardando dicembre. -->
-                    <button type="button" class="stat-card stat-card--link" onclick="openIncassi()">
-                        <h3>Da incassare</h3>
-                        <div class="value" id="dashOpen">—</div>
-                        <div id="dashOpenNote"></div>
-                        <span class="stat-card__go" aria-hidden="true">&#8250;</span>
-                    </button>
+                    <div class="dash-links">
+                        <!-- Su tutti i mesi, non sul periodo scelto: un ritardo di ottobre si vede anche guardando dicembre. -->
+                        <button type="button" class="stat-card stat-card--link" onclick="openIncassi()">
+                            <h3>Da incassare</h3>
+                            <div class="value" id="dashOpen">—</div>
+                            <div id="dashOpenNote"></div>
+                            <span class="stat-card__go" aria-hidden="true">&#8250;</span>
+                        </button>
+                        <!-- Sempre il mese in corso, non il periodo scelto: è il promemoria delle fatture da fare. -->
+                        <button type="button" class="stat-card stat-card--link" onclick="openTodoInvoices()">
+                            <h3 id="dashTodoTitle">Previsione del mese</h3>
+                            <div class="value" id="dashForecast">—</div>
+                            <div id="dashTodoNote"></div>
+                            <span class="stat-card__go" aria-hidden="true">&#8250;</span>
+                        </button>
+                    </div>
 
                     <div class="card">
                         <h2>Andamento finanziario</h2>
@@ -2148,6 +2188,16 @@
                         <span class="mini-stat-value" id="miniOpenTotal">—</span>
                         <span id="incassiNote"></span>
                     </div>
+                    <section id="todoBlock" class="todo" aria-labelledby="todoTitle">
+                        <h2 class="incassi-title" id="todoTitle">Fatture da fare</h2>
+                        <div class="todo-figures">
+                            <div><span class="mini-stat-label">Già fatturato</span><span class="todo-figure" id="todoInvoiced">—</span></div>
+                            <div><span class="mini-stat-label">Ancora da fare</span><span class="todo-figure" id="todoMissing">—</span></div>
+                            <div><span class="mini-stat-label">Previsione</span><span class="todo-figure todo-figure--main" id="todoExpected">—</span></div>
+                        </div>
+                        <div id="todoList"></div>
+                        <p class="incassi-note" id="todoRule"></p>
+                    </section>
                     <h2 class="incassi-title">Chi deve pagare</h2>
                     <div id="openList"></div>
                     <h2 class="incassi-title">Mese per mese</h2>
@@ -2518,6 +2568,7 @@
                                 <option value="wise_movement">Movimenti Wise</option>
                                 <option value="wise_owner_name">Nomi Proprietario</option>
                                 <option value="owner_loan">Prestiti del proprietario</option>
+                                <option value="reminder_skip">Promemoria fatture</option>
                             </select>
                             </div>
                         </div>
@@ -3545,6 +3596,7 @@
     <script src="period.js"></script>
     <script src="money.js"></script>
     <script src="incassi.js"></script>
+    <script src="invoice-reminders.js"></script>
     <script src="activity.js"></script>
     <script src="wise-ledger-ui.js"></script>
     <script src="pack-5472-ui.js"></script>
@@ -3760,6 +3812,7 @@
         const expenseDate = exp => exp.expense_date || exp.date;
         let customers = [];
         let invoices = [];
+        let reminderSkips = []; // i clienti tolti dal suggerimento «fatture da fare» (solo dell'azienda aperta)
         let expenses = [];
         let reminders = [];
         let notes = [];
@@ -4693,12 +4746,14 @@ att.hidden = !(m.attachments && m.attachments.length);
             }
             refreshWiseNav().then(() => refreshCompensi());
             refreshInboxNav();
+            loadReminderSkips();
         }
 
         // Cambiando azienda non deve restare niente dell'altra: dati, cache e viste si svuotano subito,
         // prima che arrivino quelli nuovi (e moneta base e simboli seguono la nuova azienda).
         function resetCompanyState() {
             customers = []; invoices = []; expenses = []; reminders = []; notes = []; expenseNotes = []; recurringRules = [];
+            reminderSkips = [];
             compensi = [];
             wiseEnabled = true; wiseData = null;
             mailData = null;
@@ -6103,12 +6158,124 @@ att.hidden = !(m.attachments && m.attachments.length);
         }
 
         function renderDashOpen() {
+            renderDashTodo();
             const t = Incassi.totals(invoices, incassiCtx());
             document.getElementById('dashOpen').textContent = formatMoney(t.open.total);
             const note = document.getElementById('dashOpenNote');
             note.textContent = Incassi.openNote(t);
             note.className = `tag tag--${t.late.count ? 'late' : t.open.count ? 'wait' : 'ok'}`;
         }
+        // ----- Fatture da fare questo mese e previsione (invoice-reminders.js) -----
+        const capitalize = s => s.charAt(0).toUpperCase() + s.slice(1);
+        function todoPlan() {
+            const ctx = incassiCtx();
+            return InvoiceReminders.plan({ invoices, skips: reminderSkips, month: ctx.today.slice(0, 7), toBase: ctx.toBase, nameOf: ctx.nameOf });
+        }
+        // Gli altri moduli non devono rompersi se il server non ha ancora i promemoria: senza, nessuno è tolto.
+        async function loadReminderSkips() {
+            const loadingFor = currentCompanyId;
+            if (!loadingFor) return;
+            try {
+                const r = await apiCall('GET', `/companies/${loadingFor}/invoice-reminders`);
+                if (loadingFor !== currentCompanyId) return;
+                reminderSkips = (r && Array.isArray(r.skips)) ? r.skips : [];
+            } catch (e) {
+                if (loadingFor === currentCompanyId) reminderSkips = [];
+            }
+            renderDashTodo();
+            if (document.getElementById('incassi').classList.contains('active')) renderTodo();
+        }
+
+        function renderDashTodo() {
+            if (!currentCompanyId) return;
+            const p = todoPlan();
+            document.getElementById('dashTodoTitle').textContent = `Previsione di ${Period.monthLabel(p.month).split(' ')[0]}`;
+            document.getElementById('dashForecast').textContent = formatMoney(p.forecast.expected);
+            const note = document.getElementById('dashTodoNote');
+            note.textContent = InvoiceReminders.summaryNote(p);
+            note.className = `tag tag--${InvoiceReminders.summaryTone(p)}`;
+        }
+
+        const writtenText = last => last.written.map(w => w.currency ? formatIn(w.total, w.currency) : formatMoney(w.total)).join(' + ');
+        function renderTodo() {
+            if (!currentCompanyId) return;
+            const p = todoPlan();
+            const month = Period.monthLabel(p.month).split(' ')[0];
+            const prev = Period.monthLabel(p.previous).split(' ')[0];
+            document.getElementById('todoTitle').textContent = `Fatture da fare a ${month}`;
+            document.getElementById('todoInvoiced').textContent = formatMoney(p.forecast.invoiced);
+            document.getElementById('todoMissing').textContent = formatMoney(p.forecast.missing);
+            document.getElementById('todoExpected').textContent = formatMoney(p.forecast.expected);
+            const name = e => escapeHtml(e.name || 'Cliente eliminato');
+            const mark = e => `<span class="pay-row__mark" style="--mark:${RowMarks.colorFor(e.name || '')}" aria-hidden="true">${escapeHtml(RowMarks.initials(e.name || '?'))}</span>`;
+            const rows = [];
+            for (const e of p.todo) rows.push(`<div class="pay-row todo-row">
+                    ${mark(e)}
+                    <div class="pay-row__text"><span class="pay-row__title">${name(e)}</span><span class="pay-row__sub">A ${prev}: ${writtenText(e.last)}${e.last.invoices > 1 ? ` (${e.last.invoices} fatture)` : ''}</span></div>
+                    <button type="button" class="btn btn-secondary" onclick="duplicateInvoice(${e.lastInvoiceId})" aria-label="Prepara fattura per ${name(e)}">Prepara fattura</button>
+                    <div class="todo-row__actions">
+                        <button type="button" class="todo-link" onclick="skipTodo(${e.customer_id}, '${p.month}', this)">Non a ${month}</button>
+                        <button type="button" class="todo-link" onclick="skipTodo(${e.customer_id}, null, this)">Ha smesso, non suggerirlo più</button>
+                    </div>
+                </div>`);
+            if (p.done.length) rows.push(`<div class="todo-done"><span class="tag tag--ok">Già fatte</span> ${p.done.map(name).join(', ')}</div>`);
+            for (const e of p.skipped) rows.push(`<div class="pay-row todo-row todo-row--skipped">
+                    ${mark(e)}
+                    <div class="pay-row__text"><span class="pay-row__title">${name(e)}</span><span class="pay-row__sub">${e.skip.month ? `Tolto solo a ${month}` : 'Tolto dal suggerimento'}${e.last ? ` · a ${prev}: ${writtenText(e.last)}` : ''}</span></div>
+                    <button type="button" class="btn btn-secondary" onclick="unskipTodo(${e.skip.id}, this)">Rimetti</button>
+                </div>`);
+            let empty = '';
+            if (!rows.length) empty = `<p class="incassi-empty">A ${prev} non ci sono fatture: niente da suggerire.</p>`;
+            else if (!p.todo.length) empty = `<p class="incassi-empty">Tutte le fatture di ${month} sono fatte.</p>`;
+            document.getElementById('todoList').innerHTML = empty + (rows.length ? `<div class="pay-list">${rows.join('')}</div>` : '');
+            document.getElementById('todoRule').textContent =
+                `Da fare: chi hai fatturato a ${prev} e a ${month} non ancora; sparisce appena la fattura c'è. ` +
+                `Previsione: quello che hai già fatturato a ${month} più, per chi manca, quanto gli hai fatturato a ${prev}. Chi togli non entra nella previsione.`;
+        }
+
+        function redrawTodo() {
+            renderDashTodo();
+            renderTodo();
+        }
+
+        // Toglie un cliente dal suggerimento: solo questo mese (month) o finché non lo si rimette (null).
+        async function skipTodo(customerId, month, btn) {
+            const companyId = currentCompanyId;
+            if (btn) btn.disabled = true;
+            try {
+                const row = await apiCall('POST', `/companies/${companyId}/invoice-reminders/skips`, { customer_id: customerId, month });
+                if (companyId !== currentCompanyId || !row) return;
+                reminderSkips = reminderSkips.filter(s => s.id !== row.id).concat(row);
+                redrawTodo();
+                const c = customers.find(x => x.id == customerId);
+                showToast(`${c ? c.name : 'Cliente'}: ${month ? 'non lo suggerisco questo mese' : 'non lo suggerisco più'}`, 'success');
+            } catch (e) {
+                showToast('Non salvato: ' + e.message, 'error');
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function unskipTodo(skipId, btn) {
+            const companyId = currentCompanyId;
+            if (btn) btn.disabled = true;
+            try {
+                await apiCall('DELETE', `/companies/${companyId}/invoice-reminders/skips/${skipId}`);
+                if (companyId !== currentCompanyId) return;
+                reminderSkips = reminderSkips.filter(s => s.id !== skipId);
+                redrawTodo();
+                showToast('Rimesso nel suggerimento', 'success');
+            } catch (e) {
+                showToast('Non salvato: ' + e.message, 'error');
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        function openTodoInvoices() {
+            openIncassi();
+            const block = document.getElementById('todoBlock');
+            if (block) block.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        }
+
         function openIncassi() {
             showSection('incassi', document.querySelector('.sidebar-nav-item[onclick*="\'incassi\'"]'));
         }
@@ -6122,6 +6289,11 @@ att.hidden = !(m.attachments && m.attachments.length);
             document.getElementById('incassiNote').textContent = '';
             document.getElementById('incassiNote').className = '';
             document.getElementById('incassiFxNote').hidden = true;
+            document.getElementById('todoList').innerHTML = '';
+            document.getElementById('todoRule').textContent = '';
+            ['todoInvoiced', 'todoMissing', 'todoExpected', 'dashForecast'].forEach(id => { document.getElementById(id).textContent = '—'; });
+            document.getElementById('dashTodoNote').textContent = '';
+            document.getElementById('dashTodoNote').className = '';
         }
 
         function renderIncassi() {
@@ -6135,6 +6307,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             note.className = `tag tag--${t.late.count ? 'late' : t.open.count ? 'wait' : 'ok'}`;
             document.getElementById('incassiFxNote').hidden = !(baseCurrency() === 'EUR'
                 && invoices.some(i => String(i.currency || 'EUR').toUpperCase() !== 'EUR'));
+            renderTodo();
 
             const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
             const nameOf = i => escapeHtml(ctx.nameOf(i) || 'Cliente eliminato');

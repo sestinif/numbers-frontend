@@ -249,6 +249,7 @@
     };
     tables2.invoices.forEach(inv => { inv.paid = false; inv.paid_date = null; });
     tables2.invoices.push({ id: 203, invoice_number: 3, invoice_date: monthDay(1, 10), customer_id: 21, total: 4800, currency: 'USD', paid: true, paid_date: monthDay(1, 24), items: [{ description: 'Retainer', amount: 4800 }] });
+    const reminderSkips = {}; let reminderSkipId = 0; // promemoria fatture, per azienda
     const taxProfiles = {};   // per azienda, in memoria
     const auditMock = [
         { id: 9, company_id: 2, user_id: 1, actor: 'user', entity: 'invoice', entity_id: 202, action: 'create', before_data: null, after_data: { id: 202, invoice_number: 2, total: '1000.00', currency: 'EUR', base_total: '1100.00', fx_rate: '1.100000' }, created_at: new Date(Date.now() - 3600e3).toISOString() },
@@ -302,6 +303,26 @@
         if (method === 'POST' && /\/inbox\/send$/.test(path)) { window.__lastSend = JSON.parse(opts.body || '{}'); return json({ ok: true, savedToSent: true }); }
         if (method === 'POST' && /\/inbox\/messages\/\d+\/(seen|move|delete)$/.test(path)) { (window.__inboxCalls = window.__inboxCalls || []).push(path.split('/').slice(-1)[0] + ':' + (opts.body || '')); return json({ ok: true }); }
 
+        // Promemoria «fatture da fare»: i clienti tolti, in memoria e per azienda (come il server).
+        const remM = path.match(/^\/companies\/(\d+)\/invoice-reminders(?:\/skips(?:\/(\d+))?)?$/);
+        if (remM) {
+            const co = remM[1];
+            const list = reminderSkips[co] = reminderSkips[co] || [];
+            if (method === 'GET') return json({ month: iso(today).slice(0, 7), skips: list });
+            if (method === 'POST') {
+                const b = JSON.parse(opts.body || '{}');
+                const same = list.find(x => x.customer_id === b.customer_id && (x.month || '*') === (b.month || '*'));
+                if (same) return json(same);
+                const row = { id: ++reminderSkipId, company_id: Number(co), customer_id: b.customer_id, month: b.month || null };
+                list.push(row);
+                return json(row);
+            }
+            if (method === 'DELETE') {
+                const i = list.findIndex(x => x.id === Number(remM[2]));
+                if (i < 0) return Promise.resolve(new Response('{"error":"Non trovato"}', { status: 404 }));
+                return json(list.splice(i, 1)[0]);
+            }
+        }
         // Pacchetto 5472 (anteprima): stessa forma della risposta del server, calcolata su dati finti. Scaling Catalyst (1) → 404.
         const packM = path.match(/^\/companies\/(\d+)\/form-5472-pack$/);
         if (packM) {

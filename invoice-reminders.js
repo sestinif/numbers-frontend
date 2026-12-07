@@ -1,0 +1,114 @@
+// Numbers — fatture da fare questo mese e previsione del fatturato del mese (7/12/2026).
+// Solo funzioni pure sulle fatture dell'azienda aperta, come incassi.js: niente stato, niente dell'altra azienda.
+//
+// La regola, scritta anche in pagina:
+//   - da fare = i clienti fatturati il mese scorso che questo mese non hanno ancora una fattura;
+//     sparisce da sola appena la fattura del mese c'è.
+//   - previsione = quanto è già fatturato questo mese + per ogni cliente che manca, quanto gli si è fatturato
+//     il mese scorso. Un cliente tolto dal suggerimento non entra nella previsione.
+// Le cifre vanno nella moneta base con `toBase`, come il resto di Numbers.
+(function (root, factory) {
+    const api = factory();
+    if (typeof module === 'object' && module.exports) module.exports = api;
+    else root.InvoiceReminders = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+
+    const dayOf = value => String(value || '').slice(0, 10);
+    const dateOf = inv => dayOf(inv && (inv.invoice_date || inv.date));
+    const customerOf = inv => {
+        const id = inv && (inv.customer_id != null ? inv.customer_id : inv.customerId);
+        return id == null || id === '' ? null : Number(id);
+    };
+    const cents = n => Math.round((Number(n) || 0) * 100);
+
+    // 'YYYY-MM' → il mese prima.
+    function previousMonth(month) {
+        const [y, m] = month.split('-').map(Number);
+        return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
+    }
+
+    // Il cliente è tolto per questo mese? «sempre» (month null) o proprio questo mese.
+    function skipFor(skips, customerId, month) {
+        const mine = (skips || []).filter(s => Number(s.customer_id) === customerId && (s.month == null || s.month === month));
+        return mine.find(s => s.month == null) || mine[0] || null;
+    }
+
+    // { month, previous, todo, done, skipped, forecast }.
+    //   todo/done/skipped: [{ customer_id, name, last: { total (base), invoices, written: [{currency, total}] }, lastInvoiceId, skip }]
+    //   forecast: { invoiced, missing, expected } nella moneta base; invoicedCount, todoCount.
+    function plan({ invoices, skips, month, toBase, nameOf }) {
+        const previous = previousMonth(month);
+        const inMonth = (invoices || []).filter(i => dateOf(i).slice(0, 7) === month);
+        const inPrevious = (invoices || []).filter(i => dateOf(i).slice(0, 7) === previous);
+        const billedNow = new Set(inMonth.map(customerOf).filter(id => id != null));
+
+        const byCustomer = new Map();
+        for (const inv of inPrevious) {
+            const id = customerOf(inv);
+            if (id == null) continue;
+            if (!byCustomer.has(id)) byCustomer.set(id, []);
+            byCustomer.get(id).push(inv);
+        }
+
+        const todo = [], done = [], skipped = [];
+        for (const [id, list] of byCustomer) {
+            const sorted = list.slice().sort((a, b) => dateOf(b).localeCompare(dateOf(a)) || b.id - a.id);
+            const written = new Map();
+            for (const i of sorted) {
+                const cur = String(i.currency || '').toUpperCase() || null;
+                written.set(cur, (written.get(cur) || 0) + cents(i.total));
+            }
+            const entry = {
+                customer_id: id,
+                name: (nameOf && nameOf(sorted[0])) || null,
+                last: {
+                    total: sorted.reduce((s, i) => s + cents(toBase(i)), 0) / 100,
+                    invoices: sorted.length,
+                    written: Array.from(written, ([currency, c]) => ({ currency, total: c / 100 }))
+                },
+                lastInvoiceId: sorted[0].id,
+                skip: skipFor(skips, id, month)
+            };
+            if (billedNow.has(id)) done.push(entry);
+            else if (entry.skip) skipped.push(entry);
+            else todo.push(entry);
+        }
+        // Anche chi è tolto «sempre» e il mese scorso non c'era: deve restare visibile, se no non si rimette più.
+        for (const s of skips || []) {
+            const id = Number(s.customer_id);
+            if (byCustomer.has(id) || (s.month != null && s.month !== month)) continue;
+            if (skipped.some(e => e.customer_id === id)) continue;
+            skipped.push({ customer_id: id, name: (nameOf && nameOf({ customer_id: id })) || null, last: null, lastInvoiceId: null, skip: skipFor(skips, id, month) });
+        }
+
+        const byName = (a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'it');
+        todo.sort((a, b) => b.last.total - a.last.total || byName(a, b));
+        done.sort(byName);
+        skipped.sort(byName);
+
+        const invoiced = inMonth.reduce((s, i) => s + cents(toBase(i)), 0);
+        const missing = todo.reduce((s, e) => s + cents(e.last.total), 0);
+        return {
+            month, previous, todo, done, skipped,
+            forecast: {
+                invoiced: invoiced / 100, missing: missing / 100, expected: (invoiced + missing) / 100,
+                invoicedCount: inMonth.length, todoCount: todo.length
+            }
+        };
+    }
+
+    // La riga sotto la cifra in Dashboard.
+    function summaryNote(p) {
+        const n = p.todo.length;
+        if (n) return `${n} ${n === 1 ? 'fattura' : 'fatture'} da fare`;
+        if (!p.done.length && !p.skipped.length) return 'niente da suggerire';
+        return 'tutte fatte';
+    }
+
+    // Il colore dell'etichetta: ambra se manca qualcosa, verde se è tutto fatto, neutro se non c'è niente.
+    function summaryTone(p) {
+        return p.todo.length ? 'wait' : p.done.length ? 'ok' : 'idle';
+    }
+
+    return { previousMonth, skipFor, plan, summaryNote, summaryTone };
+});

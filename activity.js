@@ -9,7 +9,8 @@
     const ENTITIES = {
         expense: 'Spesa', invoice: 'Fattura', receipt: 'Ricevuta', recurring_rule: 'Ricorrente',
         expense_note: 'Rimborso', tax_profile: 'Dati fiscali', company: 'Azienda', account_move: 'Cambio conto',
-        wise_movement: 'Movimento Wise', wise_owner_name: 'Nome Proprietario', owner_loan: 'Prestiti del proprietario'
+        wise_movement: 'Movimento Wise', wise_owner_name: 'Nome Proprietario', owner_loan: 'Prestiti del proprietario',
+        reminder_skip: 'Promemoria fatture'
     };
     const ACTIONS = { create: 'Creata', update: 'Modificata', delete: 'Eliminata' };
 
