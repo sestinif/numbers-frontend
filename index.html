@@ -1209,6 +1209,9 @@
         .month[open] summary { border-bottom: 0; }
         .month summary::after { content: '\203A'; grid-column: 3; grid-row: 1 / span 2; color: var(--text-secondary); font-size: 19px; text-align: right; }
         .month[open] summary::after { rotate: 90deg; }
+        .month__close { display: block; width: 100%; min-height: 44px; margin: 0; padding: 10px 0 14px; background: none; border: 0; border-top: 1px solid var(--border-color); color: var(--text-secondary); font: inherit; font-size: 13px; text-align: center; cursor: pointer; }
+        @media (hover: hover) { .month__close:hover { color: var(--text-primary); } }
+        #monthsList details { scroll-margin-top: 88px; }
         .month summary:focus-visible { outline: 2px solid rgba(var(--green-rgb), 0.6); outline-offset: 2px; }
         .month__name { grid-column: 1; font-size: 15px; font-weight: 500; }
         .month__sub { grid-column: 1; font-size: 13px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
@@ -6336,10 +6339,22 @@ att.hidden = !(m.attachments && m.attachments.length);
                     </summary>
                     ${m.invoices.map(i => payRowHtml(i, nameOf(i),
                         `n. ${escapeHtml(invoiceNumberOf(i))} del ${Incassi.dayLabel(Incassi.dateOf(i))} ${stateTagHtml(Incassi.stateTag(i, ctx.today))} ${Incassi.isPaid(i) ? paidDateHtml(i) : ''}`)).join('')}
+                    <button type="button" class="month__close" data-close-month>Chiudi ${Period.monthLabel(m.month).split(' ')[0]}</button>
                 </details>`).join('') : '<p class="incassi-empty">Ancora nessuna fattura.</p>';
-            document.querySelectorAll('#monthsList details').forEach(d => d.addEventListener('toggle', () => {
-                if (d.open) openMonths.add(d.dataset.month); else openMonths.delete(d.dataset.month);
-            }));
+            // Apri e chiudi a mano, senza affidarsi al comportamento del browser (su alcuni telefoni non si richiudeva).
+            document.querySelectorAll('#monthsList details').forEach(d => {
+                const setOpen = open => {
+                    d.open = open;
+                    if (open) openMonths.add(d.dataset.month); else openMonths.delete(d.dataset.month);
+                };
+                d.querySelector('summary').addEventListener('click', e => { e.preventDefault(); setOpen(!d.open); });
+                d.querySelector('[data-close-month]').addEventListener('click', () => {
+                    setOpen(false);
+                    const top = d.getBoundingClientRect().top;
+                    if (top < 0) d.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+                    d.querySelector('summary').focus({ preventScroll: true });
+                });
+            });
         }
 
         function redrawPayments(focusId) {
