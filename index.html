@@ -1842,10 +1842,11 @@
 
         /* Blocchi (12/2026, Federico: «ancora poco chiare le divisioni»).
            Prima c'era un filo nero uguale sopra ogni numero, e non si capiva dove finiva un gruppo.
-           Ora i livelli sono tre: un filo nero da 2px apre un blocco, con più aria sopra;
-           dentro il blocco i fili sono tenui; le righe delle liste tengono il loro filo tenue.
+           Ora si fa come nella barra laterale (Federico: «le righe nere spesse zero premium, quelle della
+           side bar invece un sacco»): un filo tenue da 1px e un'etichetta in grassetto aprono il blocco,
+           l'aria fa il resto; dentro il blocco niente fili, le righe delle liste tengono il loro filo tenue.
            Le schede-modulo (bonifico, email, Wise) restano riquadri: sono moduli, non blocchi di lettura. */
-        :root { --rule-strong: 2px solid var(--text-primary); --block-gap: 56px; }
+        :root { --rule-strong: 1px solid var(--border-color); --block-gap: 56px; }
         #dashboard .stats-grid > .stat-card:first-child,
         #dashboard .dash-links > .stat-card--link:first-child,
         #dashboard .card > h2,
@@ -1853,7 +1854,7 @@
         #reports .card > h2,
         #payments .card:not(.wise-pay-card) > h2,
         #mail .card:not(.wise-pay-card) > h2 { border-top: var(--rule-strong); }
-        #dashboard .stats-grid > .stat-card:not(:first-child) { border-top-color: var(--border-color); }
+        #dashboard .stats-grid > .stat-card:not(:first-child) { border-top: 0; padding-top: 0; }
         #dashboard .quick-actions, #dashboard .stats-grid, #dashboard .dash-links { margin-bottom: var(--block-gap); }
         .incassi-title { margin-top: var(--block-gap); }
         /* I titoli di blocco che erano grigi e senza filo parlano come quelli della Dashboard */
