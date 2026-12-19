@@ -1261,6 +1261,8 @@
         #mailBody[hidden] { display: none; }
         .mail-from { font-size: 17px; overflow-wrap: anywhere; }
         .mail-attachment { margin: 0 0 10px; font-size: 14px; color: var(--text-primary); }
+        .mail-attachment span { display: block; overflow-wrap: anywhere; }
+        .mail-warn { padding: 10px 12px; border-radius: 8px; background: var(--bg-elev); color: var(--text-primary); }
         #mailForm textarea, #invoiceMailForm textarea { min-height: 180px; line-height: 1.5; resize: vertical; }
         #mailFiles { height: auto; padding: 10px 12px; font-size: 14px; color: var(--text-secondary); }
         @media (max-width: 768px) {
@@ -3170,6 +3172,7 @@
                     <textarea id="invoiceMailText" rows="9" required autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-invoice-mail-text"></textarea>
                 </div>
                 <p class="mail-attachment" id="invoiceMailAttachment"></p>
+                <p class="wise-note mail-warn" id="invoiceMailWarn" role="status" hidden></p>
                 <p class="wise-note" id="invoiceMailNote"></p>
                 <button type="submit" class="btn btn-primary" id="invoiceMailSubmit">Invia email</button>
                 <button type="button" class="btn btn-secondary" onclick="closeInvoiceMail()">Annulla</button>
@@ -3626,6 +3629,7 @@
     <script src="config.js"></script>
     <datalist id="accountOptions"></datalist>
     <script src="notes-logic.js"></script>
+    <script src="receipt-mail.js"></script>
     <script src="company-stats.js"></script>
     <script src="help.js"></script>
     <script src="company-logo.js"></script>
@@ -4458,6 +4462,7 @@
             const active = document.querySelector('.section.active');
             if (!inboxState.enabled && active && active.id === 'inbox') showSection('dashboard', document.querySelector('.sidebar-nav-item'));
             if (inboxState.enabled && active && active.id === 'mail') showSection('inbox', nav);
+            try { loadExpenseNotes(); } catch (e) { /* la tabella dei rimborsi si ridisegna alla prossima apertura */ }
         }
 
         function inboxShowError(message) {
@@ -7074,7 +7079,68 @@ att.hidden = !(m.attachments && m.attachments.length);
         });
 
         // ----- Fattura per email
-        let invoiceMailFile = null;   // { name, blob } — il PDF della fattura aperta
+        let invoiceMailFiles = [];    // [{ name, blob }] — il PDF della fattura (o le ricevute del rimborso) della finestra aperta
+        let invoiceMailCtx = null;    // { customerId, invoiceId, noteId } — a chi e per cosa sta partendo
+
+        // Scarica i file delle ricevute di un rimborso. Se uno non si scarica ferma tutto: meglio non mandare che mandare a metà.
+        async function fetchNoteReceipts(note) {
+            const list = await apiCall('GET', `/expense-notes/${note.id}/receipts`) || [];
+            const out = [];
+            for (const r of list) {
+                const resp = await fetch(`${API_BASE}/receipts/${r.id}`, { headers: getHeaders() });
+                if (!resp.ok) throw new Error(`Non riesco a scaricare la ricevuta «${r.filename}»`);
+                out.push({ name: r.filename, blob: await resp.blob() });
+            }
+            return out;
+        }
+
+        // Scrive sotto il testo l'elenco degli allegati e gli avvisi; blocca l'invio se si superano gli 8 MB.
+        function showMailAttachments(files, warnings) {
+            const box = document.getElementById('invoiceMailAttachment');
+            box.textContent = '';
+            if (!files.length) box.textContent = 'Nessun allegato';
+            files.forEach(f => {
+                const line = document.createElement('span');
+                line.textContent = `Allegato: ${f.name} (${ReceiptMail.formatSize(f.blob.size)})`;
+                box.appendChild(line);
+            });
+            const size = ReceiptMail.checkSize(files.map(f => ({ name: f.name, size: f.blob.size })));
+            const notes = (warnings || []).concat(size.ok ? [] : [size.message]).filter(Boolean);
+            const warn = document.getElementById('invoiceMailWarn');
+            warn.textContent = notes.join(' ');
+            warn.hidden = !notes.length;
+            document.getElementById('invoiceMailSubmit').disabled = !size.ok;
+        }
+
+        // «Invia» su un rimborso: l'email parte con le sue ricevute allegate. Solo dove c'è la Posta.
+        async function openReceiptMail(noteId) {
+            const note = expenseNotes.find(n => n.id == noteId);
+            if (!note || !inboxState.enabled) return;
+            let receipts;
+            try { receipts = ReceiptMail.hasReceipt(note) ? await fetchNoteReceipts(note) : []; } catch (e) { showToast(e.message, 'error'); return; }
+            const customer = customers.find(c => c.id == note.customer_name);
+            const company = companies.find(c => c.id == currentCompanyId);
+            const companyName = company ? company.name : '';
+            const date = note.date || note.created_at;
+            const names = ReceiptMail.uniqueNames(receipts.map(r => r.name));
+            invoiceMailFiles = receipts.map((r, i) => ({ name: names[i], blob: r.blob }));
+            invoiceMailCtx = { customerId: customer ? customer.id : null, invoiceId: null, noteId: note.id };
+            const draft = ReceiptMail.receiptMailDraft({
+                description: note.description,
+                dateText: date ? new Date(date).toLocaleDateString('it-IT') : '',
+                amountText: formatMoney(note.amount),
+                companyName, count: invoiceMailFiles.length
+            });
+            document.getElementById('invoiceMailId').value = '';
+            document.getElementById('invoiceMailTitle').textContent = `Invia le ricevute di «${note.description}»`;
+            document.getElementById('invoiceMailTo').value = (customer && customer.email) || '';
+            document.getElementById('invoiceMailSubject').value = draft.subject;
+            document.getElementById('invoiceMailText').value = draft.text;
+            document.getElementById('invoiceMailNote').textContent = `Parte da ${inboxState.address}. ` +
+                (customer && !customer.email ? 'L\'indirizzo che scrivi qui viene salvato sul cliente.' : '');
+            showMailAttachments(invoiceMailFiles, ReceiptMail.hasReceipt(note) ? [] : [ReceiptMail.missingWarning([note])]);
+            document.getElementById('invoiceMailModal').classList.add('active');
+        }
 
         async function openInvoiceMail(invoiceId) {
             const invoice = invoices.find(i => i.id == invoiceId);
@@ -7092,7 +7158,22 @@ att.hidden = !(m.attachments && m.attachments.length);
             const symbol = currencySymbols[invoice.currency || baseCurrency()] || baseSymbol();
             await readyInvoiceLogo();
             const pdf = generatePDF(buildInvoicePdfData(invoice), 'blob');
-            invoiceMailFile = { name: pdf.fileName, blob: pdf.blob };
+            invoiceMailFiles = [{ name: pdf.fileName, blob: pdf.blob }];
+            invoiceMailCtx = { customerId: customer ? customer.id : null, invoiceId: invoice.id, noteId: null };
+
+            // Dove c'è la Posta (Oakstone): le ricevute dei rimborsi messi in questa fattura partono nella stessa email.
+            let receiptsLine = '', missing = [];
+            if (inboxState.enabled) {
+                const included = ReceiptMail.notesOfInvoice(expenseNotes, invoice.id);
+                missing = ReceiptMail.withoutReceipts(included);
+                try {
+                    const got = [];
+                    for (const n of included.filter(ReceiptMail.hasReceipt)) got.push(...await fetchNoteReceipts(n));
+                    const names = ReceiptMail.uniqueNames(got.map(r => r.name), [pdf.fileName]);
+                    got.forEach((r, i) => invoiceMailFiles.push({ name: names[i], blob: r.blob }));
+                    receiptsLine = ReceiptMail.invoiceReceiptsLine(got.length);
+                } catch (e) { showToast(e.message, 'error'); invoiceMailFiles = []; invoiceMailCtx = null; return; }
+            }
 
             document.getElementById('invoiceMailId').value = invoice.id;
             document.getElementById('invoiceMailTitle').textContent = `Invia la fattura n. ${number}`;
@@ -7100,36 +7181,37 @@ att.hidden = !(m.attachments && m.attachments.length);
             document.getElementById('invoiceMailSubject').value = `Fattura n. ${number} del ${date}` + (companyName ? ` — ${companyName}` : '');
             document.getElementById('invoiceMailText').value =
                 `Buongiorno,\n\nin allegato la fattura n. ${number} del ${date}, per un totale di ${formatCurrency(invoice.total, symbol)}.\n\n` +
+                (receiptsLine ? receiptsLine + '\n\n' : '') +
                 `Per qualsiasi domanda basta rispondere a questa email.\n\nGrazie,\n${companyName}`.trimEnd();
-            document.getElementById('invoiceMailAttachment').textContent = `Allegato: ${pdf.fileName}`;
+            showMailAttachments(invoiceMailFiles, missing.length ? [ReceiptMail.missingWarning(missing)] : []);
             document.getElementById('invoiceMailNote').textContent = (inboxState.enabled ? `Parte da ${inboxState.address}. ` : mailNoteText()) +
                 (customer && !customer.email ? ' L\'indirizzo che scrivi qui viene salvato sul cliente.' : '');
-            document.getElementById('invoiceMailSubmit').disabled = false;
             document.getElementById('invoiceMailModal').classList.add('active');
         }
 
         function closeInvoiceMail() {
             document.getElementById('invoiceMailModal').classList.remove('active');
-            invoiceMailFile = null;
+            invoiceMailFiles = [];
+            invoiceMailCtx = null;
         }
 
         document.getElementById('invoiceMailForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             const btn = document.getElementById('invoiceMailSubmit');
             btn.disabled = true;
-            const invoiceId = document.getElementById('invoiceMailId').value;
+            const ctx = invoiceMailCtx || {};
+            const invoiceId = ctx.invoiceId || '';
             const to = document.getElementById('invoiceMailTo').value;
             const sent = await sendMail({
                 to,
                 subject: document.getElementById('invoiceMailSubject').value,
                 text: document.getElementById('invoiceMailText').value,
-                files: invoiceMailFile ? [invoiceMailFile] : [],
+                files: invoiceMailFiles,
                 invoiceId
             });
             if (!sent) { btn.disabled = false; return; }
             // Il cliente non aveva un'email: si salva quella appena usata, così la prossima volta c'è già.
-            const invoice = invoices.find(i => i.id == invoiceId);
-            const customer = invoice && customers.find(c => c.id == (invoice.customer_id || invoice.customerId));
+            const customer = ctx.customerId != null ? customers.find(c => c.id == ctx.customerId) : null;
             if (customer && !customer.email) {
                 try {
                     await apiCall('PUT', `/customers/${customer.id}`, { name: customer.name, address: customer.address, vat: customer.vat || customer.vat_number, email: to });
@@ -8937,6 +9019,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                     <td>${statusBadge}</td>
                     <td class="action-btns">
                         ${!note.completed ? `<button class="btn btn-success" onclick="completeExpenseNote(${note.id})">Fatto</button>` : ''}
+                        ${inboxState.enabled ? `<button class="btn btn-secondary" onclick="openReceiptMail(${note.id})">Invia</button>` : ''}
                         <button class="btn btn-secondary" onclick="openExpenseNoteModal(${note.id})">Modifica</button>
                         <button class="btn btn-danger" onclick="deleteExpenseNote(${note.id})">Elimina</button>
                     </td>

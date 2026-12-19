@@ -245,7 +245,21 @@
             { id: 702, expense_date: monthDay(0, 3), description: 'Dominio oakstonethirteen.com', category: 'Software', amount: 22, currency: 'EUR', amount_original: 20, fx_rate: 1.1, fx_rate_date: monthDay(0, 3), fx_source: 'ECB via Frankfurter' },
             { id: 703, expense_date: monthDay(1, 12), description: 'Mercury fee', category: 'Banca', amount: 35, currency: 'USD' }
         ].filter(e => e.expense_date <= iso(today)),
-        reminders: [], 'expense-notes': [], notes: [], recurring: []
+        reminders: [], notes: [], recurring: [],
+        // Rimborsi finti di Oakstone: due in fattura 201 (uno senza ricevuta), uno libero, uno con ricevute troppo pesanti.
+        'expense-notes': [
+            { id: 301, description: 'Dominio oakstonethirteen.com', amount: 22, action_type: 'invoice', customer_name: 21, date: monthDay(0, 3), completed: true, invoice_id: 201, receipts_count: 2 },
+            { id: 302, description: 'Hosting Render', amount: 14, action_type: 'invoice', customer_name: 21, date: monthDay(0, 3), completed: true, invoice_id: 201, receipts_count: 0 },
+            { id: 303, description: 'Volo Austin', amount: 310, action_type: 'reimburse', customer_name: 21, date: monthDay(0, 2), completed: false, invoice_id: null, receipts_count: 1 },
+            { id: 304, description: 'Stampe fiera', amount: 90, action_type: 'reimburse', customer_name: 21, date: monthDay(0, 1), completed: false, invoice_id: null, receipts_count: 2 }
+        ]
+    };
+    tables2.customers[0].email = 'ap@harborlabs.example';
+    // Ricevute finte (note id → [{ id, filename, size }]); i file sono byte vuoti della misura giusta.
+    const mockReceipts = {
+        301: [{ id: 3011, filename: 'fattura-dominio.pdf', size: 120000 }, { id: 3012, filename: 'scontrino.jpg', size: 340000 }],
+        303: [{ id: 3031, filename: 'scontrino.jpg', size: 800000 }],
+        304: [{ id: 3041, filename: 'foto-1.jpg', size: 4800000 }, { id: 3042, filename: 'foto-2.jpg', size: 4800000 }]
     };
     tables2.invoices.forEach(inv => { inv.paid = false; inv.paid_date = null; });
     tables2.invoices.push({ id: 203, invoice_number: 3, invoice_date: monthDay(1, 10), customer_id: 21, total: 4800, currency: 'USD', paid: true, paid_date: monthDay(1, 24), items: [{ description: 'Retainer', amount: 4800 }] });
@@ -444,6 +458,13 @@
         // La terza azienda è nuova: niente clienti, fatture, spese né scadenze.
         if (m && m[1] === '3' && tables[m[2]]) return json([]);
         if (m && tables[m[2]]) return json(empty ? [] : tables[m[2]]);
+        const noteRcpt = path.match(/^\/expense-notes\/(\d+)\/receipts$/);
+        if (noteRcpt && mockReceipts[noteRcpt[1]]) return json(mockReceipts[noteRcpt[1]].map(r => ({ id: r.id, filename: r.filename, size_bytes: r.size })));
+        const oneRcpt = path.match(/^\/receipts\/(\d+)$/);
+        if (oneRcpt) {
+            const r = [].concat(...Object.values(mockReceipts)).find(x => String(x.id) === oneRcpt[1]);
+            if (r) return Promise.resolve(new Response(new Blob([new Uint8Array(r.size)], { type: /\.pdf$/.test(r.filename) ? 'application/pdf' : 'image/jpeg' }), { status: 200 }));
+        }
         if (/\/receipts$/.test(path)) return json([{ id: 1, filename: 'ricevuta-volo.pdf', size_bytes: 184320 }, { id: 2, filename: 'carta-imbarco.png', size_bytes: 92160 }]);
         return json([]);
     };
