@@ -90,7 +90,7 @@
             return {
                 subject: `Fattura n. ${number} del ${dateText}` + (companyName ? ` — ${companyName}` : ''),
                 text: 'Ciao,\nin allegato la fattura relativa ai compensi del mese' + (line ? '\n\n' + line : '') +
-                    `\n\n--\nFederico Sestni\n${companyName || ''}`.trimEnd()
+                    `\n\n--\nFederico Sestini\n${companyName || ''}`.trimEnd()
             };
         }
         return {
