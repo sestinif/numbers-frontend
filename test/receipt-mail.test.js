@@ -87,3 +87,12 @@ test('missingWarning per la bozza non dice che parte', () => {
     assert.match(R.missingWarning([{ description: 'A' }], true), /la bozza è pronta senza/);
     assert.doesNotMatch(R.missingWarning([{ description: 'A' }], true), /parte/);
 });
+
+test('invoiceMailDraft variante compensi: il testo di Federico, con la riga delle ricevute solo se ci sono', () => {
+    const base = { number: 34, dateText: '03/12/2026', totalText: '€4.200,00', companyName: 'Scaling Catalyst LLC', variant: 'compensi' };
+    const senza = R.invoiceMailDraft(Object.assign({ receiptsCount: 0 }, base));
+    assert.strictEqual(senza.subject, 'Fattura n. 34 del 03/12/2026 — Scaling Catalyst LLC');
+    assert.strictEqual(senza.text, 'Ciao,\nin allegato la fattura relativa ai compensi del mese\n\n--\nFederico Sestni\nScaling Catalyst LLC');
+    const con = R.invoiceMailDraft(Object.assign({ receiptsCount: 1 }, base));
+    assert.strictEqual(con.text, 'Ciao,\nin allegato la fattura relativa ai compensi del mese\n\nIn allegato anche la ricevuta del rimborso incluso in fattura.\n\n--\nFederico Sestni\nScaling Catalyst LLC');
+});

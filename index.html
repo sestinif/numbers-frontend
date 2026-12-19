@@ -7180,7 +7180,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             document.getElementById('invoiceMailId').value = invoice.id;
             document.getElementById('invoiceMailTitle').textContent = `Invia la fattura n. ${number}`;
             document.getElementById('invoiceMailTo').value = (customer && customer.email) || '';
-            const draft = ReceiptMail.invoiceMailDraft({ number, dateText: date, totalText: formatCurrency(invoice.total, symbol), companyName, receiptsCount });
+            const draft = ReceiptMail.invoiceMailDraft({ number, dateText: date, totalText: formatCurrency(invoice.total, symbol), companyName, receiptsCount, variant: inboxState.enabled ? undefined : 'compensi' });
             document.getElementById('invoiceMailSubject').value = draft.subject;
             document.getElementById('invoiceMailText').value = draft.text;
             showMailAttachments(invoiceMailFiles, missing.length ? [ReceiptMail.missingWarning(missing)] : []);
@@ -7248,7 +7248,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                     number: invoice.invoice_number || invoice.number,
                     dateText: new Date(invoice.invoice_date || invoice.date).toLocaleDateString('it-IT'),
                     totalText: formatCurrency(invoice.total, symbol),
-                    companyName: company ? company.name : '', receiptsCount: got.length
+                    companyName: company ? company.name : '', receiptsCount: got.length, variant: 'compensi'
                 });
                 const missing = ReceiptMail.withoutReceipts(included);
                 return { to: (customer && customer.email) || '', subject: d.subject, text: d.text,

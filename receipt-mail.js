@@ -83,8 +83,16 @@
     }
 
     // Oggetto e testo dell'email di una fattura (uguali per l'invio e per la bozza Gmail).
-    function invoiceMailDraft({ number, dateText, totalText, companyName, receiptsCount }) {
+    // variant 'compensi' = il testo di Federico per Scaling Catalyst (fattura dei compensi del mese, firma sotto «--»).
+    function invoiceMailDraft({ number, dateText, totalText, companyName, receiptsCount, variant }) {
         const line = invoiceReceiptsLine(receiptsCount);
+        if (variant === 'compensi') {
+            return {
+                subject: `Fattura n. ${number} del ${dateText}` + (companyName ? ` — ${companyName}` : ''),
+                text: 'Ciao,\nin allegato la fattura relativa ai compensi del mese' + (line ? '\n\n' + line : '') +
+                    `\n\n--\nFederico Sestni\n${companyName || ''}`.trimEnd()
+            };
+        }
         return {
             subject: `Fattura n. ${number} del ${dateText}` + (companyName ? ` — ${companyName}` : ''),
             text: `Buongiorno,\n\nin allegato la fattura n. ${number} del ${dateText}, per un totale di ${totalText}.\n\n` +
