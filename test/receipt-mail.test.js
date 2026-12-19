@@ -61,3 +61,29 @@ test('formatSize: KB sotto 1 MB, MB sopra', () => {
     assert.strictEqual(R.formatSize(10), '1 KB');
     assert.strictEqual(R.formatSize(4800000), '4,6 MB');
 });
+
+test('invoiceMailDraft: stesso testo di prima, con la riga delle ricevute solo se ce ne sono', () => {
+    const base = { number: 7, dateText: '02/12/2026', totalText: '$4.800,00', companyName: 'Oakstone Thirteen LLC' };
+    const senza = R.invoiceMailDraft(Object.assign({ receiptsCount: 0 }, base));
+    assert.strictEqual(senza.subject, 'Fattura n. 7 del 02/12/2026 — Oakstone Thirteen LLC');
+    assert.strictEqual(senza.text, 'Buongiorno,\n\nin allegato la fattura n. 7 del 02/12/2026, per un totale di $4.800,00.\n\nPer qualsiasi domanda basta rispondere a questa email.\n\nGrazie,\nOakstone Thirteen LLC');
+    const con = R.invoiceMailDraft(Object.assign({ receiptsCount: 2 }, base));
+    assert.match(con.text, /totale di \$4\.800,00\.\n\nIn allegato anche le 2 ricevute dei rimborsi inclusi in fattura\.\n\nPer qualsiasi/);
+});
+
+test('gmailComposeUrl codifica destinatario, oggetto e testo (anche accenti, a capo e &)', () => {
+    const url = R.gmailComposeUrl({ to: 'ap@cliente.it', subject: 'Fattura n. 1 — A&B', text: 'Ciao,\n\nè tutto' });
+    const u = new URL(url);
+    assert.strictEqual(u.origin + u.pathname, 'https://mail.google.com/mail/');
+    assert.strictEqual(u.searchParams.get('view'), 'cm');
+    assert.strictEqual(u.searchParams.get('to'), 'ap@cliente.it');
+    assert.strictEqual(u.searchParams.get('su'), 'Fattura n. 1 — A&B');
+    assert.strictEqual(u.searchParams.get('body'), 'Ciao,\n\nè tutto');
+    assert.doesNotMatch(url, /\+/);
+    assert.strictEqual(new URL(R.gmailComposeUrl({})).searchParams.get('to'), '');
+});
+
+test('missingWarning per la bozza non dice che parte', () => {
+    assert.match(R.missingWarning([{ description: 'A' }], true), /la bozza è pronta senza/);
+    assert.doesNotMatch(R.missingWarning([{ description: 'A' }], true), /parte/);
+});

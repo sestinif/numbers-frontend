@@ -4462,7 +4462,8 @@
             const active = document.querySelector('.section.active');
             if (!inboxState.enabled && active && active.id === 'inbox') showSection('dashboard', document.querySelector('.sidebar-nav-item'));
             if (inboxState.enabled && active && active.id === 'mail') showSection('inbox', nav);
-            try { loadExpenseNotes(); } catch (e) { /* la tabella dei rimborsi si ridisegna alla prossima apertura */ }
+            // I tasti cambiano con la casella (Invia con la Posta, Bozza Gmail senza): si ridisegnano le liste.
+            try { loadExpenseNotes(); loadInvoices(); } catch (e) { /* si ridisegnano alla prossima apertura */ }
         }
 
         function inboxShowError(message) {
@@ -6155,6 +6156,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                         <button class="btn btn-secondary" onclick="viewInvoicePDF(${invoice.id})">Visualizza</button>
                         <button class="btn btn-secondary" onclick="regeneratePDF(${invoice.id})">PDF</button>
                         <button class="btn btn-secondary" onclick="openInvoiceMail(${invoice.id})">Invia per email</button>
+                        ${inboxState.enabled ? '' : `<button class="btn btn-secondary" onclick="draftFromInvoice(${invoice.id})">Bozza Gmail</button>`}
                         <button class="btn btn-secondary" onclick="duplicateInvoice(${invoice.id})">Duplica</button>
                         <button class="btn btn-secondary" onclick="openInvoiceModal(${invoice.id})">Modifica</button>
                         <button class="btn btn-danger" onclick="deleteInvoice(${invoice.id})">Elimina</button>
@@ -7162,7 +7164,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             invoiceMailCtx = { customerId: customer ? customer.id : null, invoiceId: invoice.id, noteId: null };
 
             // Dove c'è la Posta (Oakstone): le ricevute dei rimborsi messi in questa fattura partono nella stessa email.
-            let receiptsLine = '', missing = [];
+            let receiptsCount = 0, missing = [];
             if (inboxState.enabled) {
                 const included = ReceiptMail.notesOfInvoice(expenseNotes, invoice.id);
                 missing = ReceiptMail.withoutReceipts(included);
@@ -7171,22 +7173,88 @@ att.hidden = !(m.attachments && m.attachments.length);
                     for (const n of included.filter(ReceiptMail.hasReceipt)) got.push(...await fetchNoteReceipts(n));
                     const names = ReceiptMail.uniqueNames(got.map(r => r.name), [pdf.fileName]);
                     got.forEach((r, i) => invoiceMailFiles.push({ name: names[i], blob: r.blob }));
-                    receiptsLine = ReceiptMail.invoiceReceiptsLine(got.length);
+                    receiptsCount = got.length;
                 } catch (e) { showToast(e.message, 'error'); invoiceMailFiles = []; invoiceMailCtx = null; return; }
             }
 
             document.getElementById('invoiceMailId').value = invoice.id;
             document.getElementById('invoiceMailTitle').textContent = `Invia la fattura n. ${number}`;
             document.getElementById('invoiceMailTo').value = (customer && customer.email) || '';
-            document.getElementById('invoiceMailSubject').value = `Fattura n. ${number} del ${date}` + (companyName ? ` — ${companyName}` : '');
-            document.getElementById('invoiceMailText').value =
-                `Buongiorno,\n\nin allegato la fattura n. ${number} del ${date}, per un totale di ${formatCurrency(invoice.total, symbol)}.\n\n` +
-                (receiptsLine ? receiptsLine + '\n\n' : '') +
-                `Per qualsiasi domanda basta rispondere a questa email.\n\nGrazie,\n${companyName}`.trimEnd();
+            const draft = ReceiptMail.invoiceMailDraft({ number, dateText: date, totalText: formatCurrency(invoice.total, symbol), companyName, receiptsCount });
+            document.getElementById('invoiceMailSubject').value = draft.subject;
+            document.getElementById('invoiceMailText').value = draft.text;
             showMailAttachments(invoiceMailFiles, missing.length ? [ReceiptMail.missingWarning(missing)] : []);
             document.getElementById('invoiceMailNote').textContent = (inboxState.enabled ? `Parte da ${inboxState.address}. ` : mailNoteText()) +
                 (customer && !customer.email ? ' L\'indirizzo che scrivi qui viene salvato sul cliente.' : '');
             document.getElementById('invoiceMailModal').classList.add('active');
+        }
+
+        // ----- Bozza Gmail (aziende senza Posta, es. Scaling Catalyst)
+        // Gmail non accetta allegati da un link: si scaricano i file e si apre «Scrivi» già compilato, da trascinarci dentro.
+        function downloadBlob(name, blob) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = name;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+        }
+
+        // La scheda si apre subito (dentro il tocco, altrimenti il browser la blocca) e prende l'indirizzo quando i file sono pronti.
+        async function openGmailDraft(build) {
+            const tab = window.open('about:blank', '_blank');
+            try {
+                const { to, subject, text, files, warnings } = await build();
+                for (const f of files) { downloadBlob(f.name, f.blob); await new Promise(r => setTimeout(r, 350)); }
+                const url = ReceiptMail.gmailComposeUrl({ to, subject, text });
+                if (tab) tab.location.href = url; else window.location.href = url;
+                const parts = [files.length ? `Scaricati ${files.length === 1 ? '1 file' : files.length + ' file'}: trascinali nella bozza di Gmail.` : 'Bozza pronta in Gmail.'].concat(warnings || []);
+                showToast(parts.join(' '), 'success');
+            } catch (e) {
+                if (tab) tab.close();
+                showToast('Bozza non aperta: ' + e.message, 'error');
+            }
+        }
+
+        function draftFromReceipt(noteId) {
+            return openGmailDraft(async () => {
+                const note = expenseNotes.find(n => n.id == noteId);
+                if (!note) throw new Error('Rimborso non trovato');
+                const receipts = ReceiptMail.hasReceipt(note) ? await fetchNoteReceipts(note) : [];
+                const customer = customers.find(c => c.id == note.customer_name);
+                const company = companies.find(c => c.id == currentCompanyId);
+                const date = note.date || note.created_at;
+                const names = ReceiptMail.uniqueNames(receipts.map(r => r.name));
+                const d = ReceiptMail.receiptMailDraft({ description: note.description, dateText: date ? new Date(date).toLocaleDateString('it-IT') : '', amountText: formatMoney(note.amount), companyName: company ? company.name : '', count: receipts.length });
+                return { to: (customer && customer.email) || '', subject: d.subject, text: d.text,
+                    files: receipts.map((r, i) => ({ name: names[i], blob: r.blob })),
+                    warnings: ReceiptMail.hasReceipt(note) ? [] : [ReceiptMail.missingWarning([note], true)] };
+            });
+        }
+
+        function draftFromInvoice(invoiceId) {
+            return openGmailDraft(async () => {
+                const invoice = invoices.find(i => i.id == invoiceId);
+                if (!invoice) throw new Error('Fattura non trovata');
+                const customer = customers.find(c => c.id == (invoice.customer_id || invoice.customerId));
+                const company = companies.find(c => c.id == currentCompanyId);
+                await readyInvoiceLogo();
+                const pdf = generatePDF(buildInvoicePdfData(invoice), 'blob');
+                const included = ReceiptMail.notesOfInvoice(expenseNotes, invoice.id);
+                const got = [];
+                for (const n of included.filter(ReceiptMail.hasReceipt)) got.push(...await fetchNoteReceipts(n));
+                const names = ReceiptMail.uniqueNames(got.map(r => r.name), [pdf.fileName]);
+                const symbol = currencySymbols[invoice.currency || baseCurrency()] || baseSymbol();
+                const d = ReceiptMail.invoiceMailDraft({
+                    number: invoice.invoice_number || invoice.number,
+                    dateText: new Date(invoice.invoice_date || invoice.date).toLocaleDateString('it-IT'),
+                    totalText: formatCurrency(invoice.total, symbol),
+                    companyName: company ? company.name : '', receiptsCount: got.length
+                });
+                const missing = ReceiptMail.withoutReceipts(included);
+                return { to: (customer && customer.email) || '', subject: d.subject, text: d.text,
+                    files: [{ name: pdf.fileName, blob: pdf.blob }].concat(got.map((r, i) => ({ name: names[i], blob: r.blob }))),
+                    warnings: missing.length ? [ReceiptMail.missingWarning(missing, true)] : [] };
+            });
         }
 
         function closeInvoiceMail() {
@@ -9019,7 +9087,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                     <td>${statusBadge}</td>
                     <td class="action-btns">
                         ${!note.completed ? `<button class="btn btn-success" onclick="completeExpenseNote(${note.id})">Fatto</button>` : ''}
-                        ${inboxState.enabled ? `<button class="btn btn-secondary" onclick="openReceiptMail(${note.id})">Invia</button>` : ''}
+                        ${inboxState.enabled ? `<button class="btn btn-secondary" onclick="openReceiptMail(${note.id})">Invia</button>` : `<button class="btn btn-secondary" onclick="draftFromReceipt(${note.id})">Bozza Gmail</button>`}
                         <button class="btn btn-secondary" onclick="openExpenseNoteModal(${note.id})">Modifica</button>
                         <button class="btn btn-danger" onclick="deleteExpenseNote(${note.id})">Elimina</button>
                     </td>

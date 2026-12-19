@@ -18,7 +18,7 @@
         { id: 3, name: 'Nuova LLC', address: '', email: 'info@nuova.example', tax_id: '', base_currency: 'USD', compliance_enabled: true }
     ];
     const customers = [
-        { id: 1, name: 'Aurora Academy SRL', address: 'Via Dante 12, Bologna', vat_number: 'IT00000000001' },
+        { id: 1, name: 'Aurora Academy SRL', address: 'Via Dante 12, Bologna', vat_number: 'IT00000000001', email: 'amministrazione@aurora.example' },
         { id: 2, name: 'Blue Harbor Trading Ltd', address: '12 Quay St, Valletta', vat_number: 'MT00000001' },
         { id: 3, name: 'Castello Fitness', address: 'Corso Italia 4, Torino', vat_number: 'IT00000000003' },
         { id: 4, name: 'Delta Dental Group', address: 'Viale Europa 88, Roma', vat_number: 'IT00000000004' },
@@ -257,6 +257,8 @@
     tables2.customers[0].email = 'ap@harborlabs.example';
     // Ricevute finte (note id → [{ id, filename, size }]); i file sono byte vuoti della misura giusta.
     const mockReceipts = {
+        1: [{ id: 11, filename: 'biglietto-volo.pdf', size: 200000 }, { id: 12, filename: 'carta-imbarco.jpg', size: 90000 }],
+        3: [{ id: 31, filename: 'taxi.jpg', size: 60000 }],
         301: [{ id: 3011, filename: 'fattura-dominio.pdf', size: 120000 }, { id: 3012, filename: 'scontrino.jpg', size: 340000 }],
         303: [{ id: 3031, filename: 'scontrino.jpg', size: 800000 }],
         304: [{ id: 3041, filename: 'foto-1.jpg', size: 4800000 }, { id: 3042, filename: 'foto-2.jpg', size: 4800000 }]

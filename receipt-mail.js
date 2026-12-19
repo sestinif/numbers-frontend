@@ -82,15 +82,33 @@
         return `In allegato ${plural(count, 'anche la ricevuta del rimborso incluso', `anche le ${count} ricevute dei rimborsi inclusi`)} in fattura.`;
     }
 
+    // Oggetto e testo dell'email di una fattura (uguali per l'invio e per la bozza Gmail).
+    function invoiceMailDraft({ number, dateText, totalText, companyName, receiptsCount }) {
+        const line = invoiceReceiptsLine(receiptsCount);
+        return {
+            subject: `Fattura n. ${number} del ${dateText}` + (companyName ? ` — ${companyName}` : ''),
+            text: `Buongiorno,\n\nin allegato la fattura n. ${number} del ${dateText}, per un totale di ${totalText}.\n\n` +
+                (line ? line + '\n\n' : '') +
+                `Per qualsiasi domanda basta rispondere a questa email.\n\nGrazie,\n${companyName || ''}`.trimEnd()
+        };
+    }
+
+    // Link che apre Gmail con la finestra «Scrivi» già compilata. Gli allegati non si possono precaricare da un link.
+    function gmailComposeUrl({ to, subject, text }) {
+        const q = new URLSearchParams({ view: 'cm', fs: '1', to: to || '', su: subject || '', body: text || '' });
+        return 'https://mail.google.com/mail/?' + q.toString().replace(/\+/g, '%20');
+    }
+
     // Avviso nella finestra per i rimborsi senza ricevuta.
-    function missingWarning(notes) {
+    function missingWarning(notes, draft) {
         const list = notes || [];
         if (!list.length) return '';
         const names = list.map(n => `«${n.description || 'senza nome'}»`).join(', ');
+        const tail = draft ? 'la bozza è pronta senza.' : null;
         return list.length === 1
-            ? `Il rimborso ${names} non ha nessuna ricevuta: parte lo stesso, senza.`
-            : `${list.length} rimborsi non hanno nessuna ricevuta (${names}): partono lo stesso, senza.`;
+            ? `Il rimborso ${names} non ha nessuna ricevuta: ${tail || 'parte lo stesso, senza.'}`
+            : `${list.length} rimborsi non hanno nessuna ricevuta (${names}): ${tail || 'partono lo stesso, senza.'}`;
     }
 
-    return { MAX_BYTES, hasReceipt, notesOfInvoice, withoutReceipts, formatMB, formatSize, checkSize, uniqueNames, receiptMailDraft, invoiceReceiptsLine, missingWarning };
+    return { MAX_BYTES, hasReceipt, notesOfInvoice, withoutReceipts, formatMB, formatSize, checkSize, uniqueNames, receiptMailDraft, invoiceMailDraft, gmailComposeUrl, invoiceReceiptsLine, missingWarning };
 });
