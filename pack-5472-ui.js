@@ -38,11 +38,11 @@
     }
 
     // Una cella CSV tra virgolette se serve. I testi che cominciano come una formula (= + - @) si
-    // proteggono con un apice, così Excel non li esegue; i numeri veri restano numeri.
+    // proteggono con un apice, così Excel non li esegue; i numeri veri (anche scritti, «-5.00») e un «-» da solo restano com'è.
     function csvCell(v) {
         if (v == null) return '';
-        let s = typeof v === 'number' ? String(v) : String(v);
-        if (typeof v !== 'number' && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        let s = String(v);
+        if (/^[=+\-@\t\r][^]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s;
         return /[",\n\r;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
     }
 
@@ -94,5 +94,5 @@
         return `pacchetto-5472-${slug || 'azienda'}-${pack.fiscal_year}.csv`;
     }
 
-    return { dayIt, cellText, levelLabel, summaryText, csvCell, toCsv, csvFileName };
+    return { dayIt, cellText, levelLabel, summaryText, csvCell, csvLine, toCsv, csvFileName };
 });

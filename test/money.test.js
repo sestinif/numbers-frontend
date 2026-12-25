@@ -62,3 +62,26 @@ test('dati fiscali, storico e Activity: solo se il server dice true (Scaling e s
     assert.strictEqual(M.complianceEnabled({ id: 13 }), false);
     assert.strictEqual(M.complianceEnabled(undefined), false);
 });
+
+test('parseAmount legge le cifre scritte all\'italiana e all\'inglese', () => {
+    const v = s => M.parseAmount(s).value;
+    assert.strictEqual(v('10.000,00'), 10000);
+    assert.strictEqual(v('1.234,56'), 1234.56);
+    assert.strictEqual(v('1,234.56'), 1234.56);
+    assert.strictEqual(v('1234,5'), 1234.5);
+    assert.strictEqual(v('10000'), 10000);
+    assert.strictEqual(v('1.234.567'), 1234567);
+    assert.strictEqual(v(' $ 2 500,00 '), 2500);
+    assert.strictEqual(v('-12,30'), -12.3);
+    assert.strictEqual(v('0,5'), 0.5);
+    assert.strictEqual(v(''), null);
+    assert.strictEqual(v(null), null);
+});
+
+test('parseAmount non indovina: quello che si legge in due modi si riscrive', () => {
+    assert.match(M.parseAmount('10.000').error, /scrivi 10000 oppure 10\.000,00/);
+    assert.match(M.parseAmount('2,500').error, /scrivi 2500 oppure 2\.500,00/);
+    for (const bad of ['1.234.56', '1234.567', '0.123', '12€50', 'mille', '1,2,3', '12-5']) {
+        assert.match(M.parseAmount(bad).error || '', /non è un importo/, bad);
+    }
+});

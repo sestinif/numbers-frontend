@@ -3711,6 +3711,7 @@
     <script src="activity.js"></script>
     <script src="wise-ledger-ui.js"></script>
     <script src="pack-5472-ui.js"></script>
+    <script src="csv-export.js"></script>
     <script>
         // ==========================================
         // API CONFIGURATION - RENDER BACKEND
@@ -5712,12 +5713,15 @@ att.hidden = !(m.attachments && m.attachments.length);
         async function wlSaveLoan(ev) {
             ev.preventDefault();
             const companyId = currentCompanyId;
+            const body = {};
+            for (const [field, id, label] of [['opening_balance', 'wlLoanOpening', 'Saldo iniziale'], ['closing_balance', 'wlLoanClosing', 'Saldo finale'], ['interest', 'wlLoanInterest', 'Interessi']]) {
+                const input = document.getElementById(id);
+                const amount = Money.parseAmount(input.value);
+                if (amount.error) { showToast(`${label}: ${amount.error}`, 'error'); input.focus(); return false; }
+                body[field] = amount.value;
+            }
             try {
-                wlState.register = await apiCall('PUT', `/companies/${companyId}/wise-ledger/owner-loans/${wlState.year}`, {
-                    opening_balance: document.getElementById('wlLoanOpening').value,
-                    closing_balance: document.getElementById('wlLoanClosing').value,
-                    interest: document.getElementById('wlLoanInterest').value
-                });
+                wlState.register = await apiCall('PUT', `/companies/${companyId}/wise-ledger/owner-loans/${wlState.year}`, body);
                 showToast('Saldi salvati', 'success');
             } catch (e) { showToast(e.message, 'error'); return false; }
             if (companyId === currentCompanyId) renderWiseLedger();
@@ -5932,7 +5936,10 @@ att.hidden = !(m.attachments && m.attachments.length);
         }
 
         async function deleteCustomer(customerId) {
-            if (await showConfirm('Questo cliente verrà eliminato.', { title: 'Eliminare cliente?' })) {
+            const count = invoices.filter(i => (i.customer_id || i.customerId) == customerId).length;
+            const message = !count ? 'Questo cliente verrà eliminato.'
+                : `${count === 1 ? 'La sua fattura resta' : `Le sue ${count} fatture restano`}, ma senza il suo nome: in lista e nel PDF ci sarà scritto «Cliente eliminato».`;
+            if (await showConfirm(message, { title: 'Eliminare cliente?' })) {
                 const companyId = currentCompanyId;
                 try {
                     await apiCall('DELETE', `/customers/${customerId}`);
@@ -6714,7 +6721,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             const pw = doc.internal.pageSize.getWidth();
             const ph = doc.internal.pageSize.getHeight();
 
-            const customer = customers.find(c => c.id == (invoice.customerId || invoice.customer_id));
+            const customer = customers.find(c => c.id == (invoice.customerId || invoice.customer_id)) || { name: 'Cliente eliminato' };
             const company = companies.find(c => c.id == (invoice.companyId || currentCompanyId));
             const symbol = currencySymbols[invoice.currency] || baseSymbol();
             const invoiceDate = new Date(invoice.date || invoice.invoice_date);
@@ -6730,6 +6737,10 @@ att.hidden = !(m.attachments && m.attachments.length);
             const m = 22; // margine
             const right = pw - m;
             const colTo = 112; // seconda colonna: «Fattura a»
+
+            // Oltre questa riga c'è il piede: si continua su una pagina nuova.
+            const bottom = ph - 21;
+            const newPage = () => { doc.addPage(); return 30; };
 
             // Etichetta piccola, maiuscola, spaziata. jsPDF non allinea a destra il testo spaziato:
             // la larghezza si calcola a mano.
@@ -6817,32 +6828,43 @@ att.hidden = !(m.attachments && m.attachments.length);
             doc.text(invoice.currency || baseCurrency(), colTo, detY + 6);
 
             // ─── VOCI ───
-            let tY = detY + 24;
-            label('Descrizione', m, tY);
-            label('Importo', right, tY, 'right');
-            tY += 3.5;
-            hair(tY, ink, 0.35);
-            tY += 9;
+            const columns = (y) => {
+                label('Descrizione', m, y);
+                label('Importo', right, y, 'right');
+                y += 3.5;
+                hair(y, ink, 0.35);
+                return y + 9;
+            };
+            let tY = columns(detY + 24);
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(10);
+            const itemLines = items.map(item => doc.splitTextToSize(item.description, 118));
+            // Quanto scende l'ultima riga di una descrizione rispetto alla prima.
+            const textDrop = lines => lines.length > 1 ? 5 + (lines.length - 2) * 4.2 : 0;
 
             items.forEach((item, i) => {
                 doc.setFont('helvetica', 'normal');
                 doc.setFontSize(10);
                 doc.setTextColor(...ink);
-                const descLines = doc.splitTextToSize(item.description, 118);
+                const descLines = itemLines[i];
                 doc.text(descLines[0], m, tY);
-                if (descLines[1]) {
+                descLines.slice(1).forEach((l, k) => {
                     doc.setFontSize(8.5);
                     doc.setTextColor(...dark);
-                    doc.text(descLines[1], m, tY + 5);
-                }
+                    doc.text(l, m, tY + 5 + k * 4.2);
+                });
                 doc.setFontSize(10);
                 doc.setTextColor(...ink);
                 doc.text(fmtAmount(item.amount), right, tY, { align: 'right' });
-                tY += descLines.length > 1 ? 15 : 11;
-                if (i < items.length - 1) hair(tY - 5, line, 0.2);
+                tY += descLines.length > 1 ? 10 + textDrop(descLines) : 11;
+                if (i === items.length - 1) return;
+                if (tY + textDrop(itemLines[i + 1]) > bottom) tY = columns(newPage());
+                else hair(tY - 5, line, 0.2);
             });
 
             // ─── TOTALI ───
+            if (tY + 24 > bottom) tY = newPage(); // subtotale e totale restano insieme
             tY += 2;
             hair(tY - 5, ink, 0.35);
             const totX = colTo;
@@ -6866,22 +6888,31 @@ att.hidden = !(m.attachments && m.attachments.length);
             // ─── ESTREMI DI PAGAMENTO ───
             const paymentInfo = company.payment_info || company.payment;
             if (paymentInfo) {
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9);
+                const payLines = doc.splitTextToSize(paymentInfo, colTo - m - 8 + custW);
                 tY += 26;
+                if (tY + 6.5 + (payLines.length - 1) * 4.8 > bottom) tY = newPage();
                 hair(tY - 7, line, 0.2);
                 label('Estremi di pagamento', m, tY);
                 doc.setFont('helvetica', 'normal');
                 doc.setFontSize(9);
                 doc.setTextColor(...dark);
                 let py = tY + 6.5;
-                doc.splitTextToSize(paymentInfo, colTo - m - 8 + custW).forEach(l => { doc.text(l, m, py); py += 4.8; });
+                payLines.forEach(l => { doc.text(l, m, py); py += 4.8; });
             }
 
             // ─── PIEDE ───
-            hair(ph - 20, line, 0.2);
-            doc.setFont('helvetica', 'normal');
-            doc.setFontSize(7.5);
-            doc.setTextColor(...mid);
-            doc.text('Grazie per la collaborazione.', m, ph - 13);
+            const pages = doc.internal.getNumberOfPages();
+            for (let p = 1; p <= pages; p++) {
+                doc.setPage(p);
+                hair(ph - 20, line, 0.2);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7.5);
+                doc.setTextColor(...mid);
+                doc.text('Grazie per la collaborazione.', m, ph - 13);
+                if (pages > 1) doc.text(`Pagina ${p} di ${pages}`, right, ph - 13, { align: 'right' });
+            }
 
             // Output secondo la modalità richiesta
             const fileName = `Fattura_${customer.name.replace(/\s+/g, '_')}_${invoiceDate.toISOString().split('T')[0]}.pdf`;
@@ -8068,33 +8099,11 @@ att.hidden = !(m.attachments && m.attachments.length);
                 return;
             }
 
-            // Fuori dall'euro il file porta anche la cifra scritta e il cambio usato, utili per il registro.
-            const base = baseCurrency();
-            const withFx = base !== 'EUR';
-            let csv = 'Data,Descrizione,Categoria,Importo' + (withFx ? ` ${base},Valuta scritta,Cifra scritta,Cambio,Data del cambio,Fonte del cambio` : '') + '\n';
+            downloadCsv('spese_export', CsvExport.expensesCsv(expenses, baseCurrency()));
+        }
 
-            expenses.forEach(exp => {
-                const date = exp.expense_date || exp.date;
-                const description = exp.description.replace(/,/g, ' ');
-                csv += `${date},${description},${exp.category || '-'},${parseFloat(exp.amount).toFixed(2)}`;
-                if (withFx) {
-                    const w = writtenAmount(exp);
-                    csv += `,${w.cur},${w.value.toFixed(2)},${exp.fx_rate != null ? exp.fx_rate : ''},${exp.fx_rate_date ? String(exp.fx_rate_date).split('T')[0] : ''},${exp.fx_source || ''}`;
-                }
-                csv += '\n';
-            });
-
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement('a');
-            const url = URL.createObjectURL(blob);
-
-            link.setAttribute('href', url);
-            link.setAttribute('download', `spese_export_${new Date().toISOString().split('T')[0]}.csv`);
-            link.style.visibility = 'hidden';
-
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+        function downloadCsv(name, csv) {
+            downloadBlob(`${name}_${NotesLogic.todayISO()}.csv`, new Blob([csv], { type: 'text/csv;charset=utf-8' }));
         }
 
         // ===== SPESE RICORRENTI =====
@@ -9370,35 +9379,10 @@ att.hidden = !(m.attachments && m.attachments.length);
                 return;
             }
 
-            const base = baseCurrency();
-            const withFx = base !== 'EUR';
-            let csv = 'Numero Fattura,Data,Cliente,Valuta,Importo' + (withFx ? `,Importo ${base},Cambio,Data del cambio,Fonte del cambio` : '') + ',Pagata,Data del pagamento\n';
-
-            invoices.forEach(inv => {
-                const cid = inv.customer_id || inv.customerId;
-                const customer = customers.find(c => c.id == cid);
-                const customerName = customer ? customer.name.replace(/,/g, ' ') : 'Cliente eliminato';
-                const date = inv.invoice_date || inv.date;
-                const number = inv.invoice_number || inv.number;
-                const currency = inv.currency || base;
-
-                csv += `${number},${date},${customerName},${currency},${parseFloat(inv.total).toFixed(2)}`;
-                if (withFx) csv += `,${Money.invoiceInBase(inv, base).toFixed(2)},${inv.fx_rate != null ? inv.fx_rate : ''},${inv.fx_rate_date ? String(inv.fx_rate_date).split('T')[0] : ''},${inv.fx_source || ''}`;
-                csv += `,${Incassi.isPaid(inv) ? 'sì' : 'no'},${inv.paid_date ? String(inv.paid_date).slice(0, 10) : ''}`;
-                csv += '\n';
-            });
-
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement('a');
-            const url = URL.createObjectURL(blob);
-
-            link.setAttribute('href', url);
-            link.setAttribute('download', `fatture_export_${new Date().toISOString().split('T')[0]}.csv`);
-            link.style.visibility = 'hidden';
-
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+            downloadCsv('fatture_export', CsvExport.invoicesCsv(invoices, baseCurrency(), {
+                nameOf: inv => { const c = customers.find(x => x.id == (inv.customer_id || inv.customerId)); return c ? c.name : 'Cliente eliminato'; },
+                isPaid: Incassi.isPaid
+            }));
         }
     </script>
     <script src="row-sheet.js"></script>

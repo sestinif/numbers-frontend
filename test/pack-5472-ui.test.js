@@ -50,6 +50,9 @@ test('CSV: virgolette, formule neutralizzate, campi mancanti dichiarati', () => 
     assert.strictEqual(U.csvCell('dice "sì"'), '"dice ""sì"""');
     assert.strictEqual(U.csvCell('=1+1'), "'=1+1");
     assert.strictEqual(U.csvCell(-5), '-5', 'i numeri veri restano numeri');
+    assert.strictEqual(U.csvCell('-5.00'), '-5.00', 'anche se la cifra è già scritta');
+    assert.strictEqual(U.csvCell('-'), '-');
+    assert.strictEqual(U.csvCell('-2+3'), "'-2+3");
     assert.strictEqual(U.csvCell(null), '');
     const csv = U.toCsv(pack);
     assert.ok(csv.startsWith('﻿'));

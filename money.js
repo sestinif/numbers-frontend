@@ -55,11 +55,30 @@
         return latest ? latest.amount : amount;
     }
 
+    // Una cifra scritta a mano, in italiano o in inglese: «1.234,56», «1,234.56», «1234,5». Vuoto = null.
+    // «10.000» da solo vuol dire diecimila per noi e dieci per gli inglesi: non si indovina, si chiede di riscriverlo.
+    function parseAmount(text) {
+        const raw = String(text == null ? '' : text).trim();
+        const s = raw.replace(/\s/g, '').replace(/^\u2212/, '-');
+        if (!s) return { value: null };
+        const m = /^(-?)[€$£]?(\d+(?:\.\d{3})*|\d+(?:,\d{3})*)(?:([.,])(\d{1,2}))?[€$£]?$/.exec(s);
+        if (!m) return { error: `«${raw}» non è un importo.` };
+        const [, sign, whole, dot, decimals] = m;
+        const groups = whole.split(/[.,]/);
+        const sep = groups.length > 1 ? whole[groups[0].length] : '';
+        if (sep && (!/^[1-9]\d{0,2}$/.test(groups[0]) || sep === dot)) return { error: `«${raw}» non è un importo.` };
+        if (groups.length === 2 && !dot) {
+            const it = Number(groups.join('')).toLocaleString('it-IT', { minimumFractionDigits: 2, useGrouping: 'always' });
+            return { error: `«${raw}» si può leggere in due modi: scrivi ${groups.join('')} oppure ${it}.` };
+        }
+        return { value: Number(sign + groups.join('') + '.' + (decimals || '0')) };
+    }
+
     // Dati fiscali, storico e Activity: solo dove il server dice esplicitamente di sì (Oakstone e le aziende nuove).
     // Senza il campo (server vecchio) o con false (Scaling Catalyst) restano nascosti.
     function complianceEnabled(company) {
         return !!company && company.compliance_enabled === true;
     }
 
-    return { complianceEnabled, SYMBOLS, baseCurrency, symbolOf, written, invoiceInBase, ruleAmountInBase };
+    return { parseAmount, complianceEnabled, SYMBOLS, baseCurrency, symbolOf, written, invoiceInBase, ruleAmountInBase };
 });
