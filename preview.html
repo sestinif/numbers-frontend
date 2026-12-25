@@ -27,7 +27,8 @@
     // Il server locale non manda intestazioni di cache: senza questo il browser tiene
     // la copia vecchia di notes-logic.js e degli altri script dopo una modifica.
     const local = new RegExp('<scr' + 'ipt src="(?!https?:)([^"?]+\\.js)">', 'g');
-    const fresh = html.replace(tag, still + open + mock + close + tag)
+    // La funzione, non il testo: un «$'» dentro i dati finti sarebbe letto come un comando di replace.
+    const fresh = html.replace(tag, () => still + open + mock + close + tag)
         .replace(local, '<scr' + 'ipt src="$1?t=' + Date.now() + '">');
     document.open();
     document.write(fresh);

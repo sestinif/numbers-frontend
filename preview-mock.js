@@ -48,6 +48,9 @@
         customer_id: p[2], total: p[3], currency: p[4],
         items: [{ description: 'Consulenza marketing', amount: p[3] }]
     })).filter(inv => inv.invoice_date <= iso(today));
+    // La seconda fattura ha tante voci e una descrizione lunga: il suo PDF va su due pagine (stesso totale).
+    invoices[1].items = [{ description: 'Volo Malta-Bologna andata e ritorno con bagaglio in stiva - Evento di ottobre, più taxi dall\'aeroporto al centro e ritorno, ricevute allegate alla nota spese del mese scorso', amount: 550 }]
+        .concat(Array.from({ length: 13 }, (_, i) => ({ description: `Sessione ${i + 1}`, amount: 100 })));
     // Pagamenti: saldato lo storico, aperti il mese scorso e due fatture di due mesi fa (cifre inventate).
     invoices.forEach((inv, i) => {
         const open = inv.invoice_date >= monthDay(1, 1);
@@ -104,8 +107,10 @@
     const expenseNotes = [
         { id: 1, date: dayOffset(-4), description: 'Volo Malta-Bologna', customer_name: 1, amount: 184.3, completed: false, action_type: 'invoice', notes: 'Andata e ritorno, evento di ottobre', receipts_count: 2 },
         { id: 2, date: dayOffset(-11), description: 'Hotel Milano, due notti', customer_name: 4, amount: 312, completed: false, action_type: 'invoice', notes: '', receipts_count: 0 },
-        { id: 3, date: dayOffset(-48), description: 'Taxi aeroporto', customer_name: 1, amount: 46.5, completed: true, action_type: 'invoice', notes: '', receipts_count: 1 }
+        { id: 3, date: dayOffset(-48), description: 'Taxi aeroporto', customer_name: 1, amount: 46.5, completed: true, action_type: 'invoice', notes: '', receipts_count: 1, invoice_id: 101 }
     ];
+    // La spesa nata da quel rimborso fatturato, come la crea il server.
+    liveExpenses.push({ id: eid++, date: dayOffset(-48), description: 'Spese rimborsate Fatt. #33 - Taxi aeroporto', category: 'Rimborso fatturato', amount: 46.5, expense_note_id: 3 });
 
     const mailMock = {
         configured: true, from: 'info@northwindstudio.example', copyToOwner: true,
@@ -257,7 +262,7 @@
     tables2.customers[0].email = 'ap@harborlabs.example';
     // Ricevute finte (note id → [{ id, filename, size }]); i file sono byte vuoti della misura giusta.
     const mockReceipts = {
-        1: [{ id: 11, filename: 'biglietto-volo.pdf', size: 200000 }, { id: 12, filename: 'carta-imbarco.jpg', size: 90000 }],
+        1: [{ id: 11, filename: 'biglietto-volo.pdf', size: 200000 }, { id: 12, filename: 'carta d\'imbarco.jpg', size: 90000 }],
         3: [{ id: 31, filename: 'taxi.jpg', size: 60000 }],
         301: [{ id: 3011, filename: 'fattura-dominio.pdf', size: 120000 }, { id: 3012, filename: 'scontrino.jpg', size: 340000 }],
         303: [{ id: 3031, filename: 'scontrino.jpg', size: 800000 }],
@@ -276,6 +281,8 @@
     ];
     const empty = params.get('empty') === '1';
     const noCompany = params.get('nocompany') === '1';
+    let failLoad = params.get('failload') === '1'; // ?failload=1: il primo caricamento non riesce, «Riprova» sì
+    let madeId = 9000;
     const json = body => Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } }));
 
     const realFetch = window.fetch.bind(window);
@@ -307,11 +314,20 @@
         }
         if (/\/inbox\/messages$/.test(path)) {
             const page = Number(new URLSearchParams(u.split('?')[1] || '').get('page') || 0);
+            // «Inviata» risponde tardi, per vedere due cartelle scelte una dopo l'altra; «Spam» sta in una pagina sola.
+            const folder = new URLSearchParams(u.split('?')[1] || '').get('folder');
+            if (folder !== 'INBOX') {
+                const few = json({ folder, page: 0, total: 3, hasMore: false, messages: [1, 2, 3].map(i => ({ uid: 2000 - i, subject: `${folder}: messaggio ${i}`, from: 'Mario Rossi <mario@esempio.it>', date: new Date().toISOString(), seen: true })) });
+                return folder === 'Sent' ? new Promise(r => setTimeout(r, 2000)).then(() => few) : few;
+            }
             const msgs = Array.from({ length: 25 }, (_, i) => ({ uid: 2000 - page * 25 - i, subject: i === 0 ? 'Benvenuto in Oakstone Thirteen' : `Messaggio di prova ${i + 1} con un oggetto un po\u2019 lungo per vedere come va a capo su schermo piccolo`, from: i % 3 ? 'Mario Rossi <mario@esempio.it>' : 'Business Identity <support@businessidentity.llc>', date: new Date(Date.now() - (page * 25 + i) * 3600e3 * 7).toISOString(), seen: i % 4 === 0, size: 4000 }));
             return json({ folder: 'INBOX', page, total: 61, messages: msgs, hasMore: page < 2 });
         }
         if (/\/inbox\/messages\/\d+$/.test(path)) {
             const imgs = u.indexOf('images=1') >= 0;
+            const uid = Number(path.split('/').pop());
+            // Gli uid dispari sono email di solo testo.
+            if (uid % 2) return json({ uid, subject: 'Email di solo testo', from: ['Mario Rossi <mario@esempio.it>'], to: ['info@oakstonethirteen.com'], cc: [], references: [], html: '', text: 'Ciao,\nquesto messaggio non ha una versione HTML.\n\nMario', imagesBlocked: false, attachments: [] });
             return json({ uid: 2000, folder: 'INBOX', subject: 'Benvenuto in Oakstone Thirteen', from: ['Business Identity <support@businessidentity.llc>'], to: ['info@oakstonethirteen.com', 'socio@esempio.it'], cc: [], replyTo: 'Business Identity <support@businessidentity.llc>', messageId: '<abc123@businessidentity.llc>', references: [], date: new Date().toISOString(),
                 html: '<h2>Benvenuto!</h2><p>La tua LLC è pronta. Ecco i documenti: <a href="https://esempio.it/doc" target="_blank" rel="noopener noreferrer nofollow">apri</a>.</p>' + (imgs ? '<p>[qui ci sarebbe un\u2019immagine remota]</p>' : '<p>[immagine bloccata]</p>'),
                 text: '', imagesBlocked: !imgs, attachments: [{ filename: 'EIN-letter.pdf', size: 84000, contentType: 'application/pdf' }] });
@@ -453,6 +469,46 @@
             const ent = q.get('entity');
             return json(path.includes('/companies/2/') ? auditMock.filter(a => !ent || a.entity === ent) : []);
         }
+        // Elenchi in memoria: creare, modificare ed eliminare si vede. Come il server: un rimborso salvato senza invoice_id
+        // si stacca dalla fattura e perde la spesa collegata, il mese di partenza di una ricorrente non cambia, la voce di
+        // una ricorrente rinasce, le ricevute sopra i 5 MB non passano.
+        const LISTS = 'customers|invoices|expenses|reminders|notes|expense-notes|recurring';
+        const upM = path.match(/^\/expense-notes\/(\d+)\/receipts$/);
+        if (upM && method === 'POST') {
+            const files = opts.body.getAll('files');
+            if (files.some(f => f.size > 5 * 1024 * 1024)) return Promise.resolve(new Response('{"error":"File too large"}', { status: 400 }));
+            const note = tables['expense-notes'].concat(tables2['expense-notes']).find(n => n.id === Number(upM[1]));
+            if (note) note.receipts_count = (note.receipts_count || 0) + files.length;
+            return json([]);
+        }
+        const newM = path.match(new RegExp(`^/companies/([12])/(${LISTS})$`));
+        if (newM && method === 'POST') {
+            const row = Object.assign({ id: madeId++ }, JSON.parse(opts.body || '{}'));
+            (newM[1] === '2' ? tables2 : tables)[newM[2]].push(row);
+            return json(row);
+        }
+        const oneM = path.match(new RegExp(`^/(${LISTS})/(\\d+)(/stop)?$`));
+        const home = oneM && [tables, tables2].find(t => t[oneM[1]].some(x => x.id === Number(oneM[2])));
+        if (home && method !== 'GET') {
+            const list = home[oneM[1]], row = list.find(x => x.id === Number(oneM[2])), b = JSON.parse(opts.body || '{}');
+            const drop = (from, test) => { for (let i = from.length - 1; i >= 0; i--) if (test(from[i])) from.splice(i, 1); };
+            if (oneM[3]) { row.end_period = iso(today).slice(0, 7); return json(row); }
+            if (method === 'DELETE') {
+                const reborn = String(row.auto_source || '').startsWith('rule:') && home.recurring.some(r => 'rule:' + r.id === row.auto_source);
+                if (!reborn) drop(list, x => x === row);
+                return json({ ok: true });
+            }
+            if (oneM[1] === 'recurring') delete b.start_period;
+            if (oneM[1] === 'expense-notes') b.invoice_id = b.invoice_id != null ? b.invoice_id : null;
+            Object.assign(row, b);
+            ['expense_date', 'invoice_date'].forEach(k => { if (row[k] && b.date) row[k] = b.date; });
+            if (oneM[1] === 'expense-notes') {
+                drop(home.expenses, x => x.expense_note_id === row.id);
+                if (row.completed && row.invoice_id) home.expenses.push({ id: madeId++, date: row.date, description: `Spese rimborsate - ${row.description}`, category: 'Rimborso fatturato', amount: row.amount, expense_note_id: row.id });
+            }
+            return json(row);
+        }
+        if (failLoad && /\/expenses$/.test(path)) { failLoad = false; return Promise.resolve(new Response('{"error":"Errore nel recupero spese"}', { status: 500 })); }
         if (method !== 'GET') return json({ id: 999, ok: true });
         if (path === '/companies') return json(noCompany ? [] : companies);
         const m = path.match(/^\/companies\/([^/]+)\/([a-z-]+)$/);
@@ -470,6 +526,10 @@
         if (/\/receipts$/.test(path)) return json([{ id: 1, filename: 'ricevuta-volo.pdf', size_bytes: 184320 }, { id: 2, filename: 'carta-imbarco.png', size_bytes: 92160 }]);
         return json([]);
     };
+
+    // ?slow=1 fa aspettare ogni risposta un secondo e mezzo (?slow=4000 per dirlo in millisecondi).
+    const wait = params.get('slow') === '1' ? 1500 : Number(params.get('slow')) || 0;
+    if (wait) { const quick = window.fetch; window.fetch = (u, o) => new Promise(r => setTimeout(r, wait)).then(() => quick(u, o)); }
 
     // Il token finto vive solo finché la pagina è aperta.
     localStorage.setItem('token', 'preview');
