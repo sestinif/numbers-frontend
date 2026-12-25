@@ -1479,6 +1479,11 @@
         .amount-cur input { flex: 1; min-width: 0; }
         .amount-cur select { width: 96px; flex-shrink: 0; }
         .num-sub { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--text-secondary); }
+        /* Sotto un totale in euro, quello in dollari: è un'altra cifra, non una parte di quella sopra. */
+        .money-more { display: block; margin-top: 6px; font-size: 17px; font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+        .stats-grid > .stat-card:first-child .money-more, .incassi-total .money-more { margin-top: 12px; font-size: 28px; letter-spacing: -0.03em; color: var(--text-primary); }
+        .stat-card--link .money-more { margin-top: 2px; }
+        #customers .mini-stats-bar:has(.money-more) .mini-stat { justify-content: flex-start; }
 
         /* ===== TONDI DI RIGA (row-marks.js) =====
            Il testo del tondo arriva da attr(): non entra in ricerca, ordinamento e scheda. */
@@ -1912,6 +1917,8 @@
             .period-arrow, .period-mode { border-radius: 11px; }
             .mini-stat { border-bottom-color: var(--border-color); }
             .mini-stat-value { font-size: 17px; font-weight: 400; letter-spacing: -0.01em; }
+            .mini-stat-value:has(.money-more) { text-align: right; }
+            .mini-stat-value .money-more { margin-top: 2px; }
             .section-toolbar { padding-bottom: 24px; }
             .list-table th { border-bottom: 0; }
             .list-table thead tr { border-bottom: 1px solid var(--rule); }
@@ -2309,7 +2316,7 @@
                     <div id="openList"></div>
                     <h2 class="incassi-title">Mese per mese</h2>
                     <div id="monthsList"></div>
-                    <p class="incassi-note">Spunta la casella quando vedi il bonifico. In rosso: oltre 30 giorni. <span id="incassiFxNote" hidden>Le fatture in altre valute entrano nei totali senza cambio, come nel resto di Numbers.</span></p>
+                    <p class="incassi-note">Spunta la casella quando vedi il bonifico. In rosso: oltre 30 giorni.</p>
                 </div>
 
                 <!-- INVOICES -->
@@ -3701,13 +3708,13 @@
     <script src="notes-logic.js"></script>
     <script src="receipt-mail.js"></script>
     <script src="reimbursements.js"></script>
+    <script src="money.js"></script>
     <script src="company-stats.js"></script>
     <script src="help.js"></script>
     <script src="company-logo.js"></script>
     <script src="cost-labels.js"></script>
     <script src="period.js"></script>
     <script src="table-view.js"></script>
-    <script src="money.js"></script>
     <script src="incassi.js"></script>
     <script src="invoice-reminders.js"></script>
     <script src="activity.js"></script>
@@ -3764,6 +3771,31 @@
         }
         function formatIn(amount, cur) {
             return formatCurrency(amount, currencySymbols[cur] || baseSymbol());
+        }
+
+        // I totali (Money.totals) tengono separate le monete: «€4.200,00», e i dollari sotto o accanto. Mai sommati.
+        const invoiceAverages = list => Money.averages(list.map(i => Money.invoiceAmount(i, baseCurrency())), baseCurrency());
+        const invoiceTotals = list => Money.totals(list.map(i => Money.invoiceAmount(i, baseCurrency())), baseCurrency());
+        // Tutto su una riga: «€4.200,00 + $6.400,00». Senza niente nella moneta base restano solo le altre.
+        function totalsText(t) {
+            return Money.amountsOf(t).filter((a, i) => i > 0 || a.value !== 0 || !t.others.length).map(a => formatIn(a.value, a.cur)).join(' + ');
+        }
+        const othersText = (t, lead) => t.others.map(o => lead + formatIn(o.total, o.cur)).join(' ');
+        // Le cifre grandi: la moneta base, e sotto le altre. lead: «+ » per un totale, vuoto per una media.
+        function totalsHtml(t, lead = '+ ') {
+            return formatMoney(t.total) + (t.others.length ? `<span class="money-more">${othersText(t, lead)}</span>` : '');
+        }
+        // Una cella di tabella. Chi è solo in un'altra moneta mostra quella: «€0,00» in grande direbbe che non c'è niente.
+        function totalsCell(t, lead = '+ ') {
+            if (t.total === 0 && t.others.length) return `<strong>${totalsText(t)}</strong>`;
+            return `<strong>${formatMoney(t.total)}</strong>${t.others.length ? `<span class="num-sub">${othersText(t, lead)}</span>` : ''}`;
+        }
+        // Le cifre della Dashboard contano salendo e riscrivono il loro testo: le altre monete stanno in una riga a parte.
+        function showOthers(id, t) {
+            const el = document.getElementById(id);
+            const old = el.nextElementSibling;
+            if (old && old.classList.contains('money-more')) old.remove();
+            if (t.others.length) el.insertAdjacentHTML('afterend', `<span class="money-more">${othersText(t, '+ ')}</span>`);
         }
 
         function formatCurrencyShort(amount, symbol = '\u20AC') {
@@ -4036,6 +4068,11 @@
             document.getElementById('invoiceCurrency').addEventListener('change', function() {
                 const symbol = currencySymbols[this.value] || baseSymbol();
                 document.getElementById('currencySymbol').textContent = symbol;
+                invoiceNoteRows().forEach(row => {
+                    const note = expenseNotes.find(n => n.id == row.dataset.noteId);
+                    if (note) fillNoteAmount(row, note);
+                });
+                calculateInvoiceTotal();
             });
 
             // Strumenti tabella (ricerca + ordinamento + chip)
@@ -5021,6 +5058,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                 el._run = (el._run || 0) + 1; // ferma la conta sulle cifre dell'azienda di prima
                 if (el.dataset.empty !== undefined) el.innerHTML = el.dataset.empty;
             });
+            document.querySelectorAll('#dashboard .money-more').forEach(el => el.remove());
             COMPANY_TABLES.forEach(id => {
                 const body = document.querySelector('#' + id + ' tbody');
                 if (body) body.innerHTML = '';
@@ -5922,6 +5960,15 @@ att.hidden = !(m.attachments && m.attachments.length);
             closeCustomerModal();
         });
 
+        function invoicesByCustomer(list) {
+            const byCustomer = {};
+            list.forEach(inv => {
+                const cid = inv.customer_id || inv.customerId;
+                (byCustomer[cid] = byCustomer[cid] || []).push(inv);
+            });
+            return byCustomer;
+        }
+
         function loadCustomers() {
             if (!currentCompanyId) return;
 
@@ -5931,28 +5978,28 @@ att.hidden = !(m.attachments && m.attachments.length);
             const companyCustomers = customers;
 
             const customerRevenues = {};
-            Period.filter(invoices, invoiceDate, appPeriod).forEach(inv => {
-                const cid = inv.customer_id || inv.customerId;
-                if (!customerRevenues[cid]) customerRevenues[cid] = 0;
-                customerRevenues[cid] += Money.invoiceInBase(inv, baseCurrency());
-            });
+            Object.entries(invoicesByCustomer(Period.filter(invoices, invoiceDate, appPeriod)))
+                .forEach(([cid, list]) => { customerRevenues[cid] = invoiceTotals(list); });
 
             // Mini-stats clienti: si ricalcolano anche a lista vuota, così non restano quelli dell'azienda di prima
-            const stats = CompanyStats.customerStats(companyCustomers, customerRevenues);
+            const stats = CompanyStats.customerStats(companyCustomers, customerRevenues, baseCurrency());
             document.getElementById('miniCustomerCount').textContent = stats.count;
-            document.getElementById('miniCustomerAvg').textContent = formatMoney(stats.avg);
-            document.getElementById('miniBestCustomer').textContent = stats.bestName || '-';
+            document.getElementById('miniCustomerAvg').innerHTML = totalsHtml(stats.avg, '');
+            // Con due monete ce n'è uno per ognuna: chi fattura in dollari non si confronta con chi fattura in euro.
+            document.getElementById('miniBestCustomer').textContent = stats.best.length > 1
+                ? stats.best.map(b => `${b.name} (${currencySymbols[b.cur] || b.cur})`).join(', ')
+                : stats.best.length ? stats.best[0].name : '-';
 
             if (companyCustomers.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="3" class="empty-state">Nessun cliente presente. Aggiungi il primo cliente!</td></tr>';
             }
 
             companyCustomers.forEach(customer => {
-                const revenue = customerRevenues[customer.id] || 0;
+                const revenue = customerRevenues[customer.id] || invoiceTotals([]);
                 const row = tbody.insertRow();
                 row.innerHTML = `
                     <td><strong>${escapeHtml(customer.name)}</strong></td>
-                    <td class="num"><strong>${formatMoney(revenue)}</strong></td>
+                    <td class="num">${totalsCell(revenue)}</td>
                     <td class="action-btns">
                         <button class="btn btn-secondary" onclick="openCustomerModal('${customer.id}')">Modifica</button>
                         <button class="btn btn-danger" onclick="deleteCustomer('${customer.id}')">Elimina</button>
@@ -6106,10 +6153,21 @@ att.hidden = !(m.attachments && m.attachments.length);
             if (lastItem) {
                 lastItem.dataset.noteId = note.id;
                 lastItem.querySelector('.item-description').value = note.description + (note.notes ? ' - ' + note.notes : '');
-                lastItem.querySelector('.item-amount').value = parseFloat(note.amount).toFixed(2);
+                fillNoteAmount(lastItem, note);
                 calculateInvoiceTotal();
             }
             showPendingNotes();
+        }
+
+        // I rimborsi sono nella moneta dell'azienda. In una fattura in un'altra moneta la stessa cifra sarebbe un altro
+        // importo (80 $ non sono 80 €): il campo resta vuoto e lo si scrive a mano.
+        function fillNoteAmount(row, note) {
+            const input = row.querySelector('.item-amount');
+            const cur = document.getElementById('invoiceCurrency').value;
+            const same = cur === baseCurrency();
+            input.value = same ? parseFloat(note.amount).toFixed(2) : '';
+            input.placeholder = same ? '' : `in ${currencySymbols[cur] || cur}`;
+            if (!same) showToast(`Il rimborso è di ${formatMoney(note.amount)} e la fattura è in ${cur}: scrivi tu l'importo`, 'info');
         }
 
         function removeInvoiceItem(itemId) {
@@ -6295,12 +6353,10 @@ att.hidden = !(m.attachments && m.attachments.length);
         // Mini-stats fatture: sul periodo scelto, senza guardare il filtro per cliente.
         function updateInvoiceStats() {
             const list = Period.filter(invoices, invoiceDate, appPeriod);
-            const totalInvAmount = list.reduce((s, i) => s + Money.invoiceInBase(i, baseCurrency()), 0);
-            const avgInv = list.length > 0 ? totalInvAmount / list.length : 0;
-            document.getElementById('miniInvoiceTotal').textContent = formatMoney(totalInvAmount);
+            document.getElementById('miniInvoiceTotal').innerHTML = totalsHtml(invoiceTotals(list));
             document.getElementById('miniInvoiceCount').textContent = list.length;
-            document.getElementById('miniInvoiceAvg').textContent = formatMoney(avgInv);
-            document.getElementById('miniInvoiceOpen').textContent = formatMoney(Incassi.totals(list, incassiCtx()).open.total);
+            document.getElementById('miniInvoiceAvg').innerHTML = totalsHtml(invoiceAverages(list), '');
+            document.getElementById('miniInvoiceOpen').innerHTML = totalsHtml(Incassi.totals(list, incassiCtx()).open);
         }
 
         function loadInvoices() {
@@ -6378,7 +6434,8 @@ att.hidden = !(m.attachments && m.attachments.length);
             const base = baseCurrency();
             return {
                 today: Incassi.todayInRome(),
-                toBase: inv => Money.invoiceInBase(inv, base),
+                base,
+                amountOf: inv => Money.invoiceAmount(inv, base),
                 nameOf: inv => { const c = customers.find(x => x.id == (inv.customer_id || inv.customerId)); return c ? c.name : (inv.customer_name || null); }
             };
         }
@@ -6413,7 +6470,7 @@ att.hidden = !(m.attachments && m.attachments.length);
         function renderDashOpen() {
             renderDashTodo();
             const t = Incassi.totals(invoices, incassiCtx());
-            document.getElementById('dashOpen').textContent = formatMoney(t.open.total);
+            document.getElementById('dashOpen').innerHTML = totalsHtml(t.open);
             const note = document.getElementById('dashOpenNote');
             note.textContent = Incassi.openNote(t);
             note.className = `tag tag--${t.late.count ? 'late' : t.open.count ? 'wait' : 'ok'}`;
@@ -6422,7 +6479,7 @@ att.hidden = !(m.attachments && m.attachments.length);
         const capitalize = s => s.charAt(0).toUpperCase() + s.slice(1);
         function todoPlan() {
             const ctx = incassiCtx();
-            return InvoiceReminders.plan({ invoices, skips: reminderSkips, month: ctx.today.slice(0, 7), toBase: ctx.toBase, nameOf: ctx.nameOf });
+            return InvoiceReminders.plan({ invoices, skips: reminderSkips, month: ctx.today.slice(0, 7), amountOf: ctx.amountOf, base: ctx.base, nameOf: ctx.nameOf });
         }
         // Gli altri moduli non devono rompersi se il server non ha ancora i promemoria: senza, nessuno è tolto.
         async function loadReminderSkips() {
@@ -6443,7 +6500,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             if (!currentCompanyId) return;
             const p = todoPlan();
             document.getElementById('dashTodoTitle').textContent = `Previsione di ${Period.monthLabel(p.month).split(' ')[0]}`;
-            document.getElementById('dashForecast').textContent = formatMoney(p.forecast.expected);
+            document.getElementById('dashForecast').innerHTML = totalsHtml(p.forecast.expected);
             const note = document.getElementById('dashTodoNote');
             note.textContent = InvoiceReminders.summaryNote(p);
             note.className = `tag tag--${InvoiceReminders.summaryTone(p)}`;
@@ -6463,9 +6520,9 @@ att.hidden = !(m.attachments && m.attachments.length);
             const prev = Period.monthLabel(p.previous).split(' ')[0];
             const first = Period.monthLabel(p.lookback[0]).split(' ')[0];
             document.getElementById('todoTitle').textContent = `Fatture da fare a ${month}`;
-            document.getElementById('todoInvoiced').textContent = formatMoney(p.forecast.invoiced);
-            document.getElementById('todoMissing').textContent = formatMoney(p.forecast.missing);
-            document.getElementById('todoExpected').textContent = formatMoney(p.forecast.expected);
+            document.getElementById('todoInvoiced').innerHTML = totalsHtml(p.forecast.invoiced);
+            document.getElementById('todoMissing').innerHTML = totalsHtml(p.forecast.missing);
+            document.getElementById('todoExpected').innerHTML = totalsHtml(p.forecast.expected);
             const name = e => escapeHtml(e.name || 'Cliente eliminato');
             const mark = e => `<span class="pay-row__mark" style="--mark:${RowMarks.colorFor(e.name || '')}" aria-hidden="true">${escapeHtml(RowMarks.initials(e.name || '?'))}</span>`;
             const rows = [];
@@ -6548,7 +6605,6 @@ att.hidden = !(m.attachments && m.attachments.length);
             document.getElementById('monthsList').innerHTML = '';
             document.getElementById('incassiNote').textContent = '';
             document.getElementById('incassiNote').className = '';
-            document.getElementById('incassiFxNote').hidden = true;
             document.getElementById('todoList').innerHTML = '';
             document.getElementById('todoRule').textContent = '';
             ['todoInvoiced', 'todoMissing', 'todoExpected', 'dashForecast'].forEach(id => { document.getElementById(id).textContent = '—'; });
@@ -6561,12 +6617,10 @@ att.hidden = !(m.attachments && m.attachments.length);
             renderDashOpen();
             const ctx = incassiCtx();
             const t = Incassi.totals(invoices, ctx);
-            document.getElementById('miniOpenTotal').textContent = formatMoney(t.open.total);
+            document.getElementById('miniOpenTotal').innerHTML = totalsHtml(t.open);
             const note = document.getElementById('incassiNote');
             note.textContent = Incassi.openNote(t);
             note.className = `tag tag--${t.late.count ? 'late' : t.open.count ? 'wait' : 'ok'}`;
-            document.getElementById('incassiFxNote').hidden = !(baseCurrency() === 'EUR'
-                && invoices.some(i => String(i.currency || 'EUR').toUpperCase() !== 'EUR'));
             renderTodo();
 
             const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -6582,8 +6636,8 @@ att.hidden = !(m.attachments && m.attachments.length);
                 <details class="month" data-month="${m.month}"${openMonths.has(m.month) ? ' open' : ''}>
                     <summary>
                         <span class="month__name">${capital(Period.monthLabel(m.month))}</span>
-                        <span class="month__sub">Fatte ${m.made.count} · ${formatMoney(m.made.total)} — pagate ${m.paid.count} · ${formatMoney(m.paid.total)}</span>
-                        <span class="month__missing">${stateTagHtml({ tone: m.late ? 'late' : m.open.count ? 'wait' : 'ok' }, m.open.count ? `Da pagare ${formatMoney(m.open.total)}` : 'Tutto pagato')}</span>
+                        <span class="month__sub">Fatte ${m.made.count} · ${totalsText(m.made)} — pagate ${m.paid.count} · ${totalsText(m.paid)}</span>
+                        <span class="month__missing">${stateTagHtml({ tone: m.late ? 'late' : m.open.count ? 'wait' : 'ok' }, m.open.count ? `Da pagare ${totalsText(m.open)}` : 'Tutto pagato')}</span>
                         <span class="month__bar" role="img" aria-label="Incassato il ${Incassi.paidShare(m)}%"><span style="width:${Incassi.paidShare(m)}%"></span></span>
                     </summary>
                     ${m.invoices.map(i => payRowHtml(i, nameOf(i),
@@ -6986,9 +7040,8 @@ att.hidden = !(m.attachments && m.attachments.length);
                 document.getElementById('expenseCurrency').value = written.cur;
                 document.getElementById('expenseDescription').value = expense.description;
                 // Una categoria fuori elenco («Rimborso fatturato») resta quella che è: senza la sua voce il modulo obbligava a
-                // cambiarla. Non dove la valuta non torna (altra moneta, cifra scritta mancante): lì salvare rifarebbe il cambio.
-                const amountOk = written.cur === baseCurrency() || expense.amount_original != null;
-                if (expense.category && amountOk && ![...category.options].some(o => o.value === expense.category)) {
+                // cambiarla.
+                if (expense.category && ![...category.options].some(o => o.value === expense.category)) {
                     const own = document.createElement('option');
                     own.value = own.textContent = expense.category;
                     own.dataset.own = '';
@@ -8196,9 +8249,9 @@ att.hidden = !(m.attachments && m.attachments.length);
             }
 
             const active = recurringRules.filter(ruleIsActive);
-            const monthly = active.reduce((s, r) => { const a = Money.ruleAmountInBase(r, expenses, baseCurrency()); return s + (r.frequency === 'yearly' ? a / 12 : a); }, 0);
+            const monthly = Money.totals(active.map(r => Money.ruleMonthly(r, expenses, baseCurrency())), baseCurrency());
             document.getElementById('miniRecurringActive').textContent = active.length;
-            document.getElementById('miniRecurringMonthly').textContent = formatMoney(monthly);
+            document.getElementById('miniRecurringMonthly').innerHTML = totalsHtml(monthly);
             document.getElementById('miniRecurringStopped').textContent = recurringRules.length - active.length;
             refreshAccountOptions();
         }
@@ -8717,7 +8770,8 @@ att.hidden = !(m.attachments && m.attachments.length);
             const companyInvoices = Period.filter(invoices, invoiceDate, appPeriod);
             const companyExpenses = Period.filter(expenses, expenseDate, appPeriod);
 
-            const totalRevenue = companyInvoices.reduce((sum, inv) => sum + Money.invoiceInBase(inv, baseCurrency()), 0);
+            const revenue = invoiceTotals(companyInvoices);
+            const totalRevenue = revenue.total;
             // Le spese includono gia' i rimborsi fatturati (voci auto-create con categoria 'Rimborso fatturato')
             const totalExpensesAmount = companyExpenses.reduce((sum, exp) => sum + parseFloat(exp.amount || 0), 0);
             const billedReimbursements = companyExpenses
@@ -8732,6 +8786,10 @@ att.hidden = !(m.attachments && m.attachments.length);
             animateValue(document.getElementById('totalRevenue'), totalRevenue, v => formatMoney(v));
             animateValue(document.getElementById('totalExpenses'), totalExpensesAmount, v => formatMoney(v));
             animateValue(document.getElementById('netRevenue'), netRevenue, v => formatMoney(v));
+            // Le spese sono tutte nella moneta base (quelle in dollari, al cambio del loro giorno): il fatturato in un'altra
+            // moneta resta com'è anche nel Netto.
+            showOthers('totalRevenue', revenue);
+            showOthers('netRevenue', revenue);
             animateValue(document.getElementById('totalCompensi'), totalCompensi, v => formatCurrency(v, '\u20AC'));
             animateValue(document.getElementById('monthInvoices'), companyInvoices.length, v => String(Math.round(v)));
 
@@ -8742,8 +8800,9 @@ att.hidden = !(m.attachments && m.attachments.length);
             const cmpNow = prevPeriod ? appPeriod : { mode: 'A', year: currentYear, month: 1 };
             const cmpPrev = prevPeriod || { mode: 'A', year: currentYear - 1, month: 1 };
             const versus = prevPeriod ? Period.previousLabel(appPeriod) : 'anno scorso';
-            const curYearRevenue = sumOf(Period.filter(invoices, invoiceDate, cmpNow), 'total');
-            const prevYearRevenue = sumOf(Period.filter(invoices, invoiceDate, cmpPrev), 'total');
+            // Il confronto è della cifra grande: la moneta base, con le fatture in un'altra moneta al loro cambio se c'è.
+            const curYearRevenue = invoiceTotals(Period.filter(invoices, invoiceDate, cmpNow)).total;
+            const prevYearRevenue = invoiceTotals(Period.filter(invoices, invoiceDate, cmpPrev)).total;
             const curYearExp = sumOf(Period.filter(expenses, expenseDate, cmpNow), 'amount');
             const prevYearExp = sumOf(Period.filter(expenses, expenseDate, cmpPrev), 'amount');
 
@@ -8808,13 +8867,12 @@ att.hidden = !(m.attachments && m.attachments.length);
                 const monthName = date.toLocaleDateString('it-IT', { month: 'short', year: '2-digit' });
                 months.push(monthName);
 
-                const monthRevenue = invoices
+                const monthRevenue = invoiceTotals(invoices
                     .filter(inv => {
                         const invDate = new Date(inv.invoice_date || inv.date);
                         return invDate.getMonth() === date.getMonth() &&
                                invDate.getFullYear() === date.getFullYear();
-                    })
-                    .reduce((sum, inv) => sum + Money.invoiceInBase(inv, baseCurrency()), 0);
+                    }));
 
                 const monthExpenses = expenses
                     .filter(exp => {
@@ -8828,6 +8886,10 @@ att.hidden = !(m.attachments && m.attachments.length);
                 expensesData.push(monthExpenses);
             }
 
+            // Una linea per ogni altra moneta in cui hai fatturato: tratteggiata, con le sue cifre.
+            const otherCurrencies = [...new Set(revenues.flatMap(t => t.others.map(o => o.cur)))].sort();
+            const axisSymbol = otherCurrencies.length ? '' : baseSymbol(); // sull'asse ci sono più monete: solo i numeri
+
             window.financeChartInstance = new Chart(ctx, {
                 type: 'line',
                 data: {
@@ -8835,7 +8897,8 @@ att.hidden = !(m.attachments && m.attachments.length);
                     datasets: [
                         {
                             label: `Fatturato (${baseSymbol()})`,
-                            data: revenues,
+                            symbol: baseSymbol(),
+                            data: revenues.map(t => t.total),
                             borderColor: '#1F3FD6',
                             backgroundColor: '#1F3FD6',
                             cubicInterpolationMode: 'monotone',
@@ -8851,8 +8914,27 @@ att.hidden = !(m.attachments && m.attachments.length);
                             pointHoverBorderWidth: 2,
                             pointStyle: 'circle'
                         },
+                        ...otherCurrencies.map(cur => ({
+                            label: `Fatturato (${currencySymbols[cur] || cur})`,
+                            symbol: currencySymbols[cur] || cur + ' ',
+                            data: revenues.map(t => (t.others.find(o => o.cur === cur) || { total: 0 }).total),
+                            borderColor: '#1F3FD6',
+                            backgroundColor: '#FFFFFF',
+                            borderDash: [5, 5],
+                            cubicInterpolationMode: 'monotone',
+                            tension: 0.4,
+                            fill: false,
+                            borderWidth: 1.5,
+                            borderJoinStyle: 'round',
+                            pointRadius: 0,
+                            pointHoverRadius: 4,
+                            pointHoverBackgroundColor: '#FFFFFF',
+                            pointHoverBorderColor: '#1F3FD6',
+                            pointHoverBorderWidth: 2
+                        })),
                         {
                             label: `Spese (${baseSymbol()})`,
+                            symbol: baseSymbol(),
                             data: expensesData,
                             borderColor: '#8C8C8C',
                             backgroundColor: '#8C8C8C',
@@ -8908,7 +8990,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                             callbacks: {
                                 label: function(ctx) {
                                     const v = ctx.parsed.y || 0;
-                                    return '  ' + ctx.dataset.label.replace(/ \(.+\)$/, '') + ': ' + baseSymbol() + v.toLocaleString('it-IT', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+                                    return '  ' + ctx.dataset.label.replace(/ \(.+\)$/, '') + ': ' + ctx.dataset.symbol + v.toLocaleString('it-IT', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
                                 }
                             }
                         }
@@ -8938,8 +9020,8 @@ att.hidden = !(m.attachments && m.attachments.length);
                                 padding: 10,
                                 maxTicksLimit: 6,
                                 callback: function(value) {
-                                    if (value >= 1000) return baseSymbol() + (value / 1000) + 'k';
-                                    return baseSymbol() + value.toLocaleString('it-IT');
+                                    if (value >= 1000) return axisSymbol + (value / 1000) + 'k';
+                                    return axisSymbol + value.toLocaleString('it-IT');
                                 }
                             }
                         }
@@ -8956,14 +9038,8 @@ att.hidden = !(m.attachments && m.attachments.length);
                 window.customersChartInstance.destroy();
             }
 
-            const customerRevenues = {};
-            invoices.forEach(inv => {
-                const cid = inv.customer_id || inv.customerId;
-                if (!customerRevenues[cid]) customerRevenues[cid] = 0;
-                customerRevenues[cid] += Money.invoiceInBase(inv, baseCurrency());
-            });
-
-            const sorted = Object.entries(customerRevenues)
+            const sorted = Object.entries(invoicesByCustomer(invoices))
+                .map(([cid, list]) => [cid, invoiceTotals(list).total])
                 .sort((a, b) => b[1] - a[1])
                 .slice(0, 10);
 
@@ -9031,9 +9107,10 @@ att.hidden = !(m.attachments && m.attachments.length);
             const monthNames = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno',
                               'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
 
-            let yearTotal = 0;
+            const yearInvoices = [];
             let yearExpenses = 0;
-            let yearInvoices = 0;
+            // Il netto: fatturato meno spese nella moneta base; il fatturato in un'altra moneta resta a parte.
+            const netOf = (revenue, spent) => Object.assign({}, revenue, { total: revenue.total - spent });
 
             for (let month = 0; month < 12; month++) {
                 const monthInvoices = invoices.filter(inv => {
@@ -9046,33 +9123,34 @@ att.hidden = !(m.attachments && m.attachments.length);
                     return expDate.getMonth() === month && expDate.getFullYear() == year;
                 });
 
-                const monthRevenue = monthInvoices.reduce((sum, inv) => sum + Money.invoiceInBase(inv, baseCurrency()), 0);
+                const monthRevenue = invoiceTotals(monthInvoices);
                 const monthExpenseTotal = monthExpenses.reduce((sum, exp) => sum + parseFloat(exp.amount || 0), 0);
-                const monthNet = monthRevenue - monthExpenseTotal;
+                const monthNet = netOf(monthRevenue, monthExpenseTotal);
 
-                yearTotal += monthRevenue;
+                yearInvoices.push(...monthInvoices);
                 yearExpenses += monthExpenseTotal;
-                yearInvoices += monthInvoices.length;
 
                 const row = tbody.insertRow();
                 if (appPeriod.mode === 'M' && month === appPeriod.month - 1) row.className = 'is-period';
                 row.innerHTML = `
                     <td><strong>${monthNames[month]}</strong></td>
                     <td>${monthInvoices.length}</td>
-                    <td class="num"><strong>${formatMoney(monthRevenue)}</strong></td>
+                    <td class="num">${totalsCell(monthRevenue)}</td>
                     <td class="num"><strong>${formatMoney(monthExpenseTotal)}</strong></td>
-                    <td class="num${monthNet < 0 ? ' neg' : ''}"><strong>${formatMoney(monthNet)}</strong></td>
+                    <td class="num${monthNet.total < 0 ? ' neg' : ''}">${totalsCell(monthNet)}</td>
                 `;
             }
 
+            const yearRevenue = invoiceTotals(yearInvoices);
+            const yearNet = netOf(yearRevenue, yearExpenses);
             const totalRow = tbody.insertRow();
             totalRow.className = 'report-total';
             totalRow.innerHTML = `
                 <td><strong>Totale ${year}</strong></td>
-                <td>${yearInvoices}</td>
-                <td class="num"><strong>${formatMoney(yearTotal)}</strong></td>
+                <td>${yearInvoices.length}</td>
+                <td class="num">${totalsCell(yearRevenue)}</td>
                 <td class="num"><strong>${formatMoney(yearExpenses)}</strong></td>
-                <td class="num${(yearTotal - yearExpenses) < 0 ? ' neg' : ''}"><strong>${formatMoney(yearTotal - yearExpenses)}</strong></td>
+                <td class="num${yearNet.total < 0 ? ' neg' : ''}">${totalsCell(yearNet)}</td>
             `;
         }
 
@@ -9082,16 +9160,9 @@ att.hidden = !(m.attachments && m.attachments.length);
             const tbody = document.querySelector('#customerReportTable tbody');
             tbody.innerHTML = '';
 
-            const customerData = {};
-
-            Period.filter(invoices, invoiceDate, appPeriod).forEach(inv => {
-                const cid = inv.customer_id || inv.customerId;
-                if (!customerData[cid]) customerData[cid] = { count: 0, total: 0 };
-                customerData[cid].count++;
-                customerData[cid].total += Money.invoiceInBase(inv, baseCurrency());
-            });
-
-            const sorted = Object.entries(customerData).sort((a, b) => b[1].total - a[1].total);
+            const sorted = Object.entries(invoicesByCustomer(Period.filter(invoices, invoiceDate, appPeriod)))
+                .map(([cid, list]) => [cid, { count: list.length, sum: invoiceTotals(list), average: invoiceAverages(list) }])
+                .sort((a, b) => Money.compareTotals(a[1].sum, b[1].sum));
 
             if (sorted.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Nessun dato disponibile.</td></tr>';
@@ -9100,14 +9171,12 @@ att.hidden = !(m.attachments && m.attachments.length);
 
             sorted.forEach(([customerId, data]) => {
                 const customer = customers.find(c => c.id == customerId);
-                const average = data.total / data.count;
-
                 const row = tbody.insertRow();
                 row.innerHTML = `
                     <td><strong>${customer ? escapeHtml(customer.name) : 'Cliente eliminato'}</strong></td>
                     <td>${data.count}</td>
-                    <td class="num"><strong>${formatMoney(data.total)}</strong></td>
-                    <td class="num">${formatMoney(average)}</td>
+                    <td class="num">${totalsCell(data.sum)}</td>
+                    <td class="num">${totalsCell(data.average, '').replace(/<\/?strong>/g, '')}</td>
                 `;
             });
         }

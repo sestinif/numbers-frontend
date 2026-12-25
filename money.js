@@ -19,40 +19,72 @@
     }
 
     // Una spesa (o una regola) nella valuta in cui è stata scritta. `amount` è nella moneta base:
-    // se la valuta scritta è un'altra, la cifra scritta sta in `amount_original`.
+    // se la valuta scritta è un'altra, la cifra scritta sta in `amount_original`. Senza, l'unica cifra che c'è è quella
+    // nella base, e si dice così: le voci «Rimborso fatturato» nascono dal server segnate EUR anche per chi lavora in dollari.
     function written(item, base) {
         const cur = String(item && item.currency || base).toUpperCase();
         const original = item && item.amount_original != null ? parseFloat(item.amount_original) : null;
-        return { cur, value: cur !== base && original != null ? original : parseFloat(item.amount) };
+        return cur !== base && original != null ? { cur, value: original } : { cur: base, value: parseFloat(item.amount) };
     }
 
-    // Il totale di una fattura nella moneta base, per le somme di Dashboard, Clienti e Report.
-    // Per le aziende in euro le somme restano quelle di sempre (il totale scritto, senza conversioni);
-    // per le altre una fattura in un'altra valuta conta col suo base_total (cambio salvato al momento).
-    function invoiceInBase(inv, base) {
-        const total = parseFloat(inv && inv.total || 0);
-        if (base === 'EUR') return total;
+    // ----- I totali -----
+    // Dollari ed euro non si sommano mai alla pari (Federico, 26/12/2026: «dollari sono dollari, euro sono euro»).
+    // Una cifra che entra in un totale dice in che moneta è: { cur, value }.
+
+    // Una fattura. In un'azienda in euro resta nella sua moneta: il server non le salva un cambio.
+    // Nelle altre conta nella moneta base col cambio salvato quel giorno (base_total); se manca, resta nella sua.
+    function invoiceAmount(inv, base) {
         const cur = String(inv && inv.currency || base).toUpperCase();
-        if (cur === base) return total;
-        return inv.base_total != null ? parseFloat(inv.base_total) : total;
+        if (cur !== base && base !== 'EUR' && inv.base_total != null) return { cur: base, value: parseFloat(inv.base_total) };
+        return { cur, value: parseFloat(inv && inv.total || 0) };
     }
 
-    // Quanto pesa una regola ricorrente nella moneta base, per il totale mensile.
-    // In euro resta la cifra della regola (invariato). Altrove una regola in un'altra valuta conta con
-    // l'ultima voce che ha generato (già convertita al cambio del suo giorno); senza voci, la cifra scritta.
-    function ruleAmountInBase(rule, expenses, base) {
-        const amount = parseFloat(rule && rule.amount || 0);
-        if (base === 'EUR') return amount;
+    // Quanto pesa al mese una regola ricorrente. Come le fatture: in euro ogni regola resta nella sua moneta; altrove
+    // vale l'ultima voce che ha generato (già convertita al cambio del suo giorno) e, senza voci, la cifra scritta.
+    function ruleMonthly(rule, expenses, base) {
+        const months = rule && rule.frequency === 'yearly' ? 12 : 1;
         const cur = String(rule && rule.currency || base).toUpperCase();
-        if (cur === base) return amount;
-        const key = 'rule:' + rule.id;
         let latest = null;
-        for (const e of expenses || []) {
-            if (e.auto_source !== key) continue;
-            const day = String(e.expense_date || e.date || '');
-            if (!latest || day > latest.day) latest = { day, amount: parseFloat(e.amount) };
+        if (cur !== base && base !== 'EUR') {
+            for (const e of expenses || []) {
+                if (e.auto_source !== 'rule:' + rule.id) continue;
+                const day = String(e.expense_date || e.date || '');
+                if (!latest || day > latest.day) latest = { day, amount: parseFloat(e.amount) };
+            }
         }
-        return latest ? latest.amount : amount;
+        return latest ? { cur: base, value: latest.amount / months } : { cur, value: parseFloat(rule && rule.amount || 0) / months };
+    }
+
+    // Somma tenendo separate le monete: { cur, total, others: [{ cur, total }] }. `total` è nella moneta base,
+    // in `others` c'è un totale per ogni altra moneta. In centesimi, così 0,10 + 0,20 fa 0,30.
+    function totals(amounts, base) {
+        return combine(amounts, base, list => list.reduce((s, v) => s + v, 0));
+    }
+
+    // Come totals, ma la media delle cifre di ogni moneta.
+    function averages(amounts, base) {
+        return combine(amounts, base, list => list.length ? list.reduce((s, v) => s + v, 0) / list.length : 0);
+    }
+
+    function combine(amounts, base, of) {
+        const byCur = new Map([[base, []]]);
+        for (const a of amounts) {
+            if (!byCur.has(a.cur)) byCur.set(a.cur, []);
+            byCur.get(a.cur).push(a.value * 100);
+        }
+        const all = Array.from(byCur, ([cur, list]) => ({ cur, total: Math.round(of(list)) / 100 }));
+        return { cur: base, total: all[0].total, others: all.slice(1).filter(o => o.total !== 0).sort((a, b) => a.cur.localeCompare(b.cur)) };
+    }
+
+    // Un totale come lista di cifre, per sommarlo ad altri.
+    const amountsOf = t => [{ cur: t.cur, value: t.total }].concat(t.others.map(o => ({ cur: o.cur, value: o.total })));
+
+    // Per ordinare dal più grande: conta la cifra più alta che si legge, in qualunque moneta sia. È solo un ordine:
+    // con i dollari sempre in fondo, chi fattura 22.700 $ finirebbe sotto chi fattura 2.000 €.
+    function compareTotals(a, b) {
+        const figures = t => amountsOf(t).map(x => x.value).sort((x, y) => y - x);
+        const fa = figures(a), fb = figures(b);
+        return fb[0] - fa[0] || (fb[1] || 0) - (fa[1] || 0);
     }
 
     // Una cifra scritta a mano, in italiano o in inglese: «1.234,56», «1,234.56», «1234,5». Vuoto = null.
@@ -80,5 +112,5 @@
         return !!company && company.compliance_enabled === true;
     }
 
-    return { parseAmount, complianceEnabled, SYMBOLS, baseCurrency, symbolOf, written, invoiceInBase, ruleAmountInBase };
+    return { parseAmount, complianceEnabled, SYMBOLS, baseCurrency, symbolOf, written, invoiceAmount, ruleMonthly, totals, averages, amountsOf, compareTotals };
 });

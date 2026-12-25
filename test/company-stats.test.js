@@ -16,22 +16,30 @@ function fn(name) {
     return html.slice(start, end);
 }
 
+const eur = (total, usd) => ({ cur: 'EUR', total, others: usd ? [{ cur: 'USD', total: usd }] : [] });
+
 test('clienti: nessun cliente = zeri e niente miglior cliente', () => {
-    assert.deepStrictEqual(S.customerStats([], {}), { count: 0, avg: 0, bestName: null });
-    assert.deepStrictEqual(S.customerStats(undefined, undefined), { count: 0, avg: 0, bestName: null });
+    assert.deepStrictEqual(S.customerStats([], {}, 'EUR'), { count: 0, avg: eur(0), best: [] });
+    assert.deepStrictEqual(S.customerStats(undefined, undefined, 'EUR'), { count: 0, avg: eur(0), best: [] });
 });
 
 test('clienti: conta, media sul totale clienti e miglior cliente', () => {
     const customers = [{ id: 1, name: 'A' }, { id: 2, name: 'B' }, { id: 3, name: 'C' }, { id: 4, name: 'D' }];
-    const st = S.customerStats(customers, { 1: 100, 2: 300 });
+    const st = S.customerStats(customers, { 1: eur(100), 2: eur(300) }, 'EUR');
     assert.strictEqual(st.count, 4);
-    assert.strictEqual(st.avg, 100);
-    assert.strictEqual(st.bestName, 'B');
+    assert.deepStrictEqual(st.avg, eur(100));
+    assert.deepStrictEqual(st.best, [{ cur: 'EUR', name: 'B' }]);
+});
+
+test('clienti: con due monete, due medie e un miglior cliente per ognuna', () => {
+    const customers = [{ id: 1, name: 'A' }, { id: 2, name: 'B' }];
+    const st = S.customerStats(customers, { 1: eur(100), 2: eur(0, 300) }, 'EUR');
+    assert.deepStrictEqual(st.avg, eur(50, 150));
+    assert.deepStrictEqual(st.best, [{ cur: 'EUR', name: 'A' }, { cur: 'USD', name: 'B' }]);
 });
 
 test('clienti: un cliente che non è dell\'azienda non diventa il miglior cliente', () => {
-    const st = S.customerStats([{ id: 1, name: 'A' }], { 99: 500 });
-    assert.strictEqual(st.bestName, null);
+    assert.deepStrictEqual(S.customerStats([{ id: 1, name: 'A' }], { 99: eur(500) }, 'EUR').best, []);
 });
 
 test('scadenze: nessuna scadenza = zeri e nessuna data', () => {

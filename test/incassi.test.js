@@ -6,7 +6,9 @@ const I = require('../incassi.js');
 const RowSheet = require('../row-sheet.js');
 
 const TODAY = '2026-12-04';
-const toBase = i => (i.base_total != null ? parseFloat(i.base_total) : parseFloat(i.total));
+const Money = require('../money.js');
+const ctx = (base = 'EUR') => ({ today: TODAY, base, amountOf: i => Money.invoiceAmount(i, base) });
+const eur = (count, total, others = []) => ({ count, cur: 'EUR', total, others });
 const inv = (id, date, total, extra = {}) => Object.assign({ id, invoice_number: String(id), date: date + 'T00:00:00.000Z', total: String(total), customer_id: 1, paid: false, paid_date: null }, extra);
 
 test('pagata solo se il server dice di sì', () => {
@@ -37,12 +39,12 @@ const list = [
 ];
 
 test('mese per mese: fatte, pagate e mancanti, dal più recente', () => {
-    const months = I.byMonth(list, { today: TODAY, toBase });
+    const months = I.byMonth(list, ctx());
     assert.deepStrictEqual(months.map(m => m.month), ['2026-11', '2026-10', '2025-12']);
     const oct = months[1];
-    assert.deepStrictEqual(oct.made, { count: 3, total: 5300.1 });
-    assert.deepStrictEqual(oct.paid, { count: 1, total: 800 });
-    assert.deepStrictEqual(oct.open, { count: 2, total: 4500.1 });
+    assert.deepStrictEqual(oct.made, eur(3, 5300.1));
+    assert.deepStrictEqual(oct.paid, eur(1, 800));
+    assert.deepStrictEqual(oct.open, eur(2, 4500.1));
     assert.strictEqual(oct.late, 2);
     assert.deepStrictEqual(oct.invoices.map(i => i.id), [3, 2, 1]);
 });
@@ -52,12 +54,17 @@ test('chi deve pagare: una lista sola, prima chi aspetta da più tempo', () => {
 });
 
 test('totali da incassare e in ritardo', () => {
-    assert.deepStrictEqual(I.totals(list, { today: TODAY, toBase }), { open: { count: 3, total: 5500.3 }, late: { count: 2, total: 4500.1 } });
+    assert.deepStrictEqual(I.totals(list, ctx()), { open: eur(3, 5500.3), late: eur(2, 4500.1) });
 });
 
 test('le somme usano la moneta base che gli si passa (come il resto di Numbers)', () => {
     const usd = [inv(1, '2026-11-01', 100, { currency: 'EUR', base_total: '108.50' })];
-    assert.strictEqual(I.totals(usd, { today: TODAY, toBase }).open.total, 108.5);
+    assert.strictEqual(I.totals(usd, ctx('USD')).open.total, 108.5);
+});
+
+test('azienda in euro: i dollari da incassare stanno a parte', () => {
+    const mixed = [inv(1, '2026-11-20', 1000), inv(2, '2026-11-21', 1000, { currency: 'USD' })];
+    assert.deepStrictEqual(I.totals(mixed, ctx()).open, eur(2, 1000, [{ cur: 'USD', total: 1000 }]));
 });
 
 test('filtro della lista fatture', () => {
@@ -124,10 +131,18 @@ test('Incassi è semplice: un totale solo, la lista e i mesi, senza riquadri in 
 });
 
 test('la barra del mese: quanta parte è incassata', () => {
-    assert.strictEqual(I.paidShare({ made: { total: 12155.14 }, paid: { total: 7655.14 } }), 63);
-    assert.strictEqual(I.paidShare({ made: { total: 100 }, paid: { total: 100 } }), 100);
-    assert.strictEqual(I.paidShare({ made: { total: 0 }, paid: { total: 0 } }), 0);
-    assert.strictEqual(I.paidShare({ made: { total: 1000 }, paid: { total: 999.9 } }), 99, 'mai 100 finché manca qualcosa');
+    const share = (made, paid) => I.paidShare({ made: eur(2, made), paid: eur(1, paid) });
+    assert.strictEqual(share(12155.14, 7655.14), 63);
+    assert.strictEqual(share(100, 100), 100);
+    assert.strictEqual(share(0, 0), 0);
+    assert.strictEqual(share(1000, 999.9), 99, 'mai 100 finché manca qualcosa');
+});
+
+test('la barra del mese con i dollari: una moneta sola si misura in quella, due si contano le fatture', () => {
+    const usd = total => [{ cur: 'USD', total }];
+    assert.strictEqual(I.paidShare({ made: eur(2, 0, usd(400)), paid: eur(1, 0, usd(100)) }), 25);
+    assert.strictEqual(I.paidShare({ made: eur(4, 1000, usd(400)), paid: eur(3, 1000) }), 75);
+    assert.strictEqual(I.paidShare({ made: eur(2, 1000, usd(400)), paid: eur(2, 1000, usd(400)) }), 100);
 });
 
 test('l\'etichetta di stato: pagata, da pagare, in ritardo', () => {

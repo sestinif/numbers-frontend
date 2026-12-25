@@ -34,7 +34,9 @@
             .concat(withFx ? ['Importo ' + base, ...FX_HEADERS] : [], ['Pagata', 'Data del pagamento'])];
         for (const i of invoices) {
             const row = [i.invoice_number || i.number, Pack.dayIt(i.invoice_date || i.date), nameOf(i), i.currency || base, amount(i.total)];
-            if (withFx) row.push(amount(Money.invoiceInBase(i, base)), ...fxCells(i));
+            // Senza un cambio salvato l'importo nella moneta base non si sa: la cella resta vuota.
+            const inBase = Money.invoiceAmount(i, base);
+            if (withFx) row.push(inBase.cur === base ? amount(inBase.value) : '', ...fxCells(i));
             row.push(isPaid(i) ? 'sì' : 'no', Pack.dayIt(i.paid_date));
             rows.push(row);
         }

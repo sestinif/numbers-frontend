@@ -108,6 +108,7 @@
             // data-sheet-keep: un bottone il cui testo è un dato della riga (la data del pagamento), nella scheda resta scritto.
             copy.querySelectorAll('button:not([data-sheet-keep]), [onclick]:not(a):not([data-sheet-keep])').forEach(n => n.remove());
             copy.querySelectorAll('.badge, small').forEach(n => n.before(' \u00B7 '));
+            copy.querySelectorAll('.num-sub').forEach(n => n.before(n.textContent.startsWith('+') ? ' ' : ' \u00B7 '));
             copy.querySelectorAll('br').forEach(n => n.replaceWith(' '));
             return copy.textContent.replace(/^\s*\u00B7\s*/, '');
         }

@@ -1,11 +1,11 @@
 // Numbers — incassi: quali fatture sono pagate, quali no, da quanto e di che mese.
 // Solo funzioni pure sulle fatture dell'azienda aperta: niente stato, così non si porta dietro nulla dell'altra.
-// La pagina la disegna index.html. I totali usano `toBase` (la moneta base, come nel resto di Numbers).
+// La pagina la disegna index.html. I totali tengono separate le monete (money.js): `amountOf` dice quanto vale una
+// fattura e in che moneta, `base` è quella dell'azienda.
 (function (root, factory) {
-    const api = factory();
-    if (typeof module === 'object' && module.exports) module.exports = api;
-    else root.Incassi = api;
-})(typeof self !== 'undefined' ? self : this, function () {
+    if (typeof module === 'object' && module.exports) module.exports = factory(require('./money.js'));
+    else root.Incassi = factory(root.Money);
+})(typeof self !== 'undefined' ? self : this, function (Money) {
 
     const LATE_AFTER_DAYS = 30; // senza una scadenza scritta, oltre questi giorni dalla data è in ritardo
 
@@ -28,20 +28,19 @@
         return due ? today > due : daysOpen(inv, today) > LATE_AFTER_DAYS;
     }
 
-    // Somma in centesimi, così 0,10 + 0,20 fa 0,30.
-    function sum(list, toBase) {
-        return { count: list.length, total: list.reduce((c, i) => c + Math.round(toBase(i) * 100), 0) / 100 };
+    function sum(list, { amountOf, base }) {
+        return Object.assign({ count: list.length }, Money.totals(list.map(amountOf), base));
     }
 
     const newestFirst = (a, b) => dateOf(b).localeCompare(dateOf(a)) || b.id - a.id;
     const oldestFirst = (a, b) => newestFirst(b, a);
 
-    function totals(list, { today, toBase }) {
-        return { open: sum(list.filter(i => !isPaid(i)), toBase), late: sum(list.filter(i => isLate(i, today)), toBase) };
+    function totals(list, ctx) {
+        return { open: sum(list.filter(i => !isPaid(i)), ctx), late: sum(list.filter(i => isLate(i, ctx.today)), ctx) };
     }
 
     // Un blocco per mese della fattura, dal più recente: fatte, pagate, mancanti.
-    function byMonth(list, { today, toBase }) {
+    function byMonth(list, ctx) {
         const months = new Map();
         for (const i of list) {
             const key = dateOf(i).slice(0, 7);
@@ -53,10 +52,10 @@
             const all = months.get(month).slice().sort(newestFirst);
             return {
                 month, invoices: all,
-                made: sum(all, toBase),
-                paid: sum(all.filter(isPaid), toBase),
-                open: sum(all.filter(i => !isPaid(i)), toBase),
-                late: all.filter(i => isLate(i, today)).length
+                made: sum(all, ctx),
+                paid: sum(all.filter(isPaid), ctx),
+                open: sum(all.filter(i => !isPaid(i)), ctx),
+                late: all.filter(i => isLate(i, ctx.today)).length
             };
         });
     }
@@ -84,10 +83,13 @@
     }
 
     // Quanta parte di un mese è già incassata, in percento. Mai 100 finché manca anche un centesimo.
+    // Con più monete nello stesso mese le cifre non si confrontano: si contano le fatture pagate.
     function paidShare(m) {
-        if (!(m.made.total > 0)) return 0;
-        const share = Math.round(m.paid.total / m.made.total * 100);
-        return m.paid.total < m.made.total ? Math.min(share, 99) : 100;
+        const made = Money.amountsOf(m.made).filter(a => a.value > 0);
+        if (!made.length) return 0;
+        const paidIn = cur => (Money.amountsOf(m.paid).find(a => a.cur === cur) || { value: 0 }).value;
+        const [done, all] = made.length === 1 ? [paidIn(made[0].cur), made[0].value] : [m.paid.count, m.made.count];
+        return done < all ? Math.min(Math.round(done / all * 100), 99) : 100;
     }
 
     // La riga sotto «Da incassare» in Dashboard.

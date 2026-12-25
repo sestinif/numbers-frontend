@@ -1,23 +1,24 @@
 // Numbers — contatori delle pagine Clienti e Scadenze.
 // Funzioni pure: niente DOM, niente rete. Con una lista vuota tornano zeri, mai l'azienda di prima.
 (function (root, factory) {
-    const api = factory();
-    if (typeof module === 'object' && module.exports) module.exports = api;
-    else root.CompanyStats = api;
-})(typeof self !== 'undefined' ? self : this, function () {
+    if (typeof module === 'object' && module.exports) module.exports = factory(require('./money.js'));
+    else root.CompanyStats = factory(root.Money);
+})(typeof self !== 'undefined' ? self : this, function (Money) {
 
-    // revenueById: { idCliente: fatturato } del periodo. Il fatturato medio è sul totale dei clienti dell'azienda.
-    function customerStats(customers, revenueById) {
+    // revenueById: { idCliente: Money.totals } del periodo. Il fatturato medio è sul totale dei clienti dell'azienda.
+    // best: il miglior cliente di ogni moneta, [{ cur, name }]; di solito è uno solo.
+    function customerStats(customers, revenueById, base) {
         const list = Array.isArray(customers) ? customers : [];
-        const revenues = revenueById || {};
-        const total = Object.values(revenues).reduce((s, v) => s + v, 0);
-        const best = Object.entries(revenues).sort((a, b) => b[1] - a[1])[0];
-        const bestCustomer = best ? list.find(c => c.id == best[0]) : null;
-        return {
-            count: list.length,
-            avg: list.length > 0 ? total / list.length : 0,
-            bestName: bestCustomer ? bestCustomer.name : null
-        };
+        const revenues = Object.entries(revenueById || {}).map(([id, t]) => ({ id, amounts: Money.amountsOf(t) }));
+        const sum = Money.totals(revenues.flatMap(r => r.amounts), base);
+        const each = a => ({ cur: a.cur, value: list.length > 0 ? a.value / list.length : 0 });
+        const best = [base, ...sum.others.map(o => o.cur)].map(cur => {
+            const of = r => (r.amounts.find(a => a.cur === cur) || { value: 0 }).value;
+            const top = revenues.filter(r => of(r) > 0).sort((a, b) => of(b) - of(a))[0];
+            const customer = top ? list.find(c => c.id == top.id) : null;
+            return customer ? { cur, name: customer.name } : null;
+        }).filter(Boolean);
+        return { count: list.length, avg: Money.totals(Money.amountsOf(sum).map(each), base), best };
     }
 
     // toISO: normalizza le date (NotesLogic.toISODate); todayISO: 'YYYY-MM-DD'.

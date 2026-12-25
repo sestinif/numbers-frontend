@@ -6,12 +6,11 @@
 //     ottobre, novembre) che questo mese non hanno ancora una fattura; sparisce appena la fattura del mese c'è.
 //   - previsione = quanto è già fatturato questo mese + per ogni cliente che manca, quanto gli si è fatturato
 //     nel suo ultimo mese fatturato. Un cliente tolto dal suggerimento non entra nella previsione.
-// Le cifre vanno nella moneta base con `toBase`, come il resto di Numbers.
+// Le monete restano separate (money.js): `amountOf` dice quanto vale una fattura e in che moneta, `base` è quella dell'azienda.
 (function (root, factory) {
-    const api = factory();
-    if (typeof module === 'object' && module.exports) module.exports = api;
-    else root.InvoiceReminders = api;
-})(typeof self !== 'undefined' ? self : this, function () {
+    if (typeof module === 'object' && module.exports) module.exports = factory(require('./money.js'));
+    else root.InvoiceReminders = factory(root.Money);
+})(typeof self !== 'undefined' ? self : this, function (Money) {
 
     const dayOf = value => String(value || '').slice(0, 10);
     const dateOf = inv => dayOf(inv && (inv.invoice_date || inv.date));
@@ -35,10 +34,10 @@
     }
 
     // { month, previous, lookback, todo, done, skipped, forecast }. lookback = i mesi guardati, dal più vecchio.
-    //   todo/done/skipped: [{ customer_id, name, last: { month, total (base), invoices, written: [{currency, total}] }, lastInvoiceId, skip }]
+    //   todo/done/skipped: [{ customer_id, name, last: { month, sum (Money.totals), invoices, written: [{currency, total}] }, lastInvoiceId, skip }]
     //   last = il mese più recente della finestra in cui il cliente è stato fatturato.
-    //   forecast: { invoiced, missing, expected } nella moneta base; invoicedCount, todoCount.
-    function plan({ invoices, skips, month, toBase, nameOf }) {
+    //   forecast: { invoiced, missing, expected } sono Money.totals; invoicedCount, todoCount.
+    function plan({ invoices, skips, month, amountOf, base, nameOf }) {
         const previous = previousMonth(month);
         const lookback = [previous];
         while (lookback.length < LOOKBACK_MONTHS) lookback.unshift(previousMonth(lookback[0]));
@@ -69,7 +68,7 @@
                 name: (nameOf && nameOf(sorted[0])) || null,
                 last: {
                     month: lastMonth,
-                    total: sorted.reduce((s, i) => s + cents(toBase(i)), 0) / 100,
+                    sum: Money.totals(sorted.map(amountOf), base),
                     invoices: sorted.length,
                     written: Array.from(written, ([currency, c]) => ({ currency, total: c / 100 }))
                 },
@@ -89,16 +88,16 @@
         }
 
         const byName = (a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'it');
-        todo.sort((a, b) => b.last.total - a.last.total || byName(a, b));
+        todo.sort((a, b) => Money.compareTotals(a.last.sum, b.last.sum) || byName(a, b));
         done.sort(byName);
         skipped.sort(byName);
 
-        const invoiced = inMonth.reduce((s, i) => s + cents(toBase(i)), 0);
-        const missing = todo.reduce((s, e) => s + cents(e.last.total), 0);
+        const invoiced = inMonth.map(amountOf);
+        const missing = todo.flatMap(e => Money.amountsOf(e.last.sum));
         return {
             month, previous, lookback, todo, done, skipped,
             forecast: {
-                invoiced: invoiced / 100, missing: missing / 100, expected: (invoiced + missing) / 100,
+                invoiced: Money.totals(invoiced, base), missing: Money.totals(missing, base), expected: Money.totals(invoiced.concat(missing), base),
                 invoicedCount: inMonth.length, todoCount: todo.length
             }
         };
