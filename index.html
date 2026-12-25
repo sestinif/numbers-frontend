@@ -655,6 +655,8 @@
         .inbox-pager .btn { margin: 0; }
         .inbox-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; align-items: center; }
         .inbox-actions .btn { margin: 0; }
+        /* Hanno un display loro, che vincerebbe sull'attributo hidden */
+        .inbox-pager[hidden], .inbox-frame[hidden], .mini-stat[hidden] { display: none; }
         .inbox-attach { display: inline-block; margin: 0 8px 6px 0; }
         .inbox-subject { margin: 0 0 10px; font-size: 21px; font-weight: 500; overflow-wrap: anywhere; }
         .inbox-meta { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 0 0 14px; font-size: 14px; }
@@ -3825,9 +3827,15 @@
                 okBtn.className = 'btn ' + (opts.okClass || 'btn-danger');
                 overlay.classList.add('active');
                 renderIcons();
+                // Invio risponde alla finestra, non alla riga che c'è sotto. Parte da «Annulla»: un Invio premuto due volte
+                // non deve eliminare né spedire. Sul telefono il fuoco non si sposta, la tastiera salterebbe.
+                const before = document.activeElement;
+                const byKeyboard = matchMedia('(pointer: fine)').matches;
+                if (byKeyboard) cancelBtn.focus();
                 const cleanup = (val) => {
                     overlay.classList.remove('active');
                     okBtn.onclick = null; cancelBtn.onclick = null;
+                    if (byKeyboard && before && before.isConnected) before.focus({ preventScroll: true });
                     resolve(val);
                 };
                 okBtn.onclick = () => cleanup(true);
@@ -4589,19 +4597,27 @@
             return sameDay ? d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
         }
 
+        // Cartelle e pagine rispondono con calma: conta solo l'ultima richiesta, se no la lista di una cartella
+        // finisce sotto il nome di un'altra (e lo stesso uid, lì, è un altro messaggio).
+        let inboxListRequest = 0, inboxOpenRequest = 0;
         async function loadInbox(page = 0) {
             if (!currentCompanyId || !inboxState.enabled) return;
+            const request = ++inboxListRequest;
+            const companyId = currentCompanyId;
+            const stale = () => request !== inboxListRequest || companyId !== currentCompanyId;
             const list = document.getElementById('inboxList');
             const select = document.getElementById('inboxFolder');
             closeInboxMessage();
             inboxShowError('');
             if (!inboxFoldersLoaded) {
                 try {
-                    const f = await apiCall('GET', `/companies/${currentCompanyId}/inbox/folders`);
+                    const f = await apiCall('GET', `/companies/${companyId}/inbox/folders`);
+                    if (stale()) return;
                     select.innerHTML = '';
                     (f.folders || []).forEach(x => { const o = document.createElement('option'); o.value = x.path; o.textContent = x.path === 'INBOX' ? 'Posta in arrivo' : x.name; select.appendChild(o); });
                     inboxFoldersLoaded = true;
                 } catch (e) {
+                    if (stale()) return;
                     inboxShowError(e.message);
                     list.innerHTML = '';
                     return;
@@ -4610,7 +4626,8 @@
             inboxPage = Math.max(0, page);
             list.innerHTML = '<p class="wise-note" style="padding:12px 4px;margin:0">Carico i messaggi…</p>';
             try {
-                const r = await apiCall('GET', `/companies/${currentCompanyId}/inbox/messages?folder=${encodeURIComponent(select.value || 'INBOX')}&page=${inboxPage}`);
+                const r = await apiCall('GET', `/companies/${companyId}/inbox/messages?folder=${encodeURIComponent(select.value || 'INBOX')}&page=${inboxPage}`);
+                if (stale()) return;
                 document.getElementById('inboxTotal').textContent = r.total;
                 list.innerHTML = '';
                 if (!r.messages.length) list.innerHTML = '<p class="wise-note" style="padding:12px 4px;margin:0">Nessun messaggio in questa cartella.</p>';
@@ -4626,6 +4643,7 @@
                 document.getElementById('inboxNewer').disabled = inboxPage === 0;
                 document.getElementById('inboxOlder').disabled = !r.hasMore;
             } catch (e) {
+                if (stale()) return;
                 list.innerHTML = '';
                 inboxShowError(e.message);
             }
@@ -4640,9 +4658,12 @@
 
         async function openInboxMessage(uid, showImages) {
             const select = document.getElementById('inboxFolder');
+            const request = ++inboxOpenRequest, folder = select.value, companyId = currentCompanyId;
+            const stale = () => request !== inboxOpenRequest || folder !== select.value || companyId !== currentCompanyId;
             inboxShowError('');
             try {
-                const m = await apiCall('GET', `/companies/${currentCompanyId}/inbox/messages/${uid}?folder=${encodeURIComponent(select.value || 'INBOX')}${showImages ? '&images=1' : ''}`);
+                const m = await apiCall('GET', `/companies/${companyId}/inbox/messages/${uid}?folder=${encodeURIComponent(folder || 'INBOX')}${showImages ? '&images=1' : ''}`);
+                if (stale()) return;
                 inboxOpenUid = uid;
                 markInboxSeen(uid);
                 document.getElementById('inboxListView').hidden = true;
@@ -4688,6 +4709,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                 if (!showImages) setInboxSeenOnServer(uid, true);
                 window.scrollTo({ top: 0 });
             } catch (e) {
+                if (stale()) return;
                 inboxShowError(e.message);
             }
         }
@@ -5512,7 +5534,12 @@ att.hidden = !(m.attachments && m.attachments.length);
             const years = status.years && status.years.length ? status.years : [status.current_year];
             if (!years.includes(wlState.year)) wlState.year = status.current_year;
             yearSel.innerHTML = years.map(y => `<option value="${y}"${y === wlState.year ? ' selected' : ''}>Anno ${y}</option>`).join('');
-            await Promise.all([wlLoadOwners(), wlLoadMovements(), wlLoadRegister()]);
+            try {
+                await Promise.all([wlLoadOwners(), wlLoadMovements(), wlLoadRegister()]);
+            } catch (e) {
+                if (companyId === currentCompanyId) wlMessage('Non riesco a leggere i movimenti: ' + e.message, true);
+                return;
+            }
             if (companyId !== currentCompanyId) return;
             renderWiseLedger();
             // La prima volta il server sta ancora leggendo il conto: si riguarda una volta sola dopo qualche secondo.
@@ -5733,27 +5760,29 @@ att.hidden = !(m.attachments && m.attachments.length);
         let activityState = { rows: [], loading: false, done: false };
 
         async function loadActivity(more = false) {
-            if (!currentCompanyId || activityState.loading) return;
-            const companyId = currentCompanyId;
+            if (!currentCompanyId || (more && activityState.loading)) return;
             const entity = document.getElementById('activityEntity').value;
             const msg = document.getElementById('activityMessage');
+            // Un filtro (o un'azienda) nuovo riparte da uno stato nuovo: la risposta di prima trova il suo buttato via.
             if (!more) activityState = { rows: [], loading: false, done: false };
-            activityState.loading = true;
+            const state = activityState;
+            state.loading = true;
             try {
-                const last = activityState.rows[activityState.rows.length - 1];
+                const last = state.rows[state.rows.length - 1];
                 const qs = `?limit=${ACTIVITY_PAGE}` + (entity ? `&entity=${entity}` : '') + (more && last ? `&before=${last.id}` : '');
-                const rows = await apiCall('GET', `/companies/${companyId}/audit${qs}`) || [];
-                if (companyId !== currentCompanyId) return;
-                activityState.rows = more ? activityState.rows.concat(rows) : rows;
-                activityState.done = rows.length < ACTIVITY_PAGE;
+                const rows = await apiCall('GET', `/companies/${currentCompanyId}/audit${qs}`) || [];
+                if (state !== activityState) return;
+                state.rows = more ? state.rows.concat(rows) : rows;
+                state.done = rows.length < ACTIVITY_PAGE;
                 msg.hidden = true;
             } catch (e) {
+                if (state !== activityState) return;
                 msg.textContent = 'Non riesco a leggere lo storico: ' + e.message;
                 msg.classList.add('is-error'); msg.hidden = false;
             } finally {
-                activityState.loading = false;
+                state.loading = false;
             }
-            if (companyId === currentCompanyId) renderActivity();
+            renderActivity();
         }
 
         function activityChangesHtml(entry) {
@@ -7296,6 +7325,7 @@ att.hidden = !(m.attachments && m.attachments.length);
         // ----- Fattura per email
         let invoiceMailFiles = [];    // [{ name, blob }] — il PDF della fattura (o le ricevute del rimborso) della finestra aperta
         let invoiceMailCtx = null;    // { customerId, invoiceId, noteId } — a chi e per cosa sta partendo
+        let invoiceMailRequest = 0;   // conta solo l'ultimo «Invia» premuto: allegati e destinatario non si mescolano
 
         // Scarica i file delle ricevute di un rimborso. Se uno non si scarica ferma tutto: meglio non mandare che mandare a metà.
         async function fetchNoteReceipts(note) {
@@ -7331,8 +7361,11 @@ att.hidden = !(m.attachments && m.attachments.length);
         async function openReceiptMail(noteId) {
             const note = expenseNotes.find(n => n.id == noteId);
             if (!note || !inboxState.enabled) return;
+            const request = ++invoiceMailRequest, companyId = currentCompanyId;
+            const stale = () => request !== invoiceMailRequest || companyId !== currentCompanyId;
             let receipts;
-            try { receipts = ReceiptMail.hasReceipt(note) ? await fetchNoteReceipts(note) : []; } catch (e) { showToast(e.message, 'error'); return; }
+            try { receipts = ReceiptMail.hasReceipt(note) ? await fetchNoteReceipts(note) : []; } catch (e) { if (!stale()) showToast(e.message, 'error'); return; }
+            if (stale()) return;
             const customer = customers.find(c => c.id == note.customer_name);
             const company = companies.find(c => c.id == currentCompanyId);
             const companyName = company ? company.name : '';
@@ -7360,6 +7393,8 @@ att.hidden = !(m.attachments && m.attachments.length);
         async function openInvoiceMail(invoiceId) {
             const invoice = invoices.find(i => i.id == invoiceId);
             if (!invoice) return;
+            const request = ++invoiceMailRequest, companyId = currentCompanyId;
+            const stale = () => request !== invoiceMailRequest || companyId !== currentCompanyId;
             if (!inboxState.enabled) {
                 try { if (!mailData && !await fetchMailStatus()) return; } catch (e) { showToast('Non riesco a leggere lo stato delle email: ' + e.message, 'error'); return; }
                 if (!mailData.configured) { showToast('La casella email non è ancora collegata', 'info'); return; }
@@ -7372,9 +7407,9 @@ att.hidden = !(m.attachments && m.attachments.length);
             const date = new Date(invoice.invoice_date || invoice.date).toLocaleDateString('it-IT');
             const symbol = currencySymbols[invoice.currency || baseCurrency()] || baseSymbol();
             await readyInvoiceLogo();
+            if (stale()) return;
             const pdf = generatePDF(buildInvoicePdfData(invoice), 'blob');
-            invoiceMailFiles = [{ name: pdf.fileName, blob: pdf.blob }];
-            invoiceMailCtx = { customerId: customer ? customer.id : null, invoiceId: invoice.id, noteId: null };
+            const files = [{ name: pdf.fileName, blob: pdf.blob }];
 
             // Dove c'è la Posta (Oakstone): le ricevute dei rimborsi messi in questa fattura partono nella stessa email.
             let receiptsCount = 0, missing = [];
@@ -7385,10 +7420,13 @@ att.hidden = !(m.attachments && m.attachments.length);
                     const got = [];
                     for (const n of included.filter(ReceiptMail.hasReceipt)) got.push(...await fetchNoteReceipts(n));
                     const names = ReceiptMail.uniqueNames(got.map(r => r.name), [pdf.fileName]);
-                    got.forEach((r, i) => invoiceMailFiles.push({ name: names[i], blob: r.blob }));
+                    got.forEach((r, i) => files.push({ name: names[i], blob: r.blob }));
                     receiptsCount = got.length;
-                } catch (e) { showToast(e.message, 'error'); invoiceMailFiles = []; invoiceMailCtx = null; return; }
+                } catch (e) { if (!stale()) showToast(e.message, 'error'); return; }
+                if (stale()) return;
             }
+            invoiceMailFiles = files;
+            invoiceMailCtx = { customerId: customer ? customer.id : null, invoiceId: invoice.id, noteId: null };
 
             document.getElementById('invoiceMailId').value = invoice.id;
             document.getElementById('invoiceMailTitle').textContent = `Invia la fattura n. ${number}`;
@@ -7481,6 +7519,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             const btn = document.getElementById('invoiceMailSubmit');
             btn.disabled = true;
             const ctx = invoiceMailCtx || {};
+            const companyId = currentCompanyId;
             const invoiceId = ctx.invoiceId || '';
             const to = document.getElementById('invoiceMailTo').value;
             const sent = await sendMail({
@@ -7496,7 +7535,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             if (customer && !customer.email) {
                 try {
                     await apiCall('PUT', `/customers/${customer.id}`, { name: customer.name, address: customer.address, vat: customer.vat || customer.vat_number, email: to });
-                    customers = await apiCall('GET', `/companies/${currentCompanyId}/customers`) || customers;
+                    await reloadLists(companyId, 'customers');
                 } catch (e2) { /* l'email è partita: l'indirizzo si può salvare dopo dal cliente */ }
             }
             closeInvoiceMail();
