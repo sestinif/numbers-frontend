@@ -1279,6 +1279,9 @@
         .wise-message { padding: 16px 18px; margin: 0 0 24px; border: 1px solid var(--border-color); border-radius: 12px; font-size: 15px; color: var(--text-secondary); line-height: 1.6; }
         .wise-message[hidden], #wiseBody[hidden] { display: none; }
         .wise-message.is-error { color: var(--danger); }
+        /* Dati non arrivati: resta solo l'avviso, gli zeri sembrerebbero cifre vere. */
+        .content.load-failed > :not(#loadError) { display: none; }
+        .load-error .btn { margin: 0 0 0 8px; }
         .wise-quote { min-height: 20px; margin: 4px 0 10px; font-size: 14px; color: var(--text-primary); line-height: 1.5; }
         .wise-quote.is-error { color: var(--danger); }
         /* Pagina Form 5472: pacchetto dati dell'anno */
@@ -2125,6 +2128,10 @@
             </div>
 
             <div class="content">
+                <div id="loadError" class="wise-message is-error load-error" role="alert" hidden>
+                    <span id="loadErrorText"></span>
+                    <button type="button" class="btn btn-secondary" id="loadErrorRetry" onclick="retryLoad()">Riprova</button>
+                </div>
                 <!-- Il periodo che si sta guardando: uno solo per tutta l'app (period.js). -->
                 <div id="periodBar" class="period-bar" hidden>
                     <div class="period-step">
@@ -3687,6 +3694,7 @@
 
     <script src="config.js"></script>
     <datalist id="accountOptions"></datalist>
+    <script src="submit-once.js"></script>
     <script src="notes-logic.js"></script>
     <script src="receipt-mail.js"></script>
     <script src="company-stats.js"></script>
@@ -3921,6 +3929,35 @@
         // Compensi personali: i prelievi dal conto Wise che contano (con le quote scelte), da novembre 2026.
         const COMPENSI_FROM = '2026-11';
         let compensi = [];
+
+        // Rilegge uno o più elenchi di un'azienda. Ritorna false se nel frattempo si è cambiata azienda:
+        // quella risposta è dell'altra, si butta e non si ridisegna niente.
+        const LISTS = {
+            customers: rows => { customers = rows; },
+            invoices: rows => { invoices = rows; },
+            expenses: rows => { expenses = rows; },
+            reminders: rows => { reminders = rows; },
+            notes: rows => { notes = rows; },
+            'expense-notes': rows => { expenseNotes = rows; },
+            recurring: rows => { recurringRules = rows; }
+        };
+        async function reloadLists(companyId, ...names) {
+            const got = await Promise.all(names.map(name => apiCall('GET', `/companies/${companyId}/${name}`)));
+            if (companyId != currentCompanyId) return false;
+            names.forEach((name, i) => LISTS[name](got[i] || []));
+            return true;
+        }
+
+        // Dopo un salvataggio riuscito si rileggono gli elenchi. Se si rompe solo questo passo il dato c'è già:
+        // dirlo come errore farebbe riprovare, e nascerebbe un doppione.
+        async function reloadAfterSave(reload) {
+            try {
+                await reload();
+            } catch (e) {
+                console.error('Elenco non aggiornato:', e);
+                showToast('Salvato, ma l\'elenco non si è aggiornato: ricarica la pagina', 'info');
+            }
+        }
 
         // Currency symbols
         const currencySymbols = {
@@ -4521,6 +4558,7 @@
             const active = document.querySelector('.section.active');
             if (!inboxState.enabled && active && active.id === 'inbox') showSection('dashboard', document.querySelector('.sidebar-nav-item'));
             if (inboxState.enabled && active && active.id === 'mail') showSection('inbox', nav);
+            if (inboxState.enabled && active && active.id === 'inbox') loadInbox(0);
             // I tasti cambiano con la casella (Invia con la Posta, Bozza Gmail senza): si ridisegnano le liste.
             try { loadExpenseNotes(); loadInvoices(); } catch (e) { /* si ridisegnano alla prossima apertura */ }
         }
@@ -4707,17 +4745,24 @@ att.hidden = !(m.attachments && m.attachments.length);
             }
         }
 
-        document.getElementById('noCompanyForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
+        SubmitOnce.bind(document.getElementById('noCompanyForm'), async function() {
+            let newCompany;
             try {
-                const newCompany = await apiCall('POST', '/companies', {
+                newCompany = await apiCall('POST', '/companies', {
                     name: document.getElementById('noCompanyName').value,
                     address: document.getElementById('noCompanyAddress').value,
                     email: document.getElementById('noCompanyEmail').value
                 });
-                companies = await apiCall('GET', '/companies') || [];
-                currentCompanyId = newCompany.id;
-                localStorage.setItem('currentCompanyId', currentCompanyId);
+            } catch(e) {
+                alert('Errore: ' + e.message);
+                return;
+            }
+            if (!newCompany) return; // accesso scaduto: si sta già tornando alla pagina di ingresso
+            companies = [newCompany];
+            currentCompanyId = newCompany.id;
+            localStorage.setItem('currentCompanyId', currentCompanyId);
+            await reloadAfterSave(async () => {
+                companies = await apiCall('GET', '/companies') || companies;
                 await loadAllData();
                 checkNoCompany();
                 updateCompanyDisplay();
@@ -4727,15 +4772,37 @@ att.hidden = !(m.attachments && m.attachments.length);
                 checkReminders();
                 loadCustomers(); loadInvoices(); loadExpenses(); loadReminders(); loadCompanies(); loadNotes();
                 checkNotesAlert();
-                document.getElementById('noCompanyForm').reset();
-            } catch(e) {
-                alert('Errore: ' + e.message);
-            }
+            });
+            checkNoCompany();
+            document.getElementById('noCompanyForm').reset();
         });
+
+        // I dati non sono arrivati: lo si dice e si nascondono le pagine (senza argomento: tutto a posto).
+        function showLoadError(e) {
+            document.querySelector('.content').classList.toggle('load-failed', !!e);
+            document.getElementById('loadError').hidden = !e;
+            if (e) document.getElementById('loadErrorText').textContent =
+                `Non riesco a leggere i dati: ${e instanceof TypeError ? 'il server non risponde' : e.message}.`;
+        }
+
+        async function retryLoad() {
+            const btn = document.getElementById('loadErrorRetry');
+            btn.disabled = true;
+            await initApp();
+            btn.disabled = false;
+            reloadOpenSection();
+        }
 
         async function initApp() {
             try {
                 companies = await apiCall('GET', '/companies') || [];
+            } catch(e) {
+                console.error('Aziende non caricate:', e);
+                showLoadError(e);
+                return;
+            }
+            try {
+                if (companies.length === 0) showLoadError(null);
                 if (companies.length > 0) {
                     if (!currentCompanyId || !companies.find(c => c.id == currentCompanyId)) {
                         currentCompanyId = companies[0].id;
@@ -4844,8 +4911,11 @@ att.hidden = !(m.attachments && m.attachments.length);
                 expenseNotes = expenseNotes || [];
                 notes = notes || [];
                 recurringRules = recurringRules || [];
+                showLoadError(null);
             } catch(e) {
+                if (loadingFor !== currentCompanyId) return;
                 console.error('Errore caricamento dati:', e);
+                showLoadError(e);
             }
             refreshWiseNav().then(() => refreshCompensi());
             refreshInboxNav();
@@ -4866,6 +4936,42 @@ att.hidden = !(m.attachments && m.attachments.length);
             wlState = wlEmptyState();
             pkState = pkEmptyState();
             clearCompanyStats();
+            clearOwnDataPages();
+        }
+
+        // Le pagine che leggono dati loro, da richiedere di nuovo quando cambia l'azienda. Le altre si ridisegnano
+        // dagli elenchi già caricati; la Posta la riapre refreshInboxNav, quando sa se l'azienda ha la casella.
+        const OWN_DATA_SECTIONS = {
+            recurring: () => loadRecurring(),
+            payments: () => loadPayments(),
+            mail: () => loadMail(),
+            activity: () => { if (complianceEnabled()) loadActivity(); },
+            'wise-ledger': () => { if (complianceEnabled()) loadWiseLedger(); },
+            'pack-5472': () => { if (complianceEnabled()) loadPack5472(); }
+        };
+        function reloadOpenSection() {
+            const active = document.querySelector('.section.active');
+            if (active && OWN_DATA_SECTIONS[active.id]) OWN_DATA_SECTIONS[active.id]();
+        }
+
+        // Mentre arrivano i dati nuovi quelle pagine non devono far vedere saldi, email e movimenti dell'azienda di prima.
+        function clearOwnDataPages() {
+            const wait = 'Carico i dati…';
+            renderWiseMessage(wait);
+            wlMessage(wait);
+            pkMessage(wait);
+            document.getElementById('wlStats').innerHTML = '';
+            document.getElementById('pkStats').innerHTML = '';
+            const mail = document.getElementById('mailMessage');
+            mail.textContent = wait;
+            mail.classList.remove('is-error');
+            mail.hidden = false;
+            document.getElementById('mailBody').hidden = true;
+            document.querySelector('#activityTable tbody').innerHTML = '';
+            document.getElementById('activityMore').hidden = true;
+            closeInboxMessage();
+            document.getElementById('inboxList').innerHTML = '';
+            document.getElementById('inboxPager').hidden = true;
         }
 
         // Numeri e righe delle pagine per azienda: al cambio azienda tornano vuoti subito,
@@ -4913,11 +5019,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             checkReminders();
             checkNotesAlert();
             // La sezione aperta in questo momento si ridisegna con la nuova azienda.
-            const active = document.querySelector('.section.active');
-            if (active && active.id === 'activity' && complianceEnabled()) loadActivity();
-            if (active && active.id === 'wise-ledger' && complianceEnabled()) loadWiseLedger();
-            if (active && active.id === 'pack-5472' && complianceEnabled()) loadPack5472();
-            if (active && active.id === 'recurring') loadRecurring();
+            reloadOpenSection();
         }
 
         function updateCompanyDisplay() {
@@ -4969,18 +5071,16 @@ att.hidden = !(m.attachments && m.attachments.length);
             document.getElementById('companyModal').classList.remove('active');
         }
 
-        document.getElementById('companyForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
+        SubmitOnce.bind(document.getElementById('companyForm'), async function() {
+            const companyId = document.getElementById('companyId').value;
+            const companyData = {
+                name: document.getElementById('companyName').value,
+                address: document.getElementById('companyAddress').value,
+                email: document.getElementById('companyEmail').value,
+                tax_id: document.getElementById('companyTaxId').value,
+                payment_info: document.getElementById('companyPayment').value
+            };
             try {
-                const companyId = document.getElementById('companyId').value;
-                const companyData = {
-                    name: document.getElementById('companyName').value,
-                    address: document.getElementById('companyAddress').value,
-                    email: document.getElementById('companyEmail').value,
-                    tax_id: document.getElementById('companyTaxId').value,
-                    payment_info: document.getElementById('companyPayment').value
-                };
-
                 if (companyId) {
                     await apiCall('PUT', `/companies/${companyId}`, companyData);
                 } else {
@@ -4990,17 +5090,19 @@ att.hidden = !(m.attachments && m.attachments.length);
                         localStorage.setItem('currentCompanyId', currentCompanyId);
                     }
                 }
-
+            } catch (error) {
+                console.error('Errore salvataggio azienda:', error);
+                alert('Errore: ' + error.message);
+                return;
+            }
+            await reloadAfterSave(async () => {
                 companies = await apiCall('GET', '/companies') || [];
-                closeCompanyModal();
                 loadCompanies();
                 updateCompanyDisplay();
                 updateCompanyDropdown();
                 alert('Azienda salvata con successo!');
-            } catch (error) {
-                console.error('Errore salvataggio azienda:', error);
-                alert('Errore: ' + error.message);
-            }
+            });
+            closeCompanyModal();
         });
 
         function loadCompanies() {
@@ -5408,17 +5510,20 @@ att.hidden = !(m.attachments && m.attachments.length);
         }
 
         async function wlLoadOwners() {
+            const state = wlState; // al cambio azienda wlState è un altro oggetto: una risposta in ritardo finisce in quello buttato
             const r = await apiCall('GET', `/companies/${currentCompanyId}/wise-ledger/owner-names`);
-            wlState.owners = (r && r.names) || [];
+            state.owners = (r && r.names) || [];
         }
         async function wlLoadMovements() {
+            const state = wlState;
             const scope = document.getElementById('wlScope').value;
-            const r = await apiCall('GET', `/companies/${currentCompanyId}/wise-ledger/movements?year=${wlState.year}${scope === 'unclassified' ? '&unclassified=1' : ''}`);
-            wlState.items = (r && r.items) || [];
-            wlState.total = (r && r.total) || 0;
+            const r = await apiCall('GET', `/companies/${currentCompanyId}/wise-ledger/movements?year=${state.year}${scope === 'unclassified' ? '&unclassified=1' : ''}`);
+            state.items = (r && r.items) || [];
+            state.total = (r && r.total) || 0;
         }
         async function wlLoadRegister() {
-            wlState.register = await apiCall('GET', `/companies/${currentCompanyId}/wise-ledger/owner-register?year=${wlState.year}`);
+            const state = wlState;
+            state.register = await apiCall('GET', `/companies/${currentCompanyId}/wise-ledger/owner-register?year=${state.year}`);
         }
 
         function wlChangeYear() {
@@ -5742,28 +5847,31 @@ att.hidden = !(m.attachments && m.attachments.length);
             document.getElementById('customerModal').classList.remove('active');
         }
 
-        document.getElementById('customerForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
+        SubmitOnce.bind(document.getElementById('customerForm'), async function() {
+            const companyId = currentCompanyId;
+            const customerId = document.getElementById('customerId').value;
+            const customerData = {
+                name: document.getElementById('customerName').value,
+                address: document.getElementById('customerAddress').value,
+                vat: document.getElementById('customerVat').value,
+                email: document.getElementById('customerEmail').value
+            };
             try {
-                const customerId = document.getElementById('customerId').value;
-                const customerData = {
-                    name: document.getElementById('customerName').value,
-                    address: document.getElementById('customerAddress').value,
-                    vat: document.getElementById('customerVat').value,
-                    email: document.getElementById('customerEmail').value
-                };
                 if (customerId) {
                     await apiCall('PUT', `/customers/${customerId}`, customerData);
                 } else {
-                    await apiCall('POST', `/companies/${currentCompanyId}/customers`, customerData);
+                    await apiCall('POST', `/companies/${companyId}/customers`, customerData);
                 }
-                customers = await apiCall('GET', `/companies/${currentCompanyId}/customers`) || [];
-                loadCustomers();
-                closeCustomerModal();
-                updateDashboard();
             } catch(e) {
                 alert('Errore: ' + e.message);
+                return;
             }
+            await reloadAfterSave(async () => {
+                if (!await reloadLists(companyId, 'customers')) return;
+                loadCustomers();
+                updateDashboard();
+            });
+            closeCustomerModal();
         });
 
         function loadCustomers() {
@@ -5809,10 +5917,10 @@ att.hidden = !(m.attachments && m.attachments.length);
 
         async function deleteCustomer(customerId) {
             if (await showConfirm('Questo cliente verrà eliminato.', { title: 'Eliminare cliente?' })) {
+                const companyId = currentCompanyId;
                 try {
                     await apiCall('DELETE', `/customers/${customerId}`);
-                    customers = await apiCall('GET', `/companies/${currentCompanyId}/customers`) || [];
-                    invoices = await apiCall('GET', `/companies/${currentCompanyId}/invoices`) || [];
+                    if (!await reloadLists(companyId, 'customers', 'invoices')) return;
                     loadCustomers();
                     loadInvoices();
                     updateDashboard();
@@ -6514,16 +6622,10 @@ att.hidden = !(m.attachments && m.attachments.length);
 
         async function deleteInvoice(invoiceId) {
             if (await showConfirm('Eliminare questa fattura comprometterà la numerazione progressiva. Le note collegate torneranno "in sospeso".', { title: 'Eliminare fattura?' })) {
+                const companyId = currentCompanyId;
                 try {
                     await apiCall('DELETE', `/invoices/${invoiceId}`);
-                    [invoices, expenses, expenseNotes] = await Promise.all([
-                        apiCall('GET', `/companies/${currentCompanyId}/invoices`),
-                        apiCall('GET', `/companies/${currentCompanyId}/expenses`),
-                        apiCall('GET', `/companies/${currentCompanyId}/expense-notes`)
-                    ]);
-                    invoices = invoices || [];
-                    expenses = expenses || [];
-                    expenseNotes = expenseNotes || [];
+                    if (!await reloadLists(companyId, 'invoices', 'expenses', 'expense-notes')) return;
                     loadInvoices();
                     if (typeof loadExpenses === 'function') loadExpenses();
                     if (typeof loadExpenseNotes === 'function') loadExpenseNotes();
@@ -6836,36 +6938,38 @@ att.hidden = !(m.attachments && m.attachments.length);
             document.getElementById('expenseModal').classList.remove('active');
         }
 
-        document.getElementById('expenseForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-            try {
-                const expenseId = document.getElementById('expenseId').value;
-                const expenseData = {
-                    date: document.getElementById('expenseDate').value,
-                    description: document.getElementById('expenseDescription').value,
-                    category: document.getElementById('expenseCategory').value,
-                    account: document.getElementById('expenseAccount').value,
-                    amount: parseFloat(document.getElementById('expenseAmount').value),
-                    currency: document.getElementById('expenseCurrency').value,
-                    link: normalizeLink(document.getElementById('expenseLink').value)
-                };
-                // Il modulo non ha il campo note: in modifica si ripassano quelle che c'erano, altrimenti il salvataggio le cancella.
-                const current = expenseId ? expenses.find(e => e.id == expenseId) : null;
-                if (current && current.notes != null) expenseData.notes = current.notes;
+        SubmitOnce.bind(document.getElementById('expenseForm'), async function() {
+            const companyId = currentCompanyId;
+            const expenseId = document.getElementById('expenseId').value;
+            const expenseData = {
+                date: document.getElementById('expenseDate').value,
+                description: document.getElementById('expenseDescription').value,
+                category: document.getElementById('expenseCategory').value,
+                account: document.getElementById('expenseAccount').value,
+                amount: parseFloat(document.getElementById('expenseAmount').value),
+                currency: document.getElementById('expenseCurrency').value,
+                link: normalizeLink(document.getElementById('expenseLink').value)
+            };
+            // Il modulo non ha il campo note: in modifica si ripassano quelle che c'erano, altrimenti il salvataggio le cancella.
+            const current = expenseId ? expenses.find(e => e.id == expenseId) : null;
+            if (current && current.notes != null) expenseData.notes = current.notes;
 
+            try {
                 if (expenseId) {
                     await apiCall('PUT', `/expenses/${expenseId}`, expenseData);
                 } else {
-                    await apiCall('POST', `/companies/${currentCompanyId}/expenses`, expenseData);
+                    await apiCall('POST', `/companies/${companyId}/expenses`, expenseData);
                 }
-
-                expenses = await apiCall('GET', `/companies/${currentCompanyId}/expenses`) || [];
-                loadExpenses();
-                closeExpenseModal();
-                updateDashboard();
             } catch(e) {
                 alert('Errore: ' + e.message);
+                return;
             }
+            await reloadAfterSave(async () => {
+                if (!await reloadLists(companyId, 'expenses')) return;
+                loadExpenses();
+                updateDashboard();
+            });
+            closeExpenseModal();
         });
 
         // ----- Conferma di una spesa variabile (la cifra della regola è una stima)
@@ -6894,6 +6998,7 @@ att.hidden = !(m.attachments && m.attachments.length);
         document.getElementById('expenseConfirmForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             const btn = document.getElementById('expenseConfirmSubmit');
+            const companyId = currentCompanyId;
             btn.disabled = true;
             try {
                 const id = document.getElementById('expenseConfirmId').value;
@@ -6908,8 +7013,9 @@ att.hidden = !(m.attachments && m.attachments.length);
                 };
                 if (expense.notes != null) data.notes = expense.notes;
                 await apiCall('PUT', `/expenses/${id}`, data);
-                expenses = await apiCall('GET', `/companies/${currentCompanyId}/expenses`) || [];
+                const same = await reloadLists(companyId, 'expenses');
                 closeExpenseConfirm();
+                if (!same) return;
                 loadExpenses();
                 updateDashboard();
                 showToast('Spesa confermata', 'success');
@@ -7048,17 +7154,23 @@ att.hidden = !(m.attachments && m.attachments.length);
             return `Parte da ${mailData.from}.` + (mailData.copyToOwner ? ' Federico riceve una copia di ogni email.' : '') + ' Le risposte arrivano nella casella, non qui.';
         }
 
+        // Ritorna false se nel frattempo si è cambiata azienda.
         async function fetchMailStatus() {
-            mailData = await apiCall('GET', `/companies/${currentCompanyId}/email`);
-            return mailData;
+            const companyId = currentCompanyId;
+            const data = await apiCall('GET', `/companies/${companyId}/email`);
+            if (companyId !== currentCompanyId) return false;
+            mailData = data;
+            return true;
         }
 
         async function loadMail() {
             if (!currentCompanyId) return;
             const msg = document.getElementById('mailMessage'), body = document.getElementById('mailBody');
+            const companyId = currentCompanyId;
             try {
-                await fetchMailStatus();
+                if (!await fetchMailStatus()) return;
             } catch (e) {
+                if (companyId !== currentCompanyId) return;
                 mailData = null;
                 msg.textContent = 'Non riesco a leggere lo stato delle email: ' + e.message;
                 msg.classList.add('is-error'); msg.hidden = false; body.hidden = true;
@@ -7207,7 +7319,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             const invoice = invoices.find(i => i.id == invoiceId);
             if (!invoice) return;
             if (!inboxState.enabled) {
-                try { if (!mailData) await fetchMailStatus(); } catch (e) { showToast('Non riesco a leggere lo stato delle email: ' + e.message, 'error'); return; }
+                try { if (!mailData && !await fetchMailStatus()) return; } catch (e) { showToast('Non riesco a leggere lo stato delle email: ' + e.message, 'error'); return; }
                 if (!mailData.configured) { showToast('La casella email non è ancora collegata', 'info'); return; }
             }
 
@@ -7485,9 +7597,14 @@ att.hidden = !(m.attachments && m.attachments.length);
 
         async function loadPayments() {
             if (!currentCompanyId) return;
+            const companyId = currentCompanyId;
+            let data;
             try {
-                wiseData = await apiCall('GET', `/companies/${currentCompanyId}/wise`);
+                data = await apiCall('GET', `/companies/${companyId}/wise`);
+                if (companyId !== currentCompanyId) return; // saldi e beneficiari dell'altra azienda: si buttano
+                wiseData = data;
             } catch (e) {
+                if (companyId !== currentCompanyId) return;
                 wiseData = null;
                 renderWiseMessage('Non riesco a leggere Wise: ' + e.message, true);
                 return;
@@ -7503,7 +7620,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             renderWise();
             // Un bonifico partito fa nascere una spesa: si rilegge la lista delle spese.
             if (wiseData.changed) {
-                try { expenses = (await apiCall('GET', `/companies/${currentCompanyId}/expenses`)) || expenses; } catch (e) { /* si rilegge alla prossima apertura */ }
+                try { await reloadLists(companyId, 'expenses'); } catch (e) { /* si rilegge alla prossima apertura */ }
             }
         }
 
@@ -7760,13 +7877,14 @@ att.hidden = !(m.attachments && m.attachments.length);
             const what = from === '*' ? 'tutte le spese e le ricorrenti' : from === '' ? 'le voci senza conto' : `le voci di «${from}»`;
             if (!(await showConfirm(`Sposto ${what} su «${to}»: ${n} ${n === 1 ? 'voce' : 'voci'}, storico compreso.`, { title: 'Cambiare conto?', okLabel: 'Sposta', okClass: 'btn-primary' }))) return;
             const btn = document.getElementById('accountMoveSubmit');
+            const companyId = currentCompanyId;
             btn.disabled = true;
             try {
                 const body = from === '*' ? { all: true, to } : { from, to };
-                const res = await apiCall('POST', `/companies/${currentCompanyId}/accounts/move`, body);
+                const res = await apiCall('POST', `/companies/${companyId}/accounts/move`, body);
                 closeAccountMoveModal();
                 showToast(`Spostate ${res.expenses} spese e ${res.rules} ricorrenti su ${res.to}`, 'success');
-                await refreshAfterRecurring();
+                await refreshAfterRecurring(companyId);
             } catch (err) {
                 showToast('Conto non cambiato: ' + err.message, 'error');
                 btn.disabled = false;
@@ -7917,9 +8035,10 @@ att.hidden = !(m.attachments && m.attachments.length);
 
         async function deleteExpense(expenseId) {
             if (await showConfirm('Questa spesa verrà eliminata.', { title: 'Eliminare spesa?' })) {
+                const companyId = currentCompanyId;
                 try {
                     await apiCall('DELETE', `/expenses/${expenseId}`);
-                    expenses = await apiCall('GET', `/companies/${currentCompanyId}/expenses`) || [];
+                    if (!await reloadLists(companyId, 'expenses')) return;
                     loadExpenses();
                     updateDashboard();
                 } catch(e) {
@@ -8056,45 +8175,41 @@ att.hidden = !(m.attachments && m.attachments.length);
             document.getElementById('recurringModal').classList.remove('active');
         }
 
-        async function refreshAfterRecurring() {
-            [recurringRules, expenses] = await Promise.all([
-                apiCall('GET', `/companies/${currentCompanyId}/recurring`),
-                apiCall('GET', `/companies/${currentCompanyId}/expenses`)
-            ]);
-            recurringRules = recurringRules || [];
-            expenses = expenses || [];
+        async function refreshAfterRecurring(companyId) {
+            if (!await reloadLists(companyId, 'recurring', 'expenses')) return;
             loadRecurring();
             loadExpenses();
             updateDashboard();
         }
 
-        document.getElementById('recurringForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
+        SubmitOnce.bind(document.getElementById('recurringForm'), async function() {
+            const companyId = currentCompanyId;
+            const id = document.getElementById('recurringId').value;
+            const data = {
+                name: document.getElementById('recurringName').value,
+                amount: parseFloat(document.getElementById('recurringAmount').value),
+                currency: document.getElementById('recurringCurrency').value,
+                frequency: document.getElementById('recurringFrequency').value,
+                day_of_month: parseInt(document.getElementById('recurringDay').value) || 1,
+                category: document.getElementById('recurringCategory').value,
+                start_period: document.getElementById('recurringStart').value || nowPeriod(),
+                end_period: document.getElementById('recurringEnd').value || null,
+                account: document.getElementById('recurringAccount').value,
+                link: normalizeLink(document.getElementById('recurringLink').value),
+                cost_type: document.getElementById('recurringCostType').value
+            };
             try {
-                const id = document.getElementById('recurringId').value;
-                const data = {
-                    name: document.getElementById('recurringName').value,
-                    amount: parseFloat(document.getElementById('recurringAmount').value),
-                    currency: document.getElementById('recurringCurrency').value,
-                    frequency: document.getElementById('recurringFrequency').value,
-                    day_of_month: parseInt(document.getElementById('recurringDay').value) || 1,
-                    category: document.getElementById('recurringCategory').value,
-                    start_period: document.getElementById('recurringStart').value || nowPeriod(),
-                    end_period: document.getElementById('recurringEnd').value || null,
-                    account: document.getElementById('recurringAccount').value,
-                    link: normalizeLink(document.getElementById('recurringLink').value),
-                    cost_type: document.getElementById('recurringCostType').value
-                };
                 if (id) {
                     await apiCall('PUT', `/recurring/${id}`, data);
                 } else {
-                    await apiCall('POST', `/companies/${currentCompanyId}/recurring`, data);
+                    await apiCall('POST', `/companies/${companyId}/recurring`, data);
                 }
-                closeRecurringModal();
-                await refreshAfterRecurring();
             } catch(err) {
                 alert('Errore: ' + err.message);
+                return;
             }
+            closeRecurringModal();
+            reloadAfterSave(() => refreshAfterRecurring(companyId));
         });
 
         async function stopRecurring(ruleId) {
@@ -8102,9 +8217,10 @@ att.hidden = !(m.attachments && m.attachments.length);
             if (!rule) return;
             const ok = await showConfirm(`"${rule.name}" non verrà più segnata dai prossimi mesi. I mesi già registrati restano nello storico.`, { title: 'Interrompere?', okLabel: 'Interrompi', okClass: 'btn-primary' });
             if (!ok) return;
+            const companyId = currentCompanyId;
             try {
                 await apiCall('POST', `/recurring/${ruleId}/stop`, {});
-                await refreshAfterRecurring();
+                await refreshAfterRecurring(companyId);
             } catch(err) { alert('Errore: ' + err.message); }
         }
 
@@ -8113,9 +8229,10 @@ att.hidden = !(m.attachments && m.attachments.length);
             if (!rule) return;
             const ok = await showConfirm(`Elimino la regola "${rule.name}". Le spese dei mesi già segnati restano nello storico.`, { title: 'Eliminare la regola?', okLabel: 'Elimina', okClass: 'btn-danger' });
             if (!ok) return;
+            const companyId = currentCompanyId;
             try {
                 await apiCall('DELETE', `/recurring/${ruleId}`);
-                await refreshAfterRecurring();
+                await refreshAfterRecurring(companyId);
             } catch(err) { alert('Errore: ' + err.message); }
         }
 
@@ -8143,15 +8260,15 @@ att.hidden = !(m.attachments && m.attachments.length);
         }
 
         // Ricarica le note dal server e riallinea tabella, badge e mini-stat.
-        async function refreshNotes() {
-            notes = await apiCall('GET', `/companies/${currentCompanyId}/notes`) || [];
+        async function refreshNotes(companyId) {
+            if (!await reloadLists(companyId, 'notes')) return;
             loadNotes();
             updateNotesBadge();
         }
 
-        document.getElementById('noteForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
+        SubmitOnce.bind(document.getElementById('noteForm'), async function() {
             if (!currentCompanyId) { showToast('Seleziona prima un\'azienda!'); return; }
+            const companyId = currentCompanyId;
             const id = document.getElementById('noteId').value;
             const payload = {
                 title: document.getElementById('noteTitle').value,
@@ -8162,14 +8279,17 @@ att.hidden = !(m.attachments && m.attachments.length);
                 if (id) {
                     await apiCall('PUT', `/notes/${id}`, payload);
                 } else {
-                    await apiCall('POST', `/companies/${currentCompanyId}/notes`, payload);
+                    await apiCall('POST', `/companies/${companyId}/notes`, payload);
                 }
-                await refreshNotes();
-                closeNoteModal();
-                showToast(id ? 'Nota aggiornata' : 'Nota salvata');
             } catch(err) {
                 showToast('Errore: ' + err.message);
+                return;
             }
+            await reloadAfterSave(async () => {
+                await refreshNotes(companyId);
+                showToast(id ? 'Nota aggiornata' : 'Nota salvata');
+            });
+            closeNoteModal();
         });
 
         // Formatta 'YYYY-MM-DD' come 'GG/MM/AAAA' senza passare da Date.
@@ -8230,9 +8350,10 @@ att.hidden = !(m.attachments && m.attachments.length);
         }
 
         async function markNoteDone(noteId) {
+            const companyId = currentCompanyId;
             try {
                 await apiCall('PUT', `/notes/${noteId}`, { done: true });
-                await refreshNotes();
+                await refreshNotes(companyId);
                 showToast('Nota chiusa');
             } catch(err) {
                 showToast('Errore: ' + err.message);
@@ -8241,9 +8362,10 @@ att.hidden = !(m.attachments && m.attachments.length);
 
         async function deleteNote(noteId) {
             if (await showConfirm('Questa nota verrà eliminata.', { title: 'Eliminare nota?' })) {
+                const companyId = currentCompanyId;
                 try {
                     await apiCall('DELETE', `/notes/${noteId}`);
-                    await refreshNotes();
+                    await refreshNotes(companyId);
                     showToast('Nota eliminata');
                 } catch(err) {
                     showToast('Errore: ' + err.message);
@@ -8315,9 +8437,10 @@ att.hidden = !(m.attachments && m.attachments.length);
         }
 
         async function markNoteDoneFromAlert(noteId) {
+            const companyId = currentCompanyId;
             try {
                 await apiCall('PUT', `/notes/${noteId}`, { done: true });
-                await refreshNotes();
+                await refreshNotes(companyId);
                 refreshNotesAlert();
                 showToast('Nota chiusa');
             } catch(err) {
@@ -8326,10 +8449,11 @@ att.hidden = !(m.attachments && m.attachments.length);
         }
 
         async function snoozeNote(noteId) {
+            const companyId = currentCompanyId;
             try {
                 const domani = NotesLogic.tomorrowISO(NotesLogic.todayISO());
                 await apiCall('PUT', `/notes/${noteId}`, { snoozed_until: domani });
-                await refreshNotes();
+                await refreshNotes(companyId);
                 refreshNotesAlert();
                 showToast('Te la rimetto davanti domani');
             } catch(err) {
@@ -8344,9 +8468,10 @@ att.hidden = !(m.attachments && m.attachments.length);
             const today = NotesLogic.todayISO();
             const domani = NotesLogic.tomorrowISO(today);
             const da = NotesLogic.selectNotesForAlert(notes, today);
+            const companyId = currentCompanyId;
             try {
                 await Promise.all(da.map(n => apiCall('PUT', `/notes/${n.id}`, { snoozed_until: domani })));
-                await refreshNotes();
+                await refreshNotes(companyId);
             } catch(err) {
                 console.error('Errore nel rinvio note:', err);
             }
@@ -8373,9 +8498,15 @@ att.hidden = !(m.attachments && m.attachments.length);
             document.getElementById('reminderModal').classList.remove('active');
         }
 
-        document.getElementById('reminderForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
+        async function refreshReminders(companyId) {
+            if (!await reloadLists(companyId, 'reminders')) return;
+            loadReminders();
+            checkReminders();
+        }
+
+        SubmitOnce.bind(document.getElementById('reminderForm'), async function() {
             if (!currentCompanyId) { showToast('Seleziona prima un\'azienda!'); return; }
+            const companyId = currentCompanyId;
             const id = document.getElementById('reminderId').value;
             const payload = {
                 title: document.getElementById('reminderDescription').value,
@@ -8387,16 +8518,17 @@ att.hidden = !(m.attachments && m.attachments.length);
                 if (id) {
                     await apiCall('PUT', `/reminders/${id}`, payload);
                 } else {
-                    await apiCall('POST', `/companies/${currentCompanyId}/reminders`, payload);
+                    await apiCall('POST', `/companies/${companyId}/reminders`, payload);
                 }
-                reminders = await apiCall('GET', `/companies/${currentCompanyId}/reminders`) || [];
-                loadReminders();
-                closeReminderModal();
-                checkReminders();
-                showToast(id ? 'Scadenza aggiornata' : 'Scadenza salvata');
             } catch(err) {
                 showToast('Errore: ' + err.message);
+                return;
             }
+            await reloadAfterSave(async () => {
+                await refreshReminders(companyId);
+                showToast(id ? 'Scadenza aggiornata' : 'Scadenza salvata');
+            });
+            closeReminderModal();
         });
 
         function loadReminders() {
@@ -8447,6 +8579,7 @@ att.hidden = !(m.attachments && m.attachments.length);
         }
 
         async function markReminderDone(reminderId) {
+            const companyId = currentCompanyId;
             try {
                 const reminder = reminders.find(r => r.id == reminderId);
                 if (!reminder) return;
@@ -8457,9 +8590,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                     recurrence: reminder.recurrence || 'once',
                     completed: true
                 });
-                reminders = await apiCall('GET', `/companies/${currentCompanyId}/reminders`) || [];
-                loadReminders();
-                checkReminders();
+                await refreshReminders(companyId);
             } catch(e) {
                 alert('Errore: ' + e.message);
             }
@@ -8467,11 +8598,10 @@ att.hidden = !(m.attachments && m.attachments.length);
 
         async function deleteReminder(reminderId) {
             if (await showConfirm('Questa scadenza verrà eliminata.', { title: 'Eliminare scadenza?' })) {
+                const companyId = currentCompanyId;
                 try {
                     await apiCall('DELETE', `/reminders/${reminderId}`);
-                    reminders = await apiCall('GET', `/companies/${currentCompanyId}/reminders`) || [];
-                    loadReminders();
-                    checkReminders();
+                    await refreshReminders(companyId);
                 } catch(e) {
                     alert('Errore: ' + e.message);
                 }
@@ -9156,6 +9286,7 @@ att.hidden = !(m.attachments && m.attachments.length);
         }
 
         async function completeExpenseNote(noteId) {
+            const companyId = currentCompanyId;
             try {
                 const note = expenseNotes.find(n => n.id == noteId);
                 if (!note) return;
@@ -9163,12 +9294,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                     ...note,
                     completed: true
                 });
-                [expenseNotes, expenses] = await Promise.all([
-                    apiCall('GET', `/companies/${currentCompanyId}/expense-notes`),
-                    apiCall('GET', `/companies/${currentCompanyId}/expenses`)
-                ]);
-                expenseNotes = expenseNotes || [];
-                expenses = expenses || [];
+                if (!await reloadLists(companyId, 'expense-notes', 'expenses')) return;
                 loadExpenseNotes();
                 loadExpenses();
                 updateDashboard();
@@ -9179,14 +9305,10 @@ att.hidden = !(m.attachments && m.attachments.length);
 
         async function deleteExpenseNote(noteId) {
             if (await showConfirm('Questo rimborso verrà eliminato.', { title: 'Eliminare il rimborso?' })) {
+                const companyId = currentCompanyId;
                 try {
                     await apiCall('DELETE', `/expense-notes/${noteId}`);
-                    [expenseNotes, expenses] = await Promise.all([
-                        apiCall('GET', `/companies/${currentCompanyId}/expense-notes`),
-                        apiCall('GET', `/companies/${currentCompanyId}/expenses`)
-                    ]);
-                    expenseNotes = expenseNotes || [];
-                    expenses = expenses || [];
+                    if (!await reloadLists(companyId, 'expense-notes', 'expenses')) return;
                     loadExpenseNotes();
                     loadExpenses();
                     updateDashboard();
