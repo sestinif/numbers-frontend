@@ -50,3 +50,20 @@ test('la spesa nata da un bonifico Wise ha il suo bollino', () => {
     assert.deepStrictEqual(b, { text: 'Wise', tone: 'auto', title: 'Bonifico Wise n. 901' });
     assert.strictEqual(C.expenseBadge({ auto_source: 'wise:5' }).title, 'Bonifico partito da Wise');
 });
+
+test('ruleState: una ricorrente stoppata questo mese vale ancora, ma ha già la sua fine', () => {
+    assert.deepStrictEqual(C.ruleState({ end_period: null }, '2026-12'), { active: true, until: null, stoppable: true });
+    assert.deepStrictEqual(C.ruleState({ end_period: '2026-12' }, '2026-12'), { active: true, until: '2026-12', stoppable: false });
+    assert.deepStrictEqual(C.ruleState({ end_period: '2027-06' }, '2026-12'), { active: true, until: '2027-06', stoppable: true });
+    assert.deepStrictEqual(C.ruleState({ end_period: '2026-11' }, '2026-12'), { active: false, until: '2026-11', stoppable: false });
+});
+
+test('deleteWarning avvisa solo per le voci che il server riscrive', () => {
+    const rules = [{ id: 1, name: 'Render' }];
+    assert.match(C.deleteWarning({ auto_source: 'rule:1' }, rules), /«Render».*torna da sola.*importo 0/);
+    assert.strictEqual(C.deleteWarning({ auto_source: 'rule:9' }, rules), '', 'la regola non c\'è più: la voce si elimina davvero');
+    assert.match(C.deleteWarning({ auto_source: 'openai' }, rules), /si aggiorna da sola/);
+    assert.strictEqual(C.deleteWarning({ auto_source: 'wise:123' }, rules), '');
+    assert.strictEqual(C.deleteWarning({ description: 'Hotel' }, rules), '');
+    assert.strictEqual(C.deleteWarning(undefined, rules), '');
+});

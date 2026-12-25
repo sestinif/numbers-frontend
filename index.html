@@ -3422,6 +3422,7 @@
                     <div class="form-group">
                         <label>Dal mese</label>
                         <input type="month" id="recurringStart" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-recurring-start">
+                        <small id="recurringStartNote" style="display:none;">Si sceglie solo quando la crei</small>
                     </div>
                     <div class="form-group">
                         <label>Fino al mese <span style="color:var(--text-secondary);font-weight:400">(vuoto = sempre)</span></label>
@@ -3703,6 +3704,7 @@
     <script src="company-logo.js"></script>
     <script src="cost-labels.js"></script>
     <script src="period.js"></script>
+    <script src="table-view.js"></script>
     <script src="money.js"></script>
     <script src="incassi.js"></script>
     <script src="invoice-reminders.js"></script>
@@ -3836,6 +3838,7 @@
         // ===== COUNT-UP NUMERI =====
         function animateValue(el, target, formatter) {
             if (!el) return;
+            const run = el._run = (el._run || 0) + 1; // una conta nuova ferma quella di prima, se no vince l'ultima a finire
             const from = el._lastValue || 0;
             const to = Number(target) || 0;
             if (from === to) { el.textContent = formatter(to); el._lastValue = to; return; }
@@ -3844,6 +3847,7 @@
             const dur = 700, start = performance.now();
             const ease = t => 1 - Math.pow(1 - t, 3);
             function frame(now) {
+                if (el._run !== run) return;
                 const p = Math.min((now - start) / dur, 1);
                 const val = from + (to - from) * ease(p);
                 el.textContent = formatter(val);
@@ -4048,40 +4052,37 @@
         });
 
         // ===== TABLE TOOLS: ricerca + ordinamento + chip =====
-        function parseCellNumber(t) {
-            if (!/[0-9]/.test(t)) return NaN;
-            let s = String(t).replace(/[^0-9.,-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.');
-            return parseFloat(s);
-        }
-        function parseCellDate(t) {
-            const m = String(t).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-            return m ? new Date(+m[3], +m[2] - 1, +m[1]).getTime() : null;
-        }
         function sortTableBy(table, colIdx, dir) {
             const tbody = table.tBodies[0];
             if (!tbody) return;
+            const kind = table._tools.kinds[colIdx];
+            const textOf = row => (row.cells[colIdx] ? row.cells[colIdx].innerText : '').trim();
             const rows = [...tbody.rows].filter(r => !r.querySelector('.empty-state'));
             rows.sort((a, b) => {
-                const xa = (a.cells[colIdx] ? a.cells[colIdx].innerText : '').trim();
-                const xb = (b.cells[colIdx] ? b.cells[colIdx].innerText : '').trim();
-                // Prima le date: «28/12/2025» letta come numero diventa 28122025 e l'ordine salta.
-                const da = parseCellDate(xa), db = parseCellDate(xb);
-                const na = parseCellNumber(xa), nb = parseCellNumber(xb);
-                let cmp;
-                if (da != null && db != null) cmp = da - db;
-                else if (!isNaN(na) && !isNaN(nb)) cmp = na - nb;
-                else cmp = xa.localeCompare(xb, 'it', { numeric: true });
+                const cmp = TableView.compare(kind, textOf(a), textOf(b));
                 return dir === 'asc' ? cmp : -cmp;
             });
             rows.forEach(r => tbody.appendChild(r));
+        }
+        // Dopo ogni ridisegno di una lista: ricerca, chip e ordinamento restano quelli che si vedono accesi.
+        function reapplyTableTools(tableId) {
+            const table = document.getElementById(tableId);
+            if (!table._tools) return;
+            const sort = table._tools.sort;
+            if (sort) sortTableBy(table, sort.idx, sort.dir);
+            applyTableFilter(table);
         }
         function applyTableFilter(table) {
             const tools = table._tools;
             if (!tools) return;
             const q = (tools.search ? tools.search.value : '').toLowerCase().trim();
             const status = tools.status || 'all';
-            [...table.tBodies[0].rows].forEach(r => {
-                if (r.querySelector('.empty-state')) return;
+            const tbody = table.tBodies[0];
+            const none = tbody.querySelector('.no-results');
+            if (none) none.remove();
+            let rows = 0, shown = 0;
+            [...tbody.rows].forEach(r => {
+                if (r.querySelector('.empty-state, .skeleton')) return;
                 // Il testo della riga senza la cella delle azioni. innerText non va bene: di una riga
                 // già nascosta restituisce tutto, comprese le etichette dei bottoni.
                 const text = [...r.cells].filter(c => !c.classList.contains('action-btns')).map(c => c.textContent).join(' ').toLowerCase();
@@ -4091,16 +4092,24 @@
                     ok = status === 'pending' ? isPending : !isPending;
                 }
                 r.style.display = ok ? '' : 'none';
+                rows++;
+                if (ok) shown++;
             });
+            if (rows && !shown) {
+                const row = tbody.insertRow();
+                row.className = 'no-results';
+                row.innerHTML = `<td colspan="${table.tHead.rows[0].cells.length}" class="empty-state">Nessun risultato.</td>`;
+            }
         }
         function initTableTools() {
+            // sort: le prime colonne si ordinano, e così si confrontano (table-view.js).
             const configs = [
-                { id: 'invoicesTable', ph: 'Cerca fattura o cliente…', sort: [0,1,2,3] },
-                { id: 'expensesTable', ph: 'Cerca movimento…', sort: [0,1,2,3,4] },
-                { id: 'customersTable', ph: 'Cerca cliente…', sort: [0,1] },
-                { id: 'remindersTable', ph: 'Cerca scadenza…', sort: [0,1] },
-                { id: 'notesTable', ph: 'Cerca nota…', sort: [0,1] },
-                { id: 'expenseNotesTable', ph: 'Cerca rimborso…', sort: [0,1,2,3], chips: true }
+                { id: 'invoicesTable', ph: 'Cerca fattura o cliente…', sort: ['num', 'date', 'text', 'num'] },
+                { id: 'expensesTable', ph: 'Cerca movimento…', sort: ['date', 'text', 'text', 'text', 'num'] },
+                { id: 'customersTable', ph: 'Cerca cliente…', sort: ['text', 'num'] },
+                { id: 'remindersTable', ph: 'Cerca scadenza…', sort: ['text', 'date'] },
+                { id: 'notesTable', ph: 'Cerca nota…', sort: ['text', 'date'] },
+                { id: 'expenseNotesTable', ph: 'Cerca rimborso…', sort: ['date', 'text', 'text', 'num'], chips: true }
             ];
             configs.forEach(cfg => {
                 const table = document.getElementById(cfg.id);
@@ -4120,7 +4129,7 @@
                     ${chipsHtml}`;
                 container.parentElement.insertBefore(tools, container);
                 const searchInput = tools.querySelector('.table-search input');
-                table._tools = { search: searchInput, status: 'all' };
+                table._tools = { search: searchInput, status: 'all', kinds: cfg.sort, sort: null };
                 searchInput.addEventListener('input', () => applyTableFilter(table));
                 if (cfg.chips) {
                     tools.querySelectorAll('.chip').forEach(chip => {
@@ -4134,7 +4143,7 @@
                 }
                 // Header ordinabili
                 const ths = table.tHead ? table.tHead.rows[0].cells : [];
-                cfg.sort.forEach(idx => {
+                cfg.sort.forEach((kind, idx) => {
                     const th = ths[idx];
                     if (!th) return;
                     th.classList.add('sortable');
@@ -4146,6 +4155,7 @@
                         th.classList.add('sorted');
                         const caret = th.querySelector('.sort-caret');
                         if (caret) caret.textContent = dir === 'asc' ? '↑' : '↓';
+                        table._tools.sort = { idx, dir };
                         sortTableBy(table, idx, dir);
                     });
                 });
@@ -4562,7 +4572,7 @@
             if (inboxState.enabled && active && active.id === 'mail') showSection('inbox', nav);
             if (inboxState.enabled && active && active.id === 'inbox') loadInbox(0);
             // I tasti cambiano con la casella (Invia con la Posta, Bozza Gmail senza): si ridisegnano le liste.
-            try { loadExpenseNotes(); loadInvoices(); } catch (e) { /* si ridisegnano alla prossima apertura */ }
+            try { loadExpenseNotes(); filterInvoices(); } catch (e) { /* si ridisegnano alla prossima apertura */ }
         }
 
         function inboxShowError(message) {
@@ -4985,11 +4995,14 @@ att.hidden = !(m.attachments && m.attachments.length);
         }
         function clearCompanyStats() {
             document.querySelectorAll(COMPANY_STAT_SELECTOR).forEach(el => {
+                el._run = (el._run || 0) + 1; // ferma la conta sulle cifre dell'azienda di prima
                 if (el.dataset.empty !== undefined) el.innerHTML = el.dataset.empty;
             });
             COMPANY_TABLES.forEach(id => {
                 const body = document.querySelector('#' + id + ' tbody');
                 if (body) body.innerHTML = '';
+                const tools = document.getElementById(id)._tools;
+                if (tools) tools.search.value = '';
             });
             clearIncassi();
         }
@@ -5913,6 +5926,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                     </td>
                 `;
             });
+            reapplyTableTools('customersTable');
 
             updateCustomerSelects();
         }
@@ -5955,8 +5969,7 @@ att.hidden = !(m.attachments && m.attachments.length);
 
         // INVOICES
         function setupInvoiceDate() {
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('invoiceDate').value = today;
+            document.getElementById('invoiceDate').value = NotesLogic.todayISO();
         }
 
         function getNextInvoiceNumber() {
@@ -6321,6 +6334,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                     </td>
                 `;
             });
+            reapplyTableTools('invoicesTable');
         }
 
         // ----- Pagamenti: la spunta «Pagata», la data del bonifico e la pagina Incassi -----
@@ -6560,8 +6574,6 @@ att.hidden = !(m.attachments && m.attachments.length);
             const active = document.querySelector('.section.active');
             updateInvoiceStats();
             filterInvoices();
-            const table = document.getElementById('invoicesTable');
-            if (table._tools) applyTableFilter(table);
             renderIncassi();
             const again = focusId && active && active.querySelector(`input[data-paid-id="${focusId}"]`);
             if (again) again.focus({ preventScroll: true });
@@ -6886,8 +6898,7 @@ att.hidden = !(m.attachments && m.attachments.length);
 
         // EXPENSES
         function setupExpenseDate() {
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('expenseDate').value = today;
+            document.getElementById('expenseDate').value = NotesLogic.todayISO();
         }
 
         function openExpenseModal(expenseId = null) {
@@ -6898,7 +6909,9 @@ att.hidden = !(m.attachments && m.attachments.length);
 
             const modal = document.getElementById('expenseModal');
             const form = document.getElementById('expenseForm');
+            const category = document.getElementById('expenseCategory');
 
+            category.querySelectorAll('option[data-own]').forEach(o => o.remove());
             form.reset();
             document.getElementById('expenseId').value = '';
 
@@ -6912,7 +6925,16 @@ att.hidden = !(m.attachments && m.attachments.length);
                 document.getElementById('expenseAmount').value = written.value;
                 document.getElementById('expenseCurrency').value = written.cur;
                 document.getElementById('expenseDescription').value = expense.description;
-                document.getElementById('expenseCategory').value = expense.category || '';
+                // Una categoria fuori elenco («Rimborso fatturato») resta quella che è: senza la sua voce il modulo obbligava a
+                // cambiarla. Non dove la valuta non torna (altra moneta, cifra scritta mancante): lì salvare rifarebbe il cambio.
+                const amountOk = written.cur === baseCurrency() || expense.amount_original != null;
+                if (expense.category && amountOk && ![...category.options].some(o => o.value === expense.category)) {
+                    const own = document.createElement('option');
+                    own.value = own.textContent = expense.category;
+                    own.dataset.own = '';
+                    category.appendChild(own);
+                }
+                category.value = expense.category || '';
                 document.getElementById('expenseAccount').value = expense.account || '';
                 document.getElementById('expenseLink').value = expense.link || '';
             } else {
@@ -7074,13 +7096,10 @@ att.hidden = !(m.attachments && m.attachments.length);
                 ...shownCompensi.map(c => ({ kind: 'compenso', date: c.date, c }))
             ].sort((a, b) => new Date(b.date) - new Date(a.date));
 
-            if (expenses.length === 0 && compensi.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Nessun movimento presente. Aggiungi la prima spesa!</td></tr>';
-                refreshAccountOptions();
-                return;
-            }
             if (moves.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Nessun movimento in questo periodo.</td></tr>';
+                tbody.innerHTML = expenses.length === 0 && compensi.length === 0
+                    ? '<tr><td colspan="6" class="empty-state">Nessun movimento presente. Aggiungi la prima spesa!</td></tr>'
+                    : '<tr><td colspan="6" class="empty-state">Nessun movimento in questo periodo.</td></tr>';
             }
 
             moves.forEach(m => {
@@ -7121,6 +7140,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                 const domain = site ? logoDomainOf(site) : null;
                 if (domain) row.dataset.logoDomain = domain;
             });
+            reapplyTableTools('expensesTable');
 
             // Mini-stats, sul periodo scelto
             const totalExp = shownExpenses.reduce((s, e) => s + parseFloat(e.amount || 0), 0);
@@ -8025,7 +8045,9 @@ att.hidden = !(m.attachments && m.attachments.length);
         }
 
         async function deleteExpense(expenseId) {
-            if (await showConfirm('Questa spesa verrà eliminata.', { title: 'Eliminare spesa?' })) {
+            const expense = expenses.find(e => e.id == expenseId);
+            const warning = CostLabels.deleteWarning(expense, recurringRules) || 'Questa spesa verrà eliminata.';
+            if (await showConfirm(warning, { title: 'Eliminare spesa?' })) {
                 const companyId = currentCompanyId;
                 try {
                     await apiCall('DELETE', `/expenses/${expenseId}`);
@@ -8086,7 +8108,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             return `${m}/${y}`;
         }
         function ruleIsActive(rule) {
-            return !rule.end_period || rule.end_period >= nowPeriod();
+            return CostLabels.ruleState(rule, nowPeriod()).active;
         }
 
         function loadRecurring() {
@@ -8099,10 +8121,10 @@ att.hidden = !(m.attachments && m.attachments.length);
             } else {
                 const sorted = [...recurringRules].sort((a, b) => (ruleIsActive(b) - ruleIsActive(a)) || a.name.localeCompare(b.name));
                 sorted.forEach(rule => {
-                    const active = ruleIsActive(rule);
+                    const state = CostLabels.ruleState(rule, nowPeriod());
                     const freq = rule.frequency === 'yearly' ? 'Anno' : 'Mese';
-                    const stato = active
-                        ? '<span class="badge badge-paid">Attiva</span>'
+                    const stato = state.active
+                        ? `<span class="badge badge-paid">${state.until ? 'Fino a ' + fmtPeriod(state.until) : 'Attiva'}</span>`
                         : `<span class="badge badge-pending" title="Interrotta">Interrotta ${fmtPeriod(rule.end_period)}</span>`;
                     const row = tbody.insertRow();
                     const ruleDomain = rule.link ? logoDomainOf(rule.link) : null;
@@ -8118,7 +8140,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                         <td class="num"><strong>${formatIn(rule.amount, rule.currency || baseCurrency())}</strong></td>
                         <td class="action-btns">
                             <button class="btn btn-secondary" onclick="openRecurringModal(${rule.id})">Modifica</button>
-                            ${active ? `<button class="btn btn-secondary" onclick="stopRecurring(${rule.id})">Stoppa</button>` : ''}
+                            ${state.stoppable ? `<button class="btn btn-secondary" onclick="stopRecurring(${rule.id})">Stoppa</button>` : ''}
                             <button class="btn btn-danger" onclick="deleteRecurring(${rule.id})">Elimina</button>
                         </td>
                     `;
@@ -8139,6 +8161,9 @@ att.hidden = !(m.attachments && m.attachments.length);
             form.reset();
             document.getElementById('recurringId').value = '';
             const rule = ruleId ? recurringRules.find(r => r.id == ruleId) : null;
+            // Il server non cambia il mese di partenza di una regola che c'è già.
+            document.getElementById('recurringStart').readOnly = !!rule;
+            document.getElementById('recurringStartNote').style.display = rule ? '' : 'none';
             if (rule) {
                 document.getElementById('recurringModalTitle').textContent = 'Modifica ricorrente';
                 document.getElementById('recurringId').value = rule.id;
@@ -8156,7 +8181,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             } else {
                 document.getElementById('recurringModalTitle').textContent = 'Nuova spesa ricorrente';
                 document.getElementById('recurringCurrency').value = baseCurrency();
-                document.getElementById('recurringStart').value = nowPeriod();
+                document.getElementById('recurringStart').value = NotesLogic.todayISO().slice(0, 7);
             }
             initAccountPicker('recurringAccount');
             document.getElementById('recurringModal').classList.add('active');
@@ -8183,7 +8208,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                 frequency: document.getElementById('recurringFrequency').value,
                 day_of_month: parseInt(document.getElementById('recurringDay').value) || 1,
                 category: document.getElementById('recurringCategory').value,
-                start_period: document.getElementById('recurringStart').value || nowPeriod(),
+                start_period: document.getElementById('recurringStart').value || NotesLogic.todayISO().slice(0, 7),
                 end_period: document.getElementById('recurringEnd').value || null,
                 account: document.getElementById('recurringAccount').value,
                 link: normalizeLink(document.getElementById('recurringLink').value),
@@ -8210,8 +8235,9 @@ att.hidden = !(m.attachments && m.attachments.length);
             if (!ok) return;
             const companyId = currentCompanyId;
             try {
-                await apiCall('POST', `/recurring/${ruleId}/stop`, {});
+                const saved = await apiCall('POST', `/recurring/${ruleId}/stop`, {});
                 await refreshAfterRecurring(companyId);
+                showToast(`«${rule.name}» interrotta: l'ultimo mese è ${fmtPeriod((saved && saved.end_period) || nowPeriod())}`, 'success');
             } catch(err) { alert('Errore: ' + err.message); }
         }
 
@@ -8332,6 +8358,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                     </td>
                 `;
             });
+            reapplyTableTools('notesTable');
 
             const pending = notes.filter(n => !isNoteDone(n)).length;
             const next = sorted.find(n => !isNoteDone(n) && NotesLogic.toISODate(n.due_date) >= today);
@@ -8567,6 +8594,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                     </td>
                 `;
             });
+            reapplyTableTools('remindersTable');
         }
 
         async function markReminderDone(reminderId) {
@@ -9073,7 +9101,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                 loadReceiptsList(note.id);
             } else {
                 document.getElementById('expenseNoteModalTitle').textContent = 'Nuovo rimborso';
-                document.getElementById('expenseNoteDate').value = new Date().toISOString().split('T')[0];
+                document.getElementById('expenseNoteDate').value = NotesLogic.todayISO();
             }
 
             modal.classList.add('active');
@@ -9296,6 +9324,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                     </td>
                 `;
             });
+            reapplyTableTools('expenseNotesTable');
             renderIcons();
         }
 

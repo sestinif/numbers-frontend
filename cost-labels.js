@@ -40,6 +40,24 @@
         return { text: 'Ricorrente', tone: 'auto', title: expense.notes || 'Si aggiorna da sola' };
     }
 
+    // Come sta una regola nel mese `now` ('YYYY-MM'). Una regola appena stoppata vale ancora per il mese in corso:
+    // è attiva, ma ha già la sua fine (until) e non c'è più niente da stoppare.
+    function ruleState(rule, now) {
+        const until = (rule && rule.end_period) || null;
+        return { active: !until || until >= now, until, stoppable: !until || until > now };
+    }
+
+    // Cosa dire prima di eliminare una voce che il server riscrive da solo. '' = si elimina davvero.
+    function deleteWarning(expense, rules) {
+        const source = String((expense && expense.auto_source) || '');
+        if (!source || source.indexOf('wise:') === 0) return '';
+        if (source.indexOf('rule:') !== 0) return 'Questa voce si aggiorna da sola: se è di questo mese o di quello prima, dopo averla eliminata torna.';
+        const rule = (rules || []).find(r => 'rule:' + r.id === source);
+        if (!rule) return '';
+        return `Questa voce nasce dalla ricorrente «${rule.name}»: se la elimini torna da sola. ` +
+            'Per non contarla modificala e metti importo 0.';
+    }
+
     // I conti già scritti in regole e spese, per riproporli nei moduli. Stesso conto scritto
     // con maiuscole diverse conta una volta sola (vince la prima grafia incontrata).
     function knownAccounts(rules, expenses) {
@@ -51,5 +69,5 @@
         return Array.from(seen.values()).sort((a, b) => a.localeCompare(b, 'it', { sensitivity: 'base' }));
     }
 
-    return { ruleType, ruleTypeLabel, expenseBadge, knownAccounts };
+    return { ruleType, ruleTypeLabel, expenseBadge, ruleState, deleteWarning, knownAccounts };
 });
