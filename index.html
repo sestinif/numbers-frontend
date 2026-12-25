@@ -3110,7 +3110,7 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label>Cliente *</label>
-                        <select id="invoiceCustomer" required onchange="showPendingNotes()"></select>
+                        <select id="invoiceCustomer" required onchange="changeInvoiceCustomer()"></select>
                     </div>
                     <div class="form-group">
                         <label>Valuta *</label>
@@ -3697,6 +3697,7 @@
     <script src="submit-once.js"></script>
     <script src="notes-logic.js"></script>
     <script src="receipt-mail.js"></script>
+    <script src="reimbursements.js"></script>
     <script src="company-stats.js"></script>
     <script src="help.js"></script>
     <script src="company-logo.js"></script>
@@ -4173,6 +4174,7 @@
                 }
             });
             calculateInvoiceTotal();
+            showPendingNotes();
             showToast(opts.blankAmounts ? 'Fattura preparata: scrivi gli importi di questo mese e salva' : 'Fattura duplicata: rivedi e salva', 'info');
         }
 
@@ -4782,7 +4784,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             document.querySelector('.content').classList.toggle('load-failed', !!e);
             document.getElementById('loadError').hidden = !e;
             if (e) document.getElementById('loadErrorText').textContent =
-                `Non riesco a leggere i dati: ${e instanceof TypeError ? 'il server non risponde' : e.message}.`;
+                `Non riesco a leggere i dati: ${e.name === 'TypeError' ? 'il server non risponde' : e.message}.`;
         }
 
         async function retryLoad() {
@@ -5991,30 +5993,22 @@ att.hidden = !(m.attachments && m.attachments.length);
             renderIcons();
         }
 
+        // Le righe che vengono da un rimborso portano il suo id: si collegano alla fattura solo quelle rimaste quando si salva.
+        function invoiceNoteRows() {
+            return [...document.querySelectorAll('#invoiceItemsContainer .invoice-item[data-note-id]')];
+        }
+        function pendingInvoiceNotes() {
+            return Reimbursements.pendingFor(expenseNotes, document.getElementById('invoiceCustomer').value,
+                invoiceNoteRows().map(row => row.dataset.noteId));
+        }
+
         // Mostra note spese pendenti per il cliente selezionato
         function showPendingNotes() {
-            const customerId = document.getElementById('invoiceCustomer').value;
             const container = document.getElementById('pendingNotesContainer');
             const list = document.getElementById('pendingNotesList');
+            const pending = pendingInvoiceNotes();
 
-            if (!customerId) {
-                container.style.display = 'none';
-                return;
-            }
-
-            // Trova note pendenti assegnate a questo cliente
-            const pending = expenseNotes.filter(n =>
-                !n.completed &&
-                n.action_type === 'invoice' &&
-                n.customer_name == customerId
-            );
-
-            if (pending.length === 0) {
-                container.style.display = 'none';
-                return;
-            }
-
-            container.style.display = 'block';
+            container.style.display = pending.length ? 'block' : 'none';
             list.innerHTML = '';
 
             pending.forEach(note => {
@@ -6026,56 +6020,53 @@ att.hidden = !(m.attachments && m.attachments.length);
                         <span style="color:var(--text-secondary); font-size:13px; margin-left:8px;">${formatMoney(note.amount)}</span>
                         ${note.notes ? '<br><small style="color:var(--text-secondary);">' + escapeHtml(note.notes) + '</small>' : ''}
                     </div>
-                    <button type="button" class="btn btn-primary" style="padding:6px 14px; font-size:13px; margin:0;" onclick="addNoteToInvoice(${note.id}, this.parentElement)">+ Aggiungi</button>
+                    <button type="button" class="btn btn-primary" style="padding:6px 14px; font-size:13px; margin:0;" onclick="addNoteToInvoice(${note.id})">+ Aggiungi</button>
                 `;
                 list.appendChild(div);
             });
         }
 
+        // Cambiato il cliente, i rimborsi di quello di prima escono dalla fattura: non sono suoi.
+        function changeInvoiceCustomer() {
+            const customerId = document.getElementById('invoiceCustomer').value;
+            const others = invoiceNoteRows().filter(row => {
+                const note = expenseNotes.find(n => n.id == row.dataset.noteId);
+                return !note || note.customer_name != customerId;
+            });
+            if (others.length) {
+                others.forEach(row => row.remove());
+                if (!document.querySelector('.invoice-item')) addInvoiceItem();
+                calculateInvoiceTotal();
+                showToast(others.length === 1 ? 'Ho tolto il rimborso dell\'altro cliente' : 'Ho tolto i rimborsi dell\'altro cliente', 'info');
+            }
+            showPendingNotes();
+        }
+
         // Aggiunge TUTTE le note spese pendenti come voci fattura
         function addAllNotesToInvoice() {
-            const visibleNotes = document.querySelectorAll('#pendingNotesList > div:not([style*="display: none"])');
-            visibleNotes.forEach(div => {
-                const btn = div.querySelector('button[onclick^="addNoteToInvoice"]');
-                if (btn) {
-                    const match = btn.getAttribute('onclick').match(/addNoteToInvoice\((\d+)/);
-                    if (match) addNoteToInvoice(parseInt(match[1]), div);
-                }
-            });
+            pendingInvoiceNotes().forEach(note => addNoteToInvoice(note.id));
         }
 
         // Aggiunge una nota spesa come voce fattura
-        function addNoteToInvoice(noteId, noteDiv = null) {
+        function addNoteToInvoice(noteId) {
             const note = expenseNotes.find(n => n.id == noteId);
             if (!note) return;
 
             addInvoiceItem();
             const lastItem = document.getElementById(`item-${invoiceItemCounter - 1}`);
             if (lastItem) {
+                lastItem.dataset.noteId = note.id;
                 lastItem.querySelector('.item-description').value = note.description + (note.notes ? ' - ' + note.notes : '');
                 lastItem.querySelector('.item-amount').value = parseFloat(note.amount).toFixed(2);
                 calculateInvoiceTotal();
             }
-
-            // Salva ID nota per segnarla come completata
-            const modal = document.getElementById('invoiceModal');
-            const noteIds = modal.dataset.fromNoteIds ? JSON.parse(modal.dataset.fromNoteIds) : [];
-            noteIds.push(noteId);
-            modal.dataset.fromNoteIds = JSON.stringify(noteIds);
-
-            // Nascondi SOLO la nota appena aggiunta (le altre restano disponibili)
-            if (noteDiv) noteDiv.style.display = 'none';
-
-            // Se non ci sono piu' note visibili, nascondi il container
-            const visibleNotes = document.querySelectorAll('#pendingNotesList > div:not([style*="display: none"])');
-            if (visibleNotes.length === 0) {
-                document.getElementById('pendingNotesContainer').style.display = 'none';
-            }
+            showPendingNotes();
         }
 
         function removeInvoiceItem(itemId) {
             document.getElementById(`item-${itemId}`).remove();
             calculateInvoiceTotal();
+            showPendingNotes(); // se era un rimborso, torna fra quelli da aggiungere
         }
 
         function calculateInvoiceTotal() {
@@ -6116,9 +6107,6 @@ att.hidden = !(m.attachments && m.attachments.length);
             updateCustomerSelects();
             document.getElementById('invoiceId').value = '';
 
-            // Reset note IDs e nascondi container
-            delete modal.dataset.fromNoteIds;
-            delete modal.dataset.fromNoteId;
             document.getElementById('pendingNotesContainer').style.display = 'none';
 
             if (invoiceId) {
@@ -6165,91 +6153,94 @@ att.hidden = !(m.attachments && m.attachments.length);
             document.getElementById('invoiceModal').classList.remove('active');
         }
 
-        document.getElementById('invoiceForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-            try {
-                const editingId = document.getElementById('invoiceId').value;
-                // In creazione: forza numero progressivo. In modifica: mantieni numero esistente
-                const invoiceNumber = editingId
-                    ? document.getElementById('invoiceNumber').value
-                    : getNextInvoiceNumber();
-                document.getElementById('invoiceNumber').value = invoiceNumber;
+        SubmitOnce.bind(document.getElementById('invoiceForm'), async function() {
+            const companyId = currentCompanyId;
+            const editingId = document.getElementById('invoiceId').value;
+            // In creazione: forza numero progressivo. In modifica: mantieni numero esistente
+            const invoiceNumber = editingId
+                ? document.getElementById('invoiceNumber').value
+                : getNextInvoiceNumber();
+            document.getElementById('invoiceNumber').value = invoiceNumber;
 
-                const items = [];
-                document.querySelectorAll('.invoice-item').forEach(item => {
-                    items.push({
-                        description: item.querySelector('.item-description').value,
-                        amount: parseFloat(item.querySelector('.item-amount').value)
-                    });
+            const items = [];
+            document.querySelectorAll('.invoice-item').forEach(item => {
+                items.push({
+                    description: item.querySelector('.item-description').value,
+                    amount: parseFloat(item.querySelector('.item-amount').value)
                 });
+            });
+            const noteIds = invoiceNoteRows().map(row => row.dataset.noteId);
 
-                const total = parseFloat(document.getElementById('invoiceTotal').textContent);
-                const invoiceData = {
-                    invoice_number: invoiceNumber.toString(),
-                    date: document.getElementById('invoiceDate').value,
-                    customer_id: parseInt(document.getElementById('invoiceCustomer').value),
-                    currency: document.getElementById('invoiceCurrency').value,
-                    items: items,
-                    subtotal: total,
-                    tax: 0,
-                    total: total
-                };
+            const total = parseFloat(document.getElementById('invoiceTotal').textContent);
+            const invoiceData = {
+                invoice_number: invoiceNumber.toString(),
+                date: document.getElementById('invoiceDate').value,
+                customer_id: parseInt(document.getElementById('invoiceCustomer').value),
+                currency: document.getElementById('invoiceCurrency').value,
+                items: items,
+                subtotal: total,
+                tax: 0,
+                total: total
+            };
 
-                let savedInvoice;
+            let savedInvoice;
+            try {
                 if (editingId) {
                     savedInvoice = await apiCall('PUT', `/invoices/${editingId}`, invoiceData);
                 } else {
-                    savedInvoice = await apiCall('POST', `/companies/${currentCompanyId}/invoices`, invoiceData);
+                    savedInvoice = await apiCall('POST', `/companies/${companyId}/invoices`, invoiceData);
                 }
-                invoices = await apiCall('GET', `/companies/${currentCompanyId}/invoices`) || [];
-
-                // Collega le note spese alla fattura (completed + invoice_id) per riscaricarle insieme
-                const modalEl = document.getElementById('invoiceModal');
-                let linkedNoteIds = [];
-                const noteIdsStr = modalEl.dataset.fromNoteIds;
-                if (noteIdsStr) linkedNoteIds = JSON.parse(noteIdsStr);
-                const fromNoteId = modalEl.dataset.fromNoteId; // legacy singolo
-                if (fromNoteId) linkedNoteIds.push(parseInt(fromNoteId));
-
-                for (const nid of linkedNoteIds) {
-                    const note = expenseNotes.find(n => n.id == nid);
-                    if (!note) continue;
-                    try {
-                        await apiCall('PUT', `/expense-notes/${nid}`, {
-                            description: note.description,
-                            amount: note.amount,
-                            action_type: note.action_type,
-                            customer_name: note.customer_name,
-                            date: (note.date || '').split('T')[0] || null,
-                            notes: note.notes,
-                            completed: true,
-                            invoice_id: savedInvoice.id
-                        });
-                    } catch(err) { console.error('Errore collegamento nota:', err); }
-                }
-                delete modalEl.dataset.fromNoteIds;
-                delete modalEl.dataset.fromNoteId;
-                // Ricarica note e spese (il backend crea le spese-rimborso automatiche)
-                [expenseNotes, expenses] = await Promise.all([
-                    apiCall('GET', `/companies/${currentCompanyId}/expense-notes`),
-                    apiCall('GET', `/companies/${currentCompanyId}/expenses`)
-                ]);
-                expenseNotes = expenseNotes || [];
-                expenses = expenses || [];
-                if (typeof loadExpenses === 'function') loadExpenses();
-
-                // Genera PDF solo in creazione (con ricevute in ZIP se presenti)
-                if (!editingId) {
-                    await regeneratePDF(savedInvoice.id);
-                }
-
-                loadInvoices();
-                closeInvoiceModal();
-                updateDashboard();
-                showToast(editingId ? 'Fattura aggiornata' : 'Fattura creata', 'success');
             } catch(e) {
                 showToast('Errore creazione fattura: ' + e.message, 'error');
+                return;
             }
+            if (!savedInvoice) return; // accesso scaduto: si sta già tornando alla pagina di ingresso
+
+            // Da qui la fattura c'è. Se si rompe un passo dopo lo si dice, ma il modulo si chiude lo stesso:
+            // lasciarlo aperto farebbe riprovare, e nascerebbe un'altra fattura col numero dopo.
+            const problems = [];
+
+            // Collega le note spese alla fattura (completed + invoice_id) per riscaricarle insieme
+            const unlinked = [];
+            for (const nid of noteIds) {
+                const note = expenseNotes.find(n => n.id == nid);
+                if (!note) continue;
+                try {
+                    await apiCall('PUT', `/expense-notes/${nid}`, Reimbursements.billedBody(note, savedInvoice.id));
+                } catch(err) {
+                    console.error('Errore collegamento nota:', err);
+                    unlinked.push(`«${note.description}»`);
+                }
+            }
+            if (unlinked.length) problems.push(`è rimasto in sospeso: ${unlinked.join(', ')}`);
+
+            // Ricarica fatture, note e spese (il backend crea le spese-rimborso automatiche)
+            try {
+                if (!await reloadLists(companyId, 'invoices', 'expense-notes', 'expenses')) return;
+            } catch(err) {
+                console.error('Elenchi non aggiornati:', err);
+                if (companyId !== currentCompanyId) return;
+                // La si aggiunge a mano: così è in lista, e il prossimo numero è quello giusto.
+                invoices = invoices.filter(i => i.id != savedInvoice.id).concat(savedInvoice);
+                problems.push('l\'elenco non si è aggiornato: ricarica la pagina');
+            }
+
+            // Genera PDF solo in creazione (con ricevute in ZIP se presenti)
+            if (!editingId) {
+                try {
+                    await regeneratePDF(savedInvoice.id);
+                } catch(err) {
+                    console.error('PDF non creato:', err);
+                    problems.push('il PDF non è uscito: riprova con «PDF» dalla sua riga');
+                }
+            }
+
+            const done = editingId ? 'Fattura aggiornata' : 'Fattura creata';
+            closeInvoiceModal();
+            showToast(problems.length ? `${done}, ma ${problems.join('; ')}` : done, problems.length ? 'error' : 'success');
+            loadExpenses();
+            loadInvoices();
+            updateDashboard();
         });
 
         // Mini-stats fatture: sul periodo scelto, senza guardare il filtro per cliente.
@@ -9047,8 +9038,10 @@ att.hidden = !(m.attachments && m.attachments.length);
 
         // ============= EXPENSE NOTES =============
 
+        let expenseNoteOpening = 0; // cambia a ogni apertura: chi sta ancora salvando sa se la finestra è la sua
         function openExpenseNoteModal(noteId = null) {
             if (!currentCompanyId) { alert('Seleziona prima un\'azienda!'); return; }
+            expenseNoteOpening++;
 
             const modal = document.getElementById('expenseNoteModal');
             const form = document.getElementById('expenseNoteForm');
@@ -9088,8 +9081,11 @@ att.hidden = !(m.attachments && m.attachments.length);
 
         async function loadReceiptsList(noteId) {
             const container = document.getElementById('expenseNoteReceiptsList');
+            // Se intanto si è aperto un altro rimborso, queste ricevute non sono le sue.
+            const stillOpen = () => document.getElementById('expenseNoteId').value == noteId;
             try {
                 const receipts = await apiCall('GET', `/expense-notes/${noteId}/receipts`) || [];
+                if (!stillOpen()) return;
                 if (receipts.length === 0) {
                     container.innerHTML = '<div style="font-size:13px;color:var(--text-secondary);">Nessuna ricevuta caricata</div>';
                     return;
@@ -9099,13 +9095,14 @@ att.hidden = !(m.attachments && m.attachments.length);
                         <span style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;margin-right:10px;"><i data-lucide="paperclip" style="width:13px;height:13px;vertical-align:-2px;"></i> ${escapeHtml(r.filename)} <small style="color:var(--text-secondary)">(${formatBytes(r.size_bytes)})</small></span>
                         <div>
                             <button type="button" class="btn btn-secondary" style="padding:4px 10px;font-size:13px;" onclick="viewReceipt(${r.id})">Vedi</button>
-                            <button type="button" class="btn btn-secondary" style="padding:4px 10px;font-size:13px;" onclick="downloadReceipt(${r.id}, '${escapeHtml(r.filename).replace(/'/g, "\\'")}')">Scarica</button>
+                            <button type="button" class="btn btn-secondary" style="padding:4px 10px;font-size:13px;" data-filename="${escapeHtml(r.filename)}" onclick="downloadReceipt(${r.id}, this.dataset.filename)">Scarica</button>
                             <button type="button" class="btn btn-danger" style="padding:4px 10px;font-size:13px;" onclick="deleteReceipt(${r.id}, ${noteId})">Elimina</button>
                         </div>
                     </div>
                 `).join('');
                 renderIcons();
             } catch(e) {
+                if (!stillOpen()) return;
                 container.innerHTML = '<div style="color:var(--danger);font-size:13px;">Errore caricamento ricevute</div>';
             }
         }
@@ -9154,10 +9151,11 @@ att.hidden = !(m.attachments && m.attachments.length);
 
         async function deleteReceipt(receiptId, noteId) {
             if (!(await showConfirm('Questa ricevuta verrà eliminata.', { title: 'Eliminare ricevuta?' }))) return;
+            const companyId = currentCompanyId;
             try {
                 await apiCall('DELETE', `/receipts/${receiptId}`);
                 loadReceiptsList(noteId);
-                expenseNotes = await apiCall('GET', `/companies/${currentCompanyId}/expense-notes`) || [];
+                if (!await reloadLists(companyId, 'expense-notes')) return;
                 loadExpenseNotes();
             } catch(e) {
                 alert('Errore: ' + e.message);
@@ -9186,42 +9184,59 @@ att.hidden = !(m.attachments && m.attachments.length);
             document.getElementById('expenseNoteModal').classList.remove('active');
         }
 
-        document.getElementById('expenseNoteForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
+        SubmitOnce.bind(document.getElementById('expenseNoteForm'), async function() {
+            const companyId = currentCompanyId;
+            const opening = expenseNoteOpening;
+            const files = document.getElementById('expenseNoteFiles').files || [];
+            const refused = Reimbursements.refusedFiles(files);
+            if (refused) { showToast(refused, 'error'); return; }
+
+            const noteId = document.getElementById('expenseNoteId').value;
+            const noteData = {
+                date: document.getElementById('expenseNoteDate').value,
+                description: document.getElementById('expenseNoteDescription').value,
+                amount: parseFloat(document.getElementById('expenseNoteAmount').value),
+                action_type: document.getElementById('expenseNoteAction').value,
+                customer_name: document.getElementById('expenseNoteCustomer').value || null,
+                notes: document.getElementById('expenseNoteNotes').value || null
+            };
+
+            let savedNoteId = noteId;
             try {
-                const noteId = document.getElementById('expenseNoteId').value;
-                const noteData = {
-                    date: document.getElementById('expenseNoteDate').value,
-                    description: document.getElementById('expenseNoteDescription').value,
-                    amount: parseFloat(document.getElementById('expenseNoteAmount').value),
-                    action_type: document.getElementById('expenseNoteAction').value,
-                    customer_name: document.getElementById('expenseNoteCustomer').value || null,
-                    notes: document.getElementById('expenseNoteNotes').value || null
-                };
-
-                let savedNoteId = noteId;
                 if (noteId) {
-                    const existing = expenseNotes.find(n => n.id == noteId);
-                    noteData.completed = existing ? existing.completed : false;
-                    await apiCall('PUT', `/expense-notes/${noteId}`, noteData);
+                    await apiCall('PUT', `/expense-notes/${noteId}`, Reimbursements.editBody(expenseNotes.find(n => n.id == noteId), noteData));
                 } else {
-                    const created = await apiCall('POST', `/companies/${currentCompanyId}/expense-notes`, noteData);
+                    const created = await apiCall('POST', `/companies/${companyId}/expense-notes`, noteData);
                     savedNoteId = created.id;
+                    // Il rimborso c'è già: se le ricevute non passano, salvare di nuovo lo modifica invece di crearne un altro.
+                    if (opening === expenseNoteOpening) document.getElementById('expenseNoteId').value = created.id;
                 }
-
-                // Upload nuove ricevute selezionate (se presenti)
-                const fileInput = document.getElementById('expenseNoteFiles');
-                if (fileInput.files && fileInput.files.length > 0) {
-                    await uploadReceiptFiles(savedNoteId, fileInput.files);
-                }
-
-                expenseNotes = await apiCall('GET', `/companies/${currentCompanyId}/expense-notes`) || [];
-                loadExpenseNotes();
-                closeExpenseNoteModal();
-                showToast('Rimborso salvato', 'success');
             } catch(e) {
                 showToast('Errore: ' + e.message, 'error');
+                return;
             }
+
+            // Upload nuove ricevute selezionate (se presenti)
+            let receiptsError = null;
+            try {
+                await uploadReceiptFiles(savedNoteId, files);
+            } catch(e) {
+                receiptsError = e;
+            }
+
+            // Anche le spese: quella collegata a un rimborso già fatturato segue le sue modifiche
+            await reloadAfterSave(async () => {
+                if (!await reloadLists(companyId, 'expense-notes', 'expenses')) return;
+                loadExpenseNotes();
+                loadExpenses();
+                updateDashboard();
+            });
+            if (receiptsError) {
+                showToast('Rimborso salvato, ma le ricevute no: ' + receiptsError.message, 'error');
+                return;
+            }
+            if (opening === expenseNoteOpening) closeExpenseNoteModal();
+            showToast('Rimborso salvato', 'success');
         });
 
         function loadExpenseNotes() {
@@ -9253,8 +9268,7 @@ att.hidden = !(m.attachments && m.attachments.length);
 
             sorted.forEach(note => {
                 const date = note.date || note.created_at;
-                const noteCustomer = customers.find(c => c.id == note.customer_name);
-                const customerLabel = noteCustomer ? noteCustomer.name : (note.customer_name || '?');
+                const customerLabel = Reimbursements.customerLabel(note, customers);
                 const actionLabel = note.action_type === 'invoice'
                     ? `Fatturare a ${customerLabel}`
                     : actionLabels[note.action_type] || 'Da rimborsare';
