@@ -3375,7 +3375,7 @@
             <h2>Nomi dei beneficiari</h2>
             <form id="wiseLabelsForm">
                 <p class="wise-note">Nel bonifico si possono scegliere solo i beneficiari che hanno un nome qui. Dagli un nome che capisci al volo, tipo «Assistente» o «Mio conto N26». Chi resta vuoto non compare. Su Wise non cambia niente.</p>
-                <p class="wise-note">«Prelievo: tutto» dice che è un conto tuo: i bonifici lì sono compensi, in Numbers e nel registro del Form 5472. «Metà» serve per l'affitto. Nel nome scrivi la banca: Revolut, Bunq o Mercury. Mercury resta su «non conta», perché è un conto dell'azienda. Personals conta i prelievi da novembre 2026, tranne quelli su Bunq, che sono risparmio.</p>
+                <p class="wise-note">«Prelievo: tutto» dice che è un conto tuo: i bonifici lì sono compensi, in Numbers e nel registro del Form 5472. Se il nome comincia con Revolut o Bunq si mette da solo. Un conto chiamato Mercury resta su «non conta», perché è un conto dell'azienda. Personals conta i prelievi da novembre 2026, tranne quelli su Bunq, che sono risparmio.</p>
                 <div id="wiseLabelsList" class="wise-labels"></div>
                 <div class="form-foot">
                     <button type="submit" class="btn btn-primary" id="wiseLabelsSubmit">Salva nomi</button>
@@ -8503,13 +8503,19 @@ att.hidden = !(m.attachments && m.attachments.length);
                 const share = document.createElement('select');
                 share.dataset.share = r.id;
                 share.setAttribute('aria-label', `Prelievo per ${r.name}`);
-                [['none', 'Prelievo: non conta'], ['all', 'Prelievo: tutto'], ['half', 'Prelievo: metà']].forEach(([value, text]) => {
+                // «Metà» era per l'affitto pagato dall'azienda: da gennaio 2027 lo paga Federico dal suo conto. Resta solo
+                // dove è già scelta, perché toglierla cambierebbe i mesi passati.
+                [['none', 'Prelievo: non conta'], ['all', 'Prelievo: tutto'], ...(r.withdrawal === 'half' ? [['half', 'Prelievo: metà']] : [])].forEach(([value, text]) => {
                     const opt = document.createElement('option');
                     opt.value = value;
                     opt.textContent = text;
                     share.appendChild(opt);
                 });
                 share.value = r.withdrawal || 'none';
+                // Un conto che chiami «Revolut…» o «Bunq…» è tuo: si mette da solo su «tutto». «Assistente – Revolut» no.
+                let touched = share.value !== 'none';
+                share.addEventListener('change', () => { touched = true; });
+                input.addEventListener('input', () => { if (!touched) share.value = /^\s*(revolut|bunq)\b/i.test(input.value) ? 'all' : 'none'; });
                 const fields = document.createElement('div');
                 fields.className = 'wise-label-fields';
                 fields.appendChild(input);
