@@ -1688,7 +1688,8 @@
         /* «Da incassare»: su tutti i mesi, e porta agli Incassi */
         .dash-open { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0 12px; width: 100%; margin: 0 0 6px; padding: 0 0 10px; background: none; border: 0; color: var(--text-primary); font-family: var(--font-body); text-align: left; cursor: pointer; }
         .dash-open h3 { font-size: 13px; font-weight: 600; letter-spacing: -0.005em; }
-        .dash-open .value { grid-area: 2 / 1; margin: 8px 0 0; font-size: 34px; font-weight: 600; line-height: 1; letter-spacing: -0.035em; overflow-wrap: anywhere; }
+        /* La cifra ha tutta la riga, tolta la freccia: divideva lo spazio con l'etichetta sopra e «$5.900,00» andava a capo a metà. */
+        .dash-open .value { grid-area: 2 / 1 / auto / -1; padding-right: 28px; margin: 8px 0 0; font-size: 34px; font-weight: 600; line-height: 1; letter-spacing: -0.035em; overflow-wrap: anywhere; }
         .dash-open .money-more { margin-top: 4px; font-size: 19px; letter-spacing: -0.02em; color: var(--text-primary); }
         .dash-open .tag { grid-area: 1 / 2; justify-self: end; }
         .dash-open .row-go { grid-area: 2 / 2; align-self: center; justify-self: end; font-size: 22px; }
@@ -1978,6 +1979,12 @@
             .content > .period-bar :is(.period-arrow, .period-mode) { height: 38px; }
             .content > .period-bar .period-arrow { width: 32px; }
             .content > .period-bar .period-mode { flex: 0 0 auto; padding: 0 10px; font-size: 14px; }
+            @media (max-width: 350px) {   /* telefoni piccoli, o iPhone con lo zoom dello schermo */
+                .content > .period-bar { gap: 6px; }
+                .content > .period-bar .period-label { font-size: 13px; }
+                .content > .period-bar .period-arrow { width: 28px; }
+                .content > .period-bar .period-mode { padding: 0 7px; font-size: 13px; }
+            }
 
             /* Dashboard */
             .quick-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 22px; }
