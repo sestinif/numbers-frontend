@@ -111,7 +111,7 @@ test('la data del pagamento resta leggibile anche nella scheda della riga', () =
 
 test('in Dashboard c\'è «Da incassare», e porta agli Incassi', () => {
     const dash = html.slice(html.indexOf('<div id="dashboard"'), html.indexOf('<!-- COMPANIES -->'));
-    assert.match(dash, /class="stat-card stat-card--link"[^>]*onclick="openIncassi\(\)"/);
+    assert.match(dash, /class="dash-open"[^>]*onclick="openIncassi\(\)"/);
     assert.match(dash, /id="dashOpen"/);
     assert.match(dash, /id="dashOpenNote"/);
 });

@@ -17,7 +17,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         :root {
@@ -98,8 +97,7 @@
         }
 
         /* Cifre tabulari: importi e numeri sempre allineati (premium per app finanziaria) */
-        .value, .stat-card .value, td, th, .badge,
-        input[type="number"], .mini-stat-value, #invoiceTotal {
+        .value, td, th, .badge, input[type="number"], .mini-stat-value, #invoiceTotal {
             font-variant-numeric: tabular-nums;
             font-feature-settings: "tnum" 1, "cv01" 1;
         }
@@ -444,25 +442,10 @@
         @media (hover: hover) { tr:hover { background: none; box-shadow: none; } }
 
         /* ===== STATS GRID ===== */
-        .stats-grid {
-            display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px;
-            margin: 0 0 28px; padding-bottom: 28px; border-bottom: 1px solid var(--border-color);
-        }
-
-        .stat-card { min-width: 0; padding: 0; background: none; border: 0; border-radius: 0; color: var(--text-primary); }
-
-        .stat-card h3 { font-size: 13px; font-weight: 400; margin-bottom: 6px; color: var(--text-secondary); font-family: var(--font-body); }
 
         /* Un importo non si taglia mai coi puntini: se non ci sta va a capo, ma resta intero */
-        .stat-card .value {
-            font-family: var(--font-display); font-size: 25px; font-weight: 400; letter-spacing: -0.02em;
-            color: var(--text-primary); overflow-wrap: anywhere;
-        }
-
-        .stat-trend { display: block; margin-top: 6px; padding: 0; border-radius: 0; background: none; font-size: 13px; font-weight: 400; color: var(--text-secondary); font-family: var(--font-body); }
 
         /* ===== CHART ===== */
-        .chart-container { position: relative; height: 320px; margin-top: 0; }
 
         /* ===== INVOICE / EXPENSE ITEMS ===== */
         .invoice-items {
@@ -690,17 +673,6 @@
         }
 
         /* ===== ALERTS ===== */
-        .alert {
-            display: flex; align-items: center; justify-content: space-between; gap: 12px;
-            padding: 14px 0; margin: 0; border: 0; border-bottom: 1px solid var(--border-color); border-radius: 0;
-            background: none; color: var(--text-primary); font-size: 15px;
-        }
-
-        .alert::before { content: ''; flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--text-secondary); }
-
-        .alert-warning { background: none; border-color: var(--border-color); color: var(--text-primary); }
-
-        .alert-warning::before { background: var(--warning); }
 
         /* ===== REMINDER BADGE ===== */
         .reminder-badge {
@@ -736,20 +708,6 @@
         select option { background: var(--bg-elev); color: var(--text-primary); }
 
         .form-group small { display: block; margin-top: 6px; font-size: 13px; }
-
-        #reminderAlerts:not(:empty) { margin-bottom: 24px; }
-
-        .alert > div { flex: 1; min-width: 0; }
-
-        .alert strong { font-weight: 500; }
-
-        .alert .btn { margin: 0; flex-shrink: 0; padding: 6px 14px; font-size: 13px; }
-
-        .stat-trend.up, .stat-trend.down { background: none; color: var(--text-secondary); }
-
-        #totalRevenue, #totalRevenueTrend.up { color: var(--money-in); }
-
-        .stat-card:has(#netRevenueTrend.down) #netRevenue, #netRevenueTrend.down { color: var(--danger); }
 
         .table-search input::placeholder { color: var(--text-secondary); }
 
@@ -822,11 +780,6 @@
         /* Tablet */
         @media (max-width: 1024px) {
 
-            .stats-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                row-gap: 24px;
-            }
-
             .report-grid {
                 grid-template-columns: 1fr;
                 gap: 8px;
@@ -863,30 +816,6 @@
             /* La posta ha già il suo campanello nella barra in alto: qui sarebbe il secondo */
             .main-header #inboxBell { display: none; }
 
-            /* Stats grid mobile */
-            .stats-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 24px 16px;
-            }
-
-            .stat-card {
-                padding: 0;
-                border-radius: 0;
-            }
-
-            .stat-card h3 {
-                font-size: 13px;
-                margin-bottom: 6px;
-            }
-
-            .stat-card .value {
-                font-size: 21px;
-            }
-
-            .stat-trend {
-                font-size: 13px;
-            }
-
             /* Cards mobile */
             .card {
                 padding: 18px;
@@ -904,20 +833,6 @@
             }
 
             /* Report mobile */
-            /* Chart mobile */
-            .chart-container {
-                height: 240px;
-            }
-
-            /* Alerts mobile */
-            .alert {
-                padding: 14px 0;
-                font-size: 15px;
-            }
-
-            .alert .btn {
-                width: auto;
-            }
 
             /* Modals mobile */
             .modal-content {
@@ -1020,13 +935,6 @@
             #customerReportTable td.empty-state { order: 0; flex: 1 1 100%; padding: 40px 0; }
         }
 
-        /* Small mobile */
-        @media (max-width: 380px) {
-            .stat-card .value {
-                font-size: 19px;
-            }
-        }
-
         /* ===== SCHEDA DI RIGA (row-sheet.js) ===== */
         .row-sheet__backdrop { position: fixed; inset: 0; z-index: 900; background: var(--overlay); animation: rowSheetFade 160ms ease-out both; }
         .row-sheet__backdrop[hidden] { display: none; }
@@ -1116,17 +1024,20 @@
         @media (hover: hover) { .paid-date:hover { color: var(--text-primary); } }
         #invoicesTable td.paid-cell { white-space: nowrap; }
 
-        #incassi { max-width: 820px; }
+        #incassi { max-width: 900px; }
         .incassi-total { display: flex; flex-direction: column; gap: 6px; padding: 22px 20px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; }
-        .incassi-total .mini-stat-value { font-size: 40px; line-height: 1.1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+        .incassi-total .mini-stat-value { line-height: 1.1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
         .incassi-note { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text-secondary); text-wrap: pretty; }
         p.incassi-note { margin-top: 20px; }
-        .incassi-title { margin: 28px 0 12px; font-size: 16px; font-weight: 500; }
+        .incassi-title { font-size: 16px; font-weight: 500; }
         .incassi-empty { padding: 12px 0; color: var(--text-secondary); }
         .pay-list, .month { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 0 16px; }
         .month { margin-bottom: 8px; }
-        .pay-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border-color); }
-        .pay-row__mark { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--mark) 22%, transparent); color: var(--mark); font-size: 12px; font-weight: 500; }
+        .pay-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 12px; border-top: 1px solid var(--line); padding: 6px 0; }
+        .pay-row__mark {
+            display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--mark) 22%, transparent);
+            font-size: 12px; font-weight: 500;
+        }
         .pay-row--paid .pay-row__title, .pay-row--paid .pay-row__amount { color: var(--text-secondary); }
         .incassi-total .tag { align-self: flex-start; margin-top: 4px; }
         .pay-list .pay-row:first-child { border-top: 0; }
@@ -1167,30 +1078,6 @@
             .month summary::after { grid-column: 2; }
             .month__sub { grid-row: 3; }
             .month__missing { grid-column: 1; grid-row: 2; justify-self: start; margin: 4px 0 2px; }
-        }
-
-        /* «Da incassare» in Dashboard: una riga sua sopra le cifre del periodo, e porta agli Incassi */
-        button.stat-card--link {
-            display: grid; grid-template-columns: minmax(0, 1fr) auto 10px; align-items: center; gap: 2px 14px; width: 100%; margin: 0 0 12px; padding: 18px 18px;
-            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: none;
-            text-align: left; font-family: var(--font-body); cursor: pointer;
-        }
-        .stat-card--link h3 { grid-column: 1; margin: 0; }
-        .stat-card--link .tag { grid-column: 1; justify-self: start; margin-top: 6px; }
-        .stat-card--link .value { grid-column: 2; grid-row: 1 / span 2; font-size: 25px; letter-spacing: -0.02em; white-space: nowrap; color: var(--warning); }
-        .stat-card__go { grid-column: 3; grid-row: 1 / span 2; color: var(--text-secondary); font-size: 19px; text-align: right; }
-        .stat-card--link:focus-visible { outline: 2px solid rgba(var(--green-rgb), 0.6); outline-offset: 2px; }
-        @media (hover: hover) { button.stat-card--link:hover { border-color: var(--border-strong); } }
-        /* Sul telefono la cifra va sotto l'etichetta: accanto, un importo lungo copriva il riepilogo */
-        @media (max-width: 768px) {
-            button.stat-card--link { grid-template-columns: minmax(0, 1fr) 10px; }
-            .stat-card--link .value { grid-column: 1; grid-row: 2; margin-top: 4px; white-space: normal; }
-            .stat-card--link .tag { grid-row: 3; max-width: 100%; }
-            .stat-card__go { grid-column: 2; grid-row: 1 / span 3; }
-        }
-        @media (prefers-reduced-motion: no-preference) {
-            button.stat-card--link { transition: scale 150ms ease-out, border-color 150ms ease-out; }
-            button.stat-card--link:active { scale: 0.96; }
         }
 
         /* ===== EMAIL ===== */
@@ -1407,8 +1294,6 @@
         .num-sub { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--text-secondary); }
         /* Sotto un totale in euro, quello in dollari: è un'altra cifra, non una parte di quella sopra. */
         .money-more { display: block; margin-top: 6px; font-size: 17px; font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-        .stats-grid > .stat-card:first-child .money-more, .incassi-total .money-more { margin-top: 12px; font-size: 28px; letter-spacing: -0.03em; color: var(--text-primary); }
-        .stat-card--link .money-more { margin-top: 2px; }
         #customers .mini-stats-bar:has(.money-more) .mini-stat { justify-content: flex-start; }
 
         /* ===== TONDI DI RIGA (row-marks.js) =====
@@ -1469,22 +1354,11 @@
         /* ===== better-ui: una sola grammatica =====
            Raggi concentrici (esterno = interno + padding + bordo), variazioni come pillola,
            cifre-riepilogo in una scheda divisa da fili, righe con più aria, pressione 0.96. */
-        .stat-trend.up, .stat-trend.down { display: inline-block; margin-top: 8px; padding: 3px 7px; border-radius: 6px; font-size: 12px; font-weight: 500; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: top; }
-        .stat-trend.up { background: rgba(79, 209, 161, 0.14); color: var(--money-in); }
-        .stat-trend.down { background: rgba(var(--danger-rgb), 0.14); color: var(--danger); }
-        #totalRevenueTrend.up { color: var(--money-in); }
 
         /* Le cifre del cruscotto sono un'unica scheda: i fili dividono le celle (l'ombra di 1px, non lo sfondo, così una cella nascosta non lascia buchi) */
-        .stats-grid {
-            gap: 0; padding: 0; overflow: hidden; margin-bottom: 28px;
-            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px;
-        }
-        .stat-card { padding: 16px 18px; box-shadow: -1px -1px 0 0 var(--border-color); }
 
         @media (max-width: 768px) {
             .toolbar-actions { flex-wrap: wrap; }
-            .stat-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
-            .stat-trend.up, .stat-trend.down { white-space: normal; }
         }
         @media (min-width: 769px) {
             .mini-stats-bar {
@@ -1500,7 +1374,7 @@
         th.num, td.num { font-variant-numeric: tabular-nums; }
 
         /* Pressione: 0.96 in 150ms, mai sui bottoni disabilitati, solo per chi accetta il movimento */
-        .btn, .period-arrow, .period-mode, .quick-action-btn, .sidebar-footer-btn, .inbox-bell, .row-sheet__close, button.stat-card--link, .help-dot { -webkit-tap-highlight-color: transparent; }
+        .btn, .period-arrow, .period-mode, .quick-action-btn, .sidebar-footer-btn, .inbox-bell, .row-sheet__close, .help-dot { -webkit-tap-highlight-color: transparent; }
         @media (prefers-reduced-motion: no-preference) {
             .btn { transition-property: background-color, border-color, color, scale; transition-duration: 150ms; transition-timing-function: ease-out; }
             .period-arrow, .period-mode, .quick-action-btn, .sidebar-footer-btn, .inbox-bell, .row-sheet__close { transition-property: color, background-color, border-color, scale; transition-duration: 150ms; transition-timing-function: ease-out; }
@@ -1603,40 +1477,16 @@
         .table-search svg, .table-search i { left: 15px; }
         .form-group label { font-size: 12.5px; color: var(--text-secondary); }
 
-        /* «Da incassare»: una riga sotto le cifre del periodo, fra due fili, e porta agli Incassi */
-        button.stat-card--link {
-            grid-template-columns: minmax(0, 1fr) auto 12px; gap: 6px 20px; align-items: center; margin: 0 0 56px; padding: 20px 0;
-            background: none; border: 0; border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); border-radius: 0;
-        }
-        button.stat-card--link h3 { grid-column: 1; grid-row: 1; margin: 0; }
-        button.stat-card--link .value {
-            grid-column: 2; grid-row: 1 / span 2; margin: 0; white-space: nowrap;
-            font-size: 30px; font-weight: 500; line-height: 1; letter-spacing: -0.03em; color: var(--text-primary);
-        }
-        button.stat-card--link .tag { margin-top: 0; }
-        .stat-card__go { grid-column: 3; grid-row: 1 / span 2; align-self: center; color: var(--text-tertiary); font-size: 22px; }
-        @media (hover: hover) {
-            button.stat-card--link:hover { border-color: var(--border-color); }
-            button.stat-card--link:hover .stat-card__go { color: var(--text-primary); }
-        }
-        @media (prefers-reduced-motion: no-preference) {
-            .stat-card__go { transition: color 150ms ease-out, translate 150ms ease-out; }
-            button.stat-card--link:hover .stat-card__go { translate: 2px 0; }
-        }
-
         /* Dashboard: «Da incassare» e «Previsione del mese» una sotto l'altra, fra fili, poi lo spazio */
-        .dash-links { margin: 0 0 56px; }
-        .dash-links > button.stat-card--link { margin: 0; }
-        .dash-links > button.stat-card--link + button.stat-card--link { border-top: 0; }
         .tag--idle { --tone: var(--text-secondary); }
 
         /* Incassi: le fatture da fare questo mese */
         #todoBlock { scroll-margin-top: 88px; }
-        .todo-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0 0 14px; }
+        .todo-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 14px 0 10px; }
         .todo-figures > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
         .todo-figure { font-size: 20px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
         .todo-figure--main { color: var(--text-primary); font-weight: 600; }
-        .todo-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+        .todo-row { grid-template-columns: auto minmax(0, 1fr) auto; padding: 9px 0; }
         .todo-row__actions { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: -4px; }
         .todo-link { min-height: 32px; padding: 0; background: none; border: 0; color: var(--text-secondary); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border-strong); cursor: pointer; }
         .todo-link:disabled { opacity: 0.5; cursor: default; }
@@ -1654,24 +1504,7 @@
             .todo-link { min-height: 44px; }
         }
 
-        /* Le cifre del periodo: niente scheda, solo spazio */
-        .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px; margin: 0 0 48px; padding: 0; overflow: visible; background: none; border: 0; border-radius: 0; }
-        /* Il Fatturato è la cifra protagonista: una riga tutta sua, grande e piena */
-        .stats-grid > .stat-card:first-child { grid-column: 1 / -1; margin-bottom: 16px; }
-        .stats-grid > .stat-card:first-child h3 { margin-bottom: 6px; }
-        .stats-grid > .stat-card:first-child .value {
-            font-size: min(104px, calc(100cqi / 7.2)); font-weight: 600; line-height: 1; letter-spacing: -0.045em;
-        }
-        .stats-grid > .stat-card:first-child .stat-trend { margin-top: 14px; font-size: 13px; }
-        .stat-card { padding: 0; box-shadow: none; container-type: inline-size; }
-        .stat-card h3 { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
-        .stat-card .value { font-size: min(34px, calc(100cqi / 5.8)); font-weight: 500; line-height: 1.05; letter-spacing: -0.03em; }
-        .stat-trend.up, .stat-trend.down { margin-top: 10px; padding: 0; border-radius: 0; background: none; font-size: 12.5px; white-space: normal; overflow: visible; text-overflow: clip; }
-        .stat-trend.up { color: var(--money-in); }
-        .stat-trend.down { color: var(--danger); }
-
         /* Grafico e schede della Dashboard: la pagina è la superficie */
-        #dashboard .card { padding: 0; background: none; border: 0; border-radius: 0; }
         .card h2 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
         .card { border-color: var(--border-color); border-radius: 16px; }
 
@@ -1717,13 +1550,13 @@
 
         /* Tondi di riga: più tenui sul bianco */
         .row-mark, .wise-picker-mark { background: color-mix(in srgb, var(--mark) 14%, transparent); }
-        .pay-row__mark { background: color-mix(in srgb, var(--mark) 14%, transparent); color: color-mix(in srgb, var(--mark) 72%, black); }
+        .pay-row__mark { background: color-mix(in srgb, var(--mark) 14%, transparent); color: color-mix(in srgb, var(--mark) 52%, black); }
 
         /* Incassi */
-        .incassi-total { padding: 0 0 8px; background: none; border: 0; border-radius: 0; gap: 4px; container-type: inline-size; }
-        .incassi-total .mini-stat-value { font-size: min(84px, calc(100cqi / 7.2)); overflow-wrap: anywhere; font-weight: 600; line-height: 1; letter-spacing: -0.045em; }
+        .incassi-total { padding: 0; background: none; border: 0; border-radius: 0; gap: 4px; container-type: inline-size; }
+        .incassi-total .mini-stat-value { overflow-wrap: anywhere; font-weight: 600; line-height: 1; letter-spacing: -0.045em; font-size: min(68px, calc(100cqi / 7.4)); }
         .incassi-total .tag { margin-top: 12px; }
-        .incassi-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; margin-top: 40px; }
+        .incassi-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
         .pay-list, .month { border-color: var(--border-color); border-radius: 16px; }
         .month__bar > span { background: var(--ok); }
 
@@ -1748,17 +1581,11 @@
            Come su un giornale: un filo nero apre ogni blocco, i fili tenui separano le righe dentro.
            Le etichette sono piccole e in grassetto, le cifre grandi e leggere: il contrasto di peso fa la gerarchia. */
         :root { --rule: var(--text-primary); }
-        .stat-card h3, .mini-stat-label { font-size: 13px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.005em; }
-        .stats-grid > .stat-card { padding-top: 14px; border-top: 1px solid var(--rule); }
-        .stats-grid > .stat-card:first-child { padding-top: 16px; }
-        .stats-grid > .stat-card:first-child h3 { margin-bottom: 18px; }
-        button.stat-card--link { border-top-color: var(--rule); }
-        button.stat-card--link h3 { font-weight: 600; color: var(--text-primary); }
-        #dashboard .card h2 { margin: 0 0 24px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 13px; }
-        .incassi-title { padding-top: 16px; border-top: 1px solid var(--rule); font-size: 13px; }
+        .mini-stat-label { font-size: 13px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.005em; }
+        .incassi-title { font-size: 13px; }
         /* Sotto il filo nero niente scatola: le righe si separano coi fili tenui */
         .pay-list, .month { padding: 0; background: none; border: 0; border-radius: 0; }
-        .month { margin: 0; border-bottom: 1px solid var(--border-color); }
+        .month { margin: 0; border-bottom: 1px solid var(--line); }
         .month summary { padding: 16px 0 20px; }
         th { color: var(--text-primary); font-weight: 600; font-size: 12.5px; border-bottom: 1px solid var(--rule); }
         .nav-group-label { font-weight: 600; color: var(--text-primary); border-top: 1px solid var(--border-color); border-radius: 0; margin-top: 7px; padding: 9px 10px 3px; font-size: 12px; }
@@ -1781,16 +1608,8 @@
            l'aria fa il resto; dentro il blocco niente fili, le righe delle liste tengono il loro filo tenue.
            Le schede-modulo (bonifico, email, Wise) restano riquadri: sono moduli, non blocchi di lettura. */
         :root { --rule-strong: 1px solid var(--border-color); --block-gap: 56px; }
-        #dashboard .stats-grid > .stat-card:first-child,
-        #dashboard .dash-links > .stat-card--link:first-child,
-        #dashboard .card > h2,
-        .incassi-title,
-        #reports .card > h2,
-        #payments .card:not(.wise-pay-card) > h2,
-        #mail .card:not(.wise-pay-card) > h2 { border-top: var(--rule-strong); }
-        #dashboard .stats-grid > .stat-card:not(:first-child) { border-top: 0; padding-top: 0; }
-        #dashboard .stats-grid, #dashboard .dash-links { margin-bottom: var(--block-gap); }
-        .incassi-title { margin-top: var(--block-gap); }
+        #reports .card > h2, #payments .card:not(.wise-pay-card) > h2, #mail .card:not(.wise-pay-card) > h2 { border-top: var(--rule-strong); }
+        .incassi-title { margin: 36px 0 6px; border-top: 1px solid var(--line); padding-top: 16px; }
         /* I titoli di blocco che erano grigi e senza filo parlano come quelli della Dashboard */
         #reports .card > h2,
         #payments .card:not(.wise-pay-card) > h2,
@@ -1805,25 +1624,14 @@
             #customerReportTable.has-marks tbody tr { padding-left: 48px; }
             #customerReportTable.has-marks tbody tr:has(td.empty-state) { padding-left: 0; }
         }
-        /* Il Fatturato grande in nero (12/2026, Federico): verde e rosso restano sulla riga del confronto. */
-        #totalRevenue { color: var(--text-primary); }
 
         /* Tablet */
         @media (max-width: 1024px) {
-            .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; }
             .mini-stat-value { font-size: 24px; }
         }
         /* Telefono */
         @media (max-width: 768px) {
             .btn { padding: 11px 18px; }
-            button.stat-card--link { grid-template-columns: minmax(0, 1fr) 12px; margin-bottom: 44px; padding: 18px 0; }
-            button.stat-card--link .value { grid-column: 1; grid-row: 2; margin-top: 4px; font-size: 28px; }
-            button.stat-card--link #dashOpenNote, button.stat-card--link #dashTodoNote { grid-row: 3; }
-            .dash-links { margin-bottom: 44px; }
-            .stat-card__go { grid-column: 2; grid-row: 1 / span 3; }
-            .stats-grid > .stat-card:last-child:nth-child(odd) { grid-column: auto; }
-            .stats-grid { gap: 28px 16px; margin-bottom: 36px; }
-            .stat-card .value { font-size: min(26px, calc(100cqi / 5.8)); }
             .period-step, .period-modes { border-radius: 14px; }
             .period-arrow, .period-mode { border-radius: 11px; }
             .mini-stat { border-bottom-color: var(--border-color); }
@@ -1886,9 +1694,7 @@
 
         /* Titoli e cifre protagoniste in 700 */
         .main-header h1 { font-weight: 700; letter-spacing: -0.03em; font-size: 26px; white-space: nowrap; }
-        .stats-grid > .stat-card:first-child .value,
-        .incassi-total .mini-stat-value,
-        .row-sheet__amount { font-weight: 700; }
+        .incassi-total .mini-stat-value, .row-sheet__amount { font-weight: 700; }
         .modal-content h2 { font-weight: 700; }
         .logo-text, .mobile-logo { font-weight: 700; }
 
@@ -1939,6 +1745,127 @@
         /* Mentre carica: un segnaposto al posto degli zeri, che sembrerebbero cifre vere */
         .is-loading :is(.value, .mini-stat-value, .todo-figure) { color: transparent !important; position: relative; }
         .is-loading :is(.value, .mini-stat-value, .todo-figure)::after { content: ''; position: absolute; left: 0; top: 12%; width: min(100%, 6em); min-width: 2.6em; height: 76%; border-radius: 8px; background: var(--bg-elev); }
+
+        /* ===== DASHBOARD E INCASSI ===== */
+        /* In alto il conto del periodo: il Fatturato in grande, accanto le righe che lo portano al netto. */
+        .stats-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 0 64px; margin: 0 0 44px; }
+        .stat-card {
+            grid-column: 2; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 0 12px; min-width: 0; min-height: 44px; padding: 11px 0;
+            border-top: 1px solid var(--line); color: var(--text-primary);
+        }
+        .stat-card[hidden] { display: none; }
+        .stat-card:nth-child(2) { border-top: 0; }
+        .stat-card h3 { grid-area: 1 / 1; font-size: 14px; font-weight: 400; letter-spacing: -0.005em; color: var(--text-secondary); }
+        /* Un importo non si taglia mai coi puntini: se non ci sta va a capo, ma resta intero */
+        .stat-card .value { grid-area: 1 / 3; font-size: 17px; font-weight: 500; line-height: 1.05; letter-spacing: -0.01em; text-align: right; overflow-wrap: anywhere; }
+        .stat-card .money-more { grid-area: 2 / 1 / 3 / 4; margin-top: 3px; font-size: 15px; text-align: right; }
+        .stat-trend { grid-area: 1 / 2; font-size: 12.5px; font-weight: 500; color: var(--text-secondary); }
+        .stat-trend.up { color: var(--money-in); }
+        .stat-trend.down { color: var(--danger); }
+        .stat-card:nth-child(3) h3 { font-weight: 600; color: var(--text-primary); }
+        .stat-card:nth-child(3) .value { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; }
+        #netRevenue.is-neg { color: var(--danger); }
+        /* Il Fatturato è la cifra protagonista: grande, piena e nera (Federico, 12/2026) */
+        .stat-card:first-child { grid-column: 1; grid-row: 1 / span 4; display: block; padding: 4px 0 0; border: 0; container-type: inline-size; }
+        .stat-card:first-child h3 { margin-bottom: 14px; font-size: 13px; font-weight: 600; color: var(--text-primary); }
+        .stat-card:first-child .value { font-size: min(84px, calc(100cqi / 7)); font-weight: 700; line-height: 1; letter-spacing: -0.045em; text-align: left; }
+        .stat-card:first-child .stat-trend { margin-top: 14px; font-size: 13px; }
+        .stat-card:first-child .money-more { margin-top: 12px; font-size: 28px; letter-spacing: -0.03em; text-align: left; color: var(--text-primary); }
+
+        /* Sotto, due colonne: chi deve pagare e cosa c'è da fare */
+        .dash-two { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 0 64px; margin: 0 0 48px; }
+        .dash-block { min-width: 0; border-top: 1px solid var(--line); padding-top: 16px; }
+        .dash-label { margin: 0 0 8px; font-size: 13px; font-weight: 600; letter-spacing: -0.005em; }
+        .dash-more { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; background: none; border: 0; color: var(--text-secondary); font: 500 14px/1 var(--font-body); cursor: pointer; }
+        .dash-more[hidden], .task-row[hidden] { display: none; }
+        .dash-none { margin: 0; padding: 14px 0; color: var(--text-secondary); }
+        .row-go { color: var(--text-secondary); font-size: 19px; line-height: 1; }
+        /* «Da incassare»: su tutti i mesi, e porta agli Incassi */
+        .dash-open { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0 12px; width: 100%; margin: 0 0 6px; padding: 0 0 10px; background: none; border: 0; color: var(--text-primary); font-family: var(--font-body); text-align: left; cursor: pointer; }
+        .dash-open h3 { font-size: 13px; font-weight: 600; letter-spacing: -0.005em; }
+        .dash-open .value { grid-area: 2 / 1; margin: 8px 0 0; font-size: 34px; font-weight: 600; line-height: 1; letter-spacing: -0.035em; overflow-wrap: anywhere; }
+        .dash-open .money-more { margin-top: 4px; font-size: 19px; letter-spacing: -0.02em; color: var(--text-primary); }
+        .dash-open .tag { grid-area: 1 / 2; justify-self: end; }
+        .dash-open .row-go { grid-area: 2 / 2; align-self: center; justify-self: end; font-size: 22px; }
+        #dashOpenList .pay-row { padding: 6px 0; }
+        #dashOpenList .pay-row:first-child { border-top: 1px solid var(--line); }
+        /* «Da fare»: ogni riga dice cosa, quando, e porta dove si fa */
+        .task-row {
+            display: flex; align-items: center; gap: 14px; width: 100%; min-height: 57px; margin: 0; padding: 8px 0; background: none; border: 0; border-top: 1px solid var(--line);
+            color: var(--text-primary); font: 400 15px/1.3 var(--font-body); text-align: left;
+        }
+        button.task-row { cursor: pointer; }
+        .task-row__text { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+        .task-row__text strong { font-weight: 400; overflow-wrap: anywhere; }
+        .task-row__text span { font-size: 13px; color: var(--text-secondary); }
+        .task-row__text b { font-weight: 500; color: var(--warning); }
+        .task-row__num { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .task-row .btn { margin: 0; padding: 7px 14px; font-size: 13.5px; }
+        .task-row--forecast { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 14px; }
+        .task-row--forecast h3 { font-size: 15px; font-weight: 400; letter-spacing: -0.005em; }
+        .task-row--forecast .tag { grid-area: 2 / 1; justify-self: start; max-width: 100%; }
+        .task-row--forecast .value { grid-area: 1 / 2 / 3 / 3; font-size: 15px; font-weight: 500; line-height: 1.35; letter-spacing: -0.005em; text-align: right; white-space: nowrap; }
+        .task-row--forecast .money-more { margin: 0; font-size: 14px; }
+        .task-row--forecast .row-go { grid-area: 1 / 3 / 3 / 4; }
+        .dash-open, .task-row { -webkit-tap-highlight-color: transparent; }
+        @media (prefers-reduced-motion: no-preference) {
+            .dash-open, .task-row--forecast { transition: scale 150ms ease-out; }
+            :is(.dash-open, .task-row--forecast):active { scale: 0.96; }
+            :is(.dash-open, .task-row--forecast) .row-go { transition: translate 150ms ease-out; }
+            :is(.dash-open, .task-row--forecast):hover .row-go { translate: 2px 0; }
+        }
+        .is-loading :is(.stat-card:not(:first-child) .value, .task-row .value)::after { left: auto; right: 0; }
+        .is-loading :is(#dashOpenNote, #dashTodoNote, .bar-chart, .stat-trend, .money-more, .dash-none) { visibility: hidden; }
+
+        /* Andamento: colonne per mese, i valori del mese scritti sopra. Una moneta per grafico. */
+        #dashboard .card { margin: 0; padding: 0; background: none; border: 0; border-radius: 0; }
+        #dashboard .card > h2 { margin: 0 0 14px; padding-top: 16px; border-top: var(--rule-strong); font-size: 13px; }
+        .bar-chart { outline-offset: 8px; }
+        .bar-read { display: flex; flex-wrap: wrap; gap: 4px 22px; align-items: baseline; margin: 0 0 16px; font-size: 14px; color: var(--text-secondary); }
+        .bar-read > strong { min-width: 52px; font-weight: 600; color: var(--text-primary); }
+        .bar-read > span { display: inline-flex; align-items: baseline; gap: 7px; }
+        .bar-read b { font-weight: 500; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+        .bar-read i { width: 9px; height: 9px; border-radius: 2.5px; background: var(--primary-green); }
+        .bar-read .is-out i { background: #8C8C8C; }
+        .bar-plot { position: relative; height: 190px; margin-left: 46px; }
+        .bar-panel--small { margin-top: 26px; }
+        .bar-panel--small .bar-plot { height: 84px; }
+        .bar-grid { position: absolute; inset: 6px 0 24px; }
+        .bar-tick { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--line); }
+        .bar-tick i { position: absolute; right: calc(100% + 10px); top: -8px; font: 400 12px/16px var(--font-body); color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .bar-cols { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+        .bar-col { display: flex; flex-direction: column; min-width: 0; padding-top: 6px; border-radius: 8px; }
+        .bar-col.is-on { background: var(--bg-elev); }
+        .bar-pair { flex: 1; display: flex; justify-content: center; align-items: flex-end; gap: 2px; min-height: 0; }
+        .bar-pair b { width: min(18px, 36%); min-height: 1px; border-radius: 4px 4px 0 0; background: var(--primary-green); }
+        .bar-pair b.is-out { background: #8C8C8C; }
+        .bar-col em { height: 24px; padding-top: 7px; font: 400 12.5px/16px var(--font-body); color: var(--text-secondary); text-align: center; white-space: nowrap; }
+        .bar-col em small { font-size: inherit; }
+        .bar-col.is-on em { font-weight: 600; color: var(--text-primary); }
+
+        @media (max-width: 1100px) and (min-width: 769px) {
+            .stats-grid { grid-template-columns: minmax(0, 1fr) minmax(260px, 300px); gap: 0 36px; }
+            .dash-two { gap: 0 36px; }
+            #dashOpenList .pay-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+            #dashOpenList .pay-row__mark { display: none; }
+        }
+
+        /* Incassi: prima chi deve pagare, poi le fatture da fare */
+        .incassi-total .mini-stat-label { font-weight: 600; color: var(--text-primary); }
+        .incassi-total .mini-stat-value .money-more { margin-top: 8px; font-size: 26px; letter-spacing: -0.03em; color: var(--text-primary); }
+        .todo-row .btn { padding: 7px 14px; font-size: 13.5px; }
+        @media (min-width: 1000px) {
+            #incassi .todo-row:has(.todo-row__actions) { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+            #incassi .todo-row .todo-row__actions { grid-column: auto; margin: 0 12px 0 0; gap: 4px 18px; }
+            .month summary { grid-template-columns: 150px minmax(0, 1fr) 120px minmax(190px, auto) 14px; align-items: center; gap: 0 20px; min-height: 52px; padding: 10px 0; }
+            .month__name, .month__sub, .month__bar, .month__missing { grid-row: 1; margin: 0; }
+            .month__sub { grid-column: 2; }
+            .month__bar { grid-column: 3; }
+            .month__missing { grid-column: 4; justify-self: end; text-align: right; }
+            .month summary::after { grid-column: 5; grid-row: 1; }
+        }
+        /* Segnata pagata, sparisce dalla lista: dall'avviso si torna indietro con un tocco */
+        .toast__undo { margin: -6px -4px -6px auto; min-height: 36px; padding: 0 12px; background: var(--bg-elev); border: 0; border-radius: 999px; color: var(--text-primary); font: 500 13.5px/1 var(--font-body); cursor: pointer; }
     </style>
 </head>
 <!-- is-loading: segnaposto al posto delle cifre finché i dati non arrivano (loadAllData) -->
@@ -2165,9 +2092,6 @@
 
                 <!-- DASHBOARD -->
                 <div id="dashboard" class="section active">
-                    <div id="reminderAlerts"></div>
-
-
                     <div class="stats-grid">
                         <div class="stat-card">
                             <h3>Fatturato</h3>
@@ -2196,28 +2120,37 @@
                         </div>
                     </div>
 
-                    <div class="dash-links">
-                        <!-- Su tutti i mesi, non sul periodo scelto: un ritardo di ottobre si vede anche guardando dicembre. -->
-                        <button type="button" class="stat-card stat-card--link" onclick="openIncassi()">
-                            <h3>Da incassare</h3>
-                            <div class="value" id="dashOpen">—</div>
-                            <div id="dashOpenNote"></div>
-                            <span class="stat-card__go" aria-hidden="true">&#8250;</span>
-                        </button>
-                        <!-- Sempre il mese in corso, non il periodo scelto: è il promemoria delle fatture da fare. -->
-                        <button type="button" class="stat-card stat-card--link" onclick="openTodoInvoices()">
-                            <h3 id="dashTodoTitle">Previsione del mese</h3>
-                            <div class="value" id="dashForecast">—</div>
-                            <div id="dashTodoNote"></div>
-                            <span class="stat-card__go" aria-hidden="true">&#8250;</span>
-                        </button>
+                    <div class="dash-two">
+                        <section class="dash-block" aria-label="Da incassare">
+                            <!-- Su tutti i mesi, non sul periodo scelto: un ritardo di ottobre si vede anche guardando dicembre. -->
+                            <button type="button" class="dash-open" onclick="openIncassi()">
+                                <h3>Da incassare</h3>
+                                <div class="value" id="dashOpen">—</div>
+                                <div id="dashOpenNote"></div>
+                                <span class="row-go" aria-hidden="true">&#8250;</span>
+                            </button>
+                            <div class="pay-list" id="dashOpenList"></div>
+                            <button type="button" class="dash-more" id="dashOpenMore" onclick="openIncassi()" hidden></button>
+                        </section>
+                        <section class="dash-block" aria-labelledby="dashTasksTitle">
+                            <h2 class="dash-label" id="dashTasksTitle">Da fare</h2>
+                            <div id="reminderAlerts"></div>
+                            <div id="dashNotes"></div>
+                            <!-- Sempre il mese in corso, non il periodo scelto: è il promemoria delle fatture da fare. -->
+                            <button type="button" class="task-row task-row--forecast" id="dashTodo" onclick="openTodoInvoices()">
+                                <h3 id="dashTodoTitle">Previsione del mese</h3>
+                                <div class="value" id="dashForecast">—</div>
+                                <div id="dashTodoNote"></div>
+                                <span class="row-go" aria-hidden="true">&#8250;</span>
+                            </button>
+                            <div id="dashCounts"></div>
+                            <p class="dash-none" id="dashTasksNone" hidden>Niente da fare.</p>
+                        </section>
                     </div>
 
                     <div class="card">
                         <h2>Andamento finanziario</h2>
-                        <div class="chart-container">
-                            <canvas id="financeChart"></canvas>
-                        </div>
+                        <div class="bar-chart" id="financeChart" tabindex="0" role="group" aria-label="Fatturato e spese, ultimi 12 mesi. Frecce per cambiare mese."></div>
                     </div>
                 </div>
 
@@ -2281,6 +2214,8 @@
                         <span class="mini-stat-value" id="miniOpenTotal">—</span>
                         <span id="incassiNote"></span>
                     </div>
+                    <h2 class="incassi-title">Chi deve pagare</h2>
+                    <div id="openList"></div>
                     <section id="todoBlock" class="todo" aria-labelledby="todoTitle">
                         <h2 class="incassi-title" id="todoTitle">Fatture da fare</h2>
                         <div class="todo-figures">
@@ -2291,8 +2226,6 @@
                         <div id="todoList"></div>
                         <p class="incassi-note" id="todoRule"></p>
                     </section>
-                    <h2 class="incassi-title">Chi deve pagare</h2>
-                    <div id="openList"></div>
                     <h2 class="incassi-title">Mese per mese</h2>
                     <div id="monthsList"></div>
                     <p class="incassi-note">Spunta la casella quando vedi il bonifico. In rosso: oltre 30 giorni.</p>
@@ -3782,7 +3715,8 @@
         }
 
         // ===== TOAST =====
-        function showToast(message, type) {
+        // undo: una funzione che rimette le cose com'erano. L'avviso mostra «Annulla».
+        function showToast(message, type, undo) {
             const msg = String(message == null ? '' : message);
             // Inferisci il tipo dal messaggio se non specificato
             if (!type) {
@@ -3796,6 +3730,14 @@
             const el = document.createElement('div');
             el.className = `toast toast--${type}`;
             el.innerHTML = `<span class="toast__icon">${icons[type] || 'i'}</span><span>${escapeHtml(msg)}</span>`;
+            if (undo) {
+                const back = document.createElement('button');
+                back.type = 'button';
+                back.className = 'toast__undo';
+                back.textContent = 'Annulla';
+                back.onclick = () => { el.remove(); undo(); };
+                el.appendChild(back);
+            }
             container.appendChild(el);
             requestAnimationFrame(() => el.classList.add('show'));
             const ttl = type === 'error' ? 5000 : 3200;
@@ -5036,7 +4978,7 @@ att.hidden = !(m.attachments && m.attachments.length);
 
         // Numeri e righe delle pagine per azienda: al cambio azienda tornano vuoti subito,
         // senza aspettare che arrivino i dati nuovi (niente avanzi dell'azienda di prima).
-        const COMPANY_STAT_SELECTOR = '.mini-stat-value, #dashboard .stat-card .value, #dashboard .stat-trend';
+        const COMPANY_STAT_SELECTOR = '.mini-stat-value, #dashboard .value, #dashboard .stat-trend';
         const COMPANY_TABLES = ['customersTable', 'invoicesTable', 'expensesTable', 'remindersTable', 'recurringTable', 'notesTable', 'expenseNotesTable'];
         function captureEmptyStats() {
             document.querySelectorAll(COMPANY_STAT_SELECTOR).forEach(el => { el.dataset.empty = el.innerHTML; });
@@ -6452,9 +6394,20 @@ att.hidden = !(m.attachments && m.attachments.length);
                 </div>`;
         }
 
+        const openRowHtml = (inv, ctx) => payRowHtml(inv, escapeHtml(ctx.nameOf(inv) || 'Cliente eliminato'),
+            `${capitalize(Period.monthLabel(Incassi.dateOf(inv).slice(0, 7)))} · n. ${escapeHtml(invoiceNumberOf(inv))} ${stateTagHtml(Incassi.stateTag(inv, ctx.today), Incassi.waitingLabel(inv, ctx.today))}`);
+
+        const DASH_OPEN_ROWS = 4;   // quante fatture aperte si vedono in Dashboard: la più vecchia per prima
         function renderDashOpen() {
             renderDashTodo();
-            const t = Incassi.totals(invoices, incassiCtx());
+            const ctx = incassiCtx();
+            const waiting = Incassi.waiting(invoices);
+            document.getElementById('dashOpenList').innerHTML = waiting.slice(0, DASH_OPEN_ROWS).map(i => openRowHtml(i, ctx)).join('');
+            const more = waiting.length - DASH_OPEN_ROWS;
+            const moreBtn = document.getElementById('dashOpenMore');
+            moreBtn.hidden = more <= 0;
+            moreBtn.innerHTML = more > 0 ? `${more === 1 ? 'Un’altra' : 'Altre ' + more} in Incassi ${ROW_GO}` : '';
+            const t = Incassi.totals(invoices, ctx);
             document.getElementById('dashOpen').innerHTML = totalsHtml(t.open);
             const note = document.getElementById('dashOpenNote');
             note.textContent = Incassi.openNote(t);
@@ -6489,6 +6442,43 @@ att.hidden = !(m.attachments && m.attachments.length);
             const note = document.getElementById('dashTodoNote');
             note.textContent = InvoiceReminders.summaryNote(p);
             note.className = `tag tag--${InvoiceReminders.summaryTone(p)}`;
+            document.getElementById('dashTodo').hidden = !p.todo.length && !p.forecast.expected.total && !p.forecast.expected.others.length;
+            renderDashTasks();
+        }
+
+        // ----- «Da fare» in Dashboard: cose che l'app sa già, ognuna porta dove si fa -----
+        const ROW_GO = '<span class="row-go" aria-hidden="true">›</span>';
+        const inDays = n => n === 0 ? 'oggi' : n === 1 ? 'domani' : n === -1 ? 'ieri' : n < 0 ? `${-n} giorni fa` : `${n} giorni`;
+        const taskText = (title, sub) => `<span class="task-row__text"><strong>${title}</strong><span>${sub}</span></span>`;
+        const isToConfirm = e => { const b = CostLabels.expenseBadge(e); return !!b && b.tone === 'pending'; };
+
+        function renderDashTasks() {
+            const today = NotesLogic.todayISO();
+            const dueOf = n => NotesLogic.toISODate(n.due_date);
+            // Le note con la data entro una settimana, o già passata.
+            const due = notes.filter(n => !isNoteDone(n) && n.due_date && NotesLogic.daysBetween(today, dueOf(n)) <= 7)
+                .sort((a, b) => dueOf(a).localeCompare(dueOf(b)));
+            document.getElementById('dashNotes').innerHTML = due.map(n => `<button type="button" class="task-row" onclick="openNoteModal(${n.id})">${
+                taskText(escapeHtml(n.title), `Nota · ${formatNoteDate(n.due_date)} · <b>${inDays(NotesLogic.daysBetween(today, dueOf(n)))}</b>`)}${ROW_GO}</button>`).join('');
+            // Gli stessi conti di Movimenti (una riga per mese: aprendola si va su quel mese) e di Rimborsi.
+            const months = {};
+            expenses.filter(isToConfirm).forEach(e => { const m = NotesLogic.toISODate(expenseDate(e)).slice(0, 7); months[m] = (months[m] || 0) + 1; });
+            const counts = Object.keys(months).sort().reverse().map(m => `<button type="button" class="task-row" onclick="openToConfirm('${m}')">${
+                taskText('Spese da confermare', `${months[m]} · ${Period.monthLabel(m)}`)}${ROW_GO}</button>`);
+            const refunds = expenseNotes.filter(n => !n.completed);
+            if (refunds.length) counts.push(`<button type="button" class="task-row" onclick="openPendingRefunds()">${
+                taskText('Rimborsi in sospeso', `${refunds.length} da gestire`)}<span class="task-row__num">${formatMoney(refunds.reduce((s, n) => s + parseFloat(n.amount || 0), 0))}</span>${ROW_GO}</button>`);
+            document.getElementById('dashCounts').innerHTML = counts.join('');
+            document.getElementById('dashTasksNone').hidden = !!(document.getElementById('reminderAlerts').children.length || due.length || counts.length
+                || !document.getElementById('dashTodo').hidden);
+        }
+        function openToConfirm(month) {
+            applyPeriod({ mode: 'M', year: +month.slice(0, 4), month: +month.slice(5) });
+            goTo('expenses');
+        }
+        function openPendingRefunds() {
+            goTo('expense-notes');
+            document.querySelector('.chip-group[data-for="expenseNotesTable"] [data-status="pending"]').click();
         }
 
         const writtenText = last => last.written.map(w => w.currency ? formatIn(w.total, w.currency) : formatMoney(w.total)).join(' + ');
@@ -6514,11 +6504,11 @@ att.hidden = !(m.attachments && m.attachments.length);
             for (const e of p.todo) rows.push(`<div class="pay-row todo-row">
                     ${mark(e)}
                     <div class="pay-row__text"><span class="pay-row__title">${name(e)}</span><span class="pay-row__sub">${lastLabel(e.last)}</span></div>
-                    <button type="button" class="btn btn-secondary" onclick="duplicateInvoice(${e.lastInvoiceId}, { blankAmounts: true })" aria-label="Prepara fattura per ${name(e)}">Prepara fattura</button>
                     <div class="todo-row__actions">
                         <button type="button" class="todo-link" onclick="skipTodo(${e.customer_id}, '${p.month}', this)">Non a ${month}</button>
                         <button type="button" class="todo-link" onclick="skipTodo(${e.customer_id}, null, this)">Ha smesso, non suggerirlo più</button>
                     </div>
+                    <button type="button" class="btn btn-secondary" onclick="duplicateInvoice(${e.lastInvoiceId}, { blankAmounts: true })" aria-label="Prepara fattura per ${name(e)}">Prepara fattura</button>
                 </div>`);
             if (p.done.length) rows.push(`<div class="todo-done"><span class="tag tag--ok">Già fatte</span> ${p.done.map(name).join(', ')}</div>`);
             for (const e of p.skipped) rows.push(`<div class="pay-row todo-row todo-row--skipped">
@@ -6586,6 +6576,8 @@ att.hidden = !(m.attachments && m.attachments.length);
 
         function clearIncassi() {
             openMonths.clear();
+            ['dashOpenList', 'reminderAlerts', 'dashNotes', 'dashCounts'].forEach(id => { document.getElementById(id).innerHTML = ''; });
+            document.getElementById('dashOpenMore').hidden = true;
             document.getElementById('openList').innerHTML = '';
             document.getElementById('monthsList').innerHTML = '';
             document.getElementById('incassiNote').textContent = '';
@@ -6608,19 +6600,17 @@ att.hidden = !(m.attachments && m.attachments.length);
             note.className = `tag tag--${t.late.count ? 'late' : t.open.count ? 'wait' : 'ok'}`;
             renderTodo();
 
-            const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
             const nameOf = i => escapeHtml(ctx.nameOf(i) || 'Cliente eliminato');
             const open = Incassi.waiting(invoices);
             document.getElementById('openList').innerHTML = open.length
-                ? `<div class="pay-list">${open.map(i => payRowHtml(i, nameOf(i),
-                    `${capital(Period.monthLabel(Incassi.dateOf(i).slice(0, 7)))} · n. ${escapeHtml(invoiceNumberOf(i))} ${stateTagHtml(Incassi.stateTag(i, ctx.today), Incassi.waitingLabel(i, ctx.today))}`)).join('')}</div>`
+                ? `<div class="pay-list">${open.map(i => openRowHtml(i, ctx)).join('')}</div>`
                 : `<p class="incassi-empty">${invoices.length ? 'Nessuno ti deve niente.' : 'Ancora nessuna fattura.'}</p>`;
 
             const months = Incassi.byMonth(invoices, ctx);
             document.getElementById('monthsList').innerHTML = months.length ? months.map(m => `
                 <details class="month" data-month="${m.month}"${openMonths.has(m.month) ? ' open' : ''}>
                     <summary>
-                        <span class="month__name">${capital(Period.monthLabel(m.month))}</span>
+                        <span class="month__name">${capitalize(Period.monthLabel(m.month))}</span>
                         <span class="month__sub">Fatte ${m.made.count} · ${totalsText(m.made)} — pagate ${m.paid.count} · ${totalsText(m.paid)}</span>
                         <span class="month__missing">${stateTagHtml({ tone: m.late ? 'late' : m.open.count ? 'wait' : 'ok' }, m.open.count ? `Da pagare ${totalsText(m.open)}` : 'Tutto pagato')}</span>
                         <span class="month__bar" role="img" aria-label="Incassato il ${Incassi.paidShare(m)}%"><span style="width:${Incassi.paidShare(m)}%"></span></span>
@@ -6666,7 +6656,9 @@ att.hidden = !(m.attachments && m.attachments.length);
                 inv.paid = saved.paid;
                 inv.paid_date = saved.paid_date;
                 redrawPayments(invoiceId);
-                showToast(`Fattura n. ${invoiceNumberOf(inv)}: ${saved.paid ? 'pagata' : 'da incassare'}`, 'success');
+                // Segnata pagata sparisce dalla lista: dall'avviso si torna indietro con un tocco.
+                const undo = change.paid && !change.paid_date ? () => setInvoicePaid(invoiceId, { paid: false }) : null;
+                showToast(`Fattura n. ${invoiceNumberOf(inv)}: ${saved.paid ? 'pagata' : 'da incassare'}`, 'success', undo);
                 return true;
             } catch (e) {
                 showToast('Pagamento non salvato: ' + e.message, 'error');
@@ -7243,7 +7235,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             // Mini-stats, sul periodo scelto
             const totalExp = shownExpenses.reduce((s, e) => s + parseFloat(e.amount || 0), 0);
             const totalCompensi = shownCompensi.reduce((s, c) => s + (c.counted_eur || 0), 0);
-            const pending = shownExpenses.filter(e => { const b = CostLabels.expenseBadge(e); return b && b.tone === 'pending'; }).length;
+            const pending = shownExpenses.filter(isToConfirm).length;
             const pendingEl = document.getElementById('miniExpensePending');
             document.getElementById('miniExpenseTotal').textContent = formatMoney(totalExp);
             document.getElementById('miniCompensiTotal').textContent = formatCurrency(totalCompensi, '\u20AC');
@@ -8367,6 +8359,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             if (!await reloadLists(companyId, 'notes')) return;
             loadNotes();
             updateNotesBadge();
+            renderDashTasks(); // una nota si apre anche dalla Dashboard
         }
 
         SubmitOnce.bind(document.getElementById('noteForm'), async function() {
@@ -8723,29 +8716,18 @@ att.hidden = !(m.attachments && m.attachments.length);
             const upcomingReminders = NotesLogic.selectUpcomingReminders(
                 reminders, NotesLogic.todayISO(today), NotesLogic.toISODate(oneMonthLater));
 
-            const alertsContainer = document.getElementById('reminderAlerts');
-            alertsContainer.innerHTML = '';
+            document.getElementById('reminderAlerts').innerHTML = upcomingReminders.map(r => {
+                const due = r.due_date || r.date;
+                const name = escapeHtml(r.title || r.description);
+                const days = inDays(NotesLogic.daysBetween(NotesLogic.todayISO(today), due));
+                return `<div class="task-row">${taskText(name, `Scadenza · ${new Date(due).toLocaleDateString('it-IT')} · <b>${days}</b>`)
+                    }<button type="button" class="btn btn-secondary" onclick="markReminderDone(${r.id})" aria-label="Fatto: ${name}">Fatto</button></div>`;
+            }).join('');
 
-            if (upcomingReminders.length > 0) {
-                upcomingReminders.forEach(reminder => {
-                    const daysUntil = NotesLogic.daysBetween(NotesLogic.todayISO(today), reminder.due_date || reminder.date);
-                    const alert = document.createElement('div');
-                    alert.className = 'alert alert-warning';
-                    alert.innerHTML = `
-                        <div>
-                            <strong>Scadenza:</strong> ${escapeHtml(reminder.title || reminder.description)} -
-                            <strong>${daysUntil} giorni</strong> (${new Date(reminder.due_date || reminder.date).toLocaleDateString('it-IT')})
-                        </div>
-                        <button class="btn btn-success" onclick="markReminderDone(${reminder.id})">Fatto</button>
-                    `;
-                    alertsContainer.appendChild(alert);
-                });
-
-                document.getElementById('reminderBadge').textContent = upcomingReminders.length;
-                document.getElementById('reminderBadge').style.display = 'inline-flex';
-            } else {
-                document.getElementById('reminderBadge').style.display = 'none';
-            }
+            const badge = document.getElementById('reminderBadge');
+            badge.textContent = upcomingReminders.length;
+            badge.style.display = upcomingReminders.length ? 'inline-flex' : 'none';
+            renderDashTasks();
         }
 
         // DASHBOARD
@@ -8771,6 +8753,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             animateValue(document.getElementById('totalRevenue'), totalRevenue, v => formatMoney(v));
             animateValue(document.getElementById('totalExpenses'), totalExpensesAmount, v => formatMoney(v));
             animateValue(document.getElementById('netRevenue'), netRevenue, v => formatMoney(v));
+            document.getElementById('netRevenue').classList.toggle('is-neg', netRevenue < 0);
             // Le spese sono tutte nella moneta base (quelle in dollari, al cambio del loro giorno): il fatturato in un'altra
             // moneta resta com'è anche nel Netto.
             showOthers('totalRevenue', revenue);
@@ -8834,245 +8817,82 @@ att.hidden = !(m.attachments && m.attachments.length);
             updateFinanceChart();
         }
 
-        function updateFinanceChart() {
-            const canvas = document.getElementById('financeChart');
-            const ctx = canvas.getContext('2d');
-
-            if (window.financeChartInstance) {
-                window.financeChartInstance.destroy();
-            }
-
-            const months = [];
-            const revenues = [];
-            const expensesData = [];
-            const currentDate = new Date();
-
-            for (let i = 11; i >= 0; i--) {
-                const date = new Date(currentDate.getFullYear(), currentDate.getMonth() - i, 1);
-                const monthName = date.toLocaleDateString('it-IT', { month: 'short', year: '2-digit' });
-                months.push(monthName);
-
-                const monthRevenue = invoiceTotals(invoices
-                    .filter(inv => {
-                        const invDate = new Date(inv.invoice_date || inv.date);
-                        return invDate.getMonth() === date.getMonth() &&
-                               invDate.getFullYear() === date.getFullYear();
-                    }));
-
-                const monthExpenses = expenses
-                    .filter(exp => {
-                        const expDate = new Date(exp.expense_date || exp.date);
-                        return expDate.getMonth() === date.getMonth() &&
-                               expDate.getFullYear() === date.getFullYear();
-                    })
-                    .reduce((sum, exp) => sum + parseFloat(exp.amount), 0);
-
-                revenues.push(monthRevenue);
-                expensesData.push(monthExpenses);
-            }
-
-            // Una linea per ogni altra moneta in cui hai fatturato: tratteggiata, con le sue cifre.
-            const otherCurrencies = [...new Set(revenues.flatMap(t => t.others.map(o => o.cur)))].sort();
-            const axisSymbol = otherCurrencies.length ? '' : baseSymbol(); // sull'asse ci sono più monete: solo i numeri
-
-            window.financeChartInstance = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: months,
-                    datasets: [
-                        {
-                            label: `Fatturato (${baseSymbol()})`,
-                            symbol: baseSymbol(),
-                            data: revenues.map(t => t.total),
-                            borderColor: '#1F3FD6',
-                            backgroundColor: '#1F3FD6',
-                            cubicInterpolationMode: 'monotone',
-                            tension: 0.4,
-                            fill: false,
-                            borderWidth: 2,
-                            borderCapStyle: 'round',
-                            borderJoinStyle: 'round',
-                            pointRadius: 0,
-                            pointHoverRadius: 4,
-                            pointHoverBackgroundColor: '#1F3FD6',
-                            pointHoverBorderColor: '#FFFFFF',
-                            pointHoverBorderWidth: 2,
-                            pointStyle: 'circle'
-                        },
-                        ...otherCurrencies.map(cur => ({
-                            label: `Fatturato (${currencySymbols[cur] || cur})`,
-                            symbol: currencySymbols[cur] || cur + ' ',
-                            data: revenues.map(t => (t.others.find(o => o.cur === cur) || { total: 0 }).total),
-                            borderColor: '#1F3FD6',
-                            backgroundColor: '#FFFFFF',
-                            borderDash: [5, 5],
-                            cubicInterpolationMode: 'monotone',
-                            tension: 0.4,
-                            fill: false,
-                            borderWidth: 1.5,
-                            borderJoinStyle: 'round',
-                            pointRadius: 0,
-                            pointHoverRadius: 4,
-                            pointHoverBackgroundColor: '#FFFFFF',
-                            pointHoverBorderColor: '#1F3FD6',
-                            pointHoverBorderWidth: 2
-                        })),
-                        {
-                            label: `Spese (${baseSymbol()})`,
-                            symbol: baseSymbol(),
-                            data: expensesData,
-                            borderColor: '#8C8C8C',
-                            backgroundColor: '#8C8C8C',
-                            cubicInterpolationMode: 'monotone',
-                            tension: 0.4,
-                            fill: false,
-                            borderWidth: 1.5,
-                            borderCapStyle: 'round',
-                            pointRadius: 0,
-                            pointHoverRadius: 4,
-                            pointHoverBackgroundColor: '#8C8C8C',
-                            pointHoverBorderColor: '#FFFFFF',
-                            pointHoverBorderWidth: 2
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    layout: { padding: { top: 8, right: 8, bottom: 4 } },
-                    interaction: {
-                        intersect: false,
-                        mode: 'index'
-                    },
-                    plugins: {
-                        legend: {
-                            display: true,
-                            position: 'top',
-                            align: 'end',
-                            labels: {
-                                color: '#6B6B6B',
-                                font: { family: 'Inter Tight', size: 12, weight: '400' },
-                                padding: 18,
-                                usePointStyle: true,
-                                pointStyle: 'circle',
-                                boxWidth: 8,
-                                boxHeight: 8
-                            }
-                        },
-                        tooltip: {
-                            backgroundColor: '#0A0A0A',
-                            titleColor: '#B3B3B3',
-                            bodyColor: '#FFFFFF',
-                            borderColor: 'rgba(255, 255, 255, 0.08)',
-                            borderWidth: 1,
-                            padding: 12,
-                            cornerRadius: 8,
-                            displayColors: true,
-                            usePointStyle: true,
-                            boxPadding: 6,
-                            titleFont: { family: 'Inter Tight', size: 12, weight: '400' },
-                            bodyFont: { family: 'Inter Tight', size: 13, weight: '500' },
-                            callbacks: {
-                                label: function(ctx) {
-                                    const v = ctx.parsed.y || 0;
-                                    return '  ' + ctx.dataset.label.replace(/ \(.+\)$/, '') + ': ' + ctx.dataset.symbol + v.toLocaleString('it-IT', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-                                }
-                            }
-                        }
-                    },
-                    scales: {
-                        x: {
-                            grid: { display: false },
-                            border: { display: false },
-                            ticks: {
-                                color: '#6B6B6B',
-                                font: { family: 'Inter Tight', size: 12, weight: '400' },
-                                padding: 8,
-                                maxRotation: 0,
-                                autoSkipPadding: 16
-                            }
-                        },
-                        y: {
-                            beginAtZero: true,
-                            grid: {
-                                color: 'rgba(10, 10, 10, 0.06)',
-                                drawBorder: false
-                            },
-                            border: { display: false },
-                            ticks: {
-                                color: '#6B6B6B',
-                                font: { family: 'Inter Tight', size: 12, weight: '400' },
-                                padding: 10,
-                                maxTicksLimit: 6,
-                                callback: function(value) {
-                                    if (value >= 1000) return axisSymbol + (value / 1000) + 'k';
-                                    return axisSymbol + value.toLocaleString('it-IT');
-                                }
-                            }
-                        }
-                    }
-                }
+        // ----- Andamento: gli ultimi 12 mesi, a colonne -----
+        // Una serie per il fatturato di ogni moneta (la base per prima) e una per le spese.
+        function financeSeries() {
+            const today = new Date();
+            const months = Array.from({ length: 12 }, (_, i) => new Date(today.getFullYear(), today.getMonth() - 11 + i, 1));
+            const inMonth = (list, dateOf, m) => list.filter(x => {
+                const d = new Date(dateOf(x));
+                return d.getMonth() === m.getMonth() && d.getFullYear() === m.getFullYear();
             });
+            const revenues = months.map(m => invoiceTotals(inMonth(invoices, invoiceDate, m)));
+            const otherCurrencies = [...new Set(revenues.flatMap(t => t.others.map(o => o.cur)))].sort();
+            return {
+                labels: months.map(m => m.toLocaleDateString('it-IT', { month: 'short', year: '2-digit' })),
+                revenue: { label: 'Fatturato', symbol: baseSymbol(), data: revenues.map(t => t.total) },
+                others: otherCurrencies.map(cur => ({
+                    label: 'Fatturato', symbol: currencySymbols[cur] || cur + ' ',
+                    data: revenues.map(t => (t.others.find(o => o.cur === cur) || { total: 0 }).total)
+                })),
+                spent: { label: 'Spese', symbol: baseSymbol(), out: true, data: months.map(m => inMonth(expenses, expenseDate, m).reduce((s, e) => s + parseFloat(e.amount), 0)) }
+            };
         }
 
-        function updateCustomersChart() {
-            const canvas = document.getElementById('customersChart');
-            const ctx = canvas.getContext('2d');
+        // Una moneta per riquadro: euro e dollari non stanno sulla stessa scala. Sopra ogni riquadro, le cifre del mese scelto.
+        function updateFinanceChart() {
+            const { labels, revenue, others, spent } = financeSeries();
+            const chart = document.getElementById('financeChart');
+            const last = labels.length - 1;
+            const now = new Date();
+            const back = appPeriod.mode === 'M' ? (now.getFullYear() - appPeriod.year) * 12 + now.getMonth() + 1 - appPeriod.month : 0;
+            const own = back >= 0 && back <= last ? last - back : last; // il mese che si sta guardando, se sta nei dodici
+            const make = html => { const t = document.createElement('template'); t.innerHTML = html; return t.content.firstElementChild; };
+            const tone = s => s.out ? 'is-out' : 'is-in';
+            const short = (v, symbol) => v >= 1000 ? `${symbol}${(v / 1000).toLocaleString('it-IT')}k` : symbol + v.toLocaleString('it-IT');
+            // Tre passi tondi (1, 2, 2,5 o 5 per una potenza di dieci) che coprono il massimo.
+            const roundStep = max => {
+                const p = Math.pow(10, Math.floor(Math.log10(max / 3)));
+                return [1, 2, 2.5, 5, 10].map(m => m * p).find(s => s >= max / 3);
+            };
 
-            if (window.customersChartInstance) {
-                window.customersChartInstance.destroy();
-            }
-
-            const sorted = Object.entries(invoicesByCustomer(invoices))
-                .map(([cid, list]) => [cid, invoiceTotals(list).total])
-                .sort((a, b) => b[1] - a[1])
-                .slice(0, 10);
-
-            if (sorted.length === 0) {
-                canvas.parentElement.innerHTML = '<div class="empty-state">Nessun dato disponibile.</div>';
-                return;
-            }
-
-            const labels = sorted.map(([id]) => {
-                const customer = customers.find(c => c.id == id);
-                return customer ? customer.name : 'Cliente eliminato';
-            });
-
-            const data = sorted.map(([, revenue]) => revenue);
-
-            window.customersChartInstance = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: `Fatturato (${baseSymbol()})`,
-                        data: data,
-                        backgroundColor: 'rgba(31, 63, 214, 0.85)',
-                        borderColor: '#1F3FD6',
-                        borderWidth: 2
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    indexAxis: 'y',
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
-                    },
-                    scales: {
-                        x: {
-                            beginAtZero: true,
-                            ticks: {
-                                callback: function(value) {
-                                    return baseSymbol() + value.toLocaleString('it-IT');
-                                }
-                            }
-                        }
-                    }
+            const panels = [[revenue, spent], ...others.map(s => [s])].map((series, p) => {
+                const top = Math.max(...series.flatMap(s => s.data), 0);
+                const step = top ? roundStep(top) : 1;
+                const max = top ? Math.ceil(top / step) * step : 1;
+                const el = make(`<div class="bar-panel${p ? ' bar-panel--small' : ''}"><div class="bar-read"></div><div class="bar-plot"><div class="bar-grid"></div><div class="bar-cols"></div></div></div>`);
+                // Il riquadro piccolo ha solo lo zero e il massimo.
+                for (let v = 0; top && v <= max + step / 10; v += p ? max : step) {
+                    el.querySelector('.bar-grid').append(make(`<span class="bar-tick" style="bottom:${v / max * 100}%"><i>${short(v, series[0].symbol)}</i></span>`));
                 }
+                labels.forEach((name, i) => {
+                    const [month, year] = name.split(' ');
+                    el.querySelector('.bar-cols').append(make(`<span class="bar-col" data-i="${i}"><span class="bar-pair">${
+                        series.map(s => `<b class="${tone(s)}" style="height:${s.data[i] / max * 100}%"></b>`).join('')
+                    }</span><em>${month}${month.startsWith('gen') ? `<small> ${year}</small>` : ''}</em></span>`));
+                });
+                return { el, series };
             });
+            chart.replaceChildren(...panels.map(p => p.el));
+
+            let at = own;
+            const show = i => {
+                at = i;
+                panels.forEach(({ el, series }) => {
+                    el.querySelectorAll('.bar-col').forEach((c, n) => c.classList.toggle('is-on', n === i));
+                    el.querySelector('.bar-read').innerHTML = `<strong>${labels[i]}</strong>` + series.map(s =>
+                        `<span class="${tone(s)}"><i></i><span>${s.label}</span><b>${formatCurrency(s.data[i], s.symbol)}</b></span>`).join('');
+                });
+            };
+            show(own);
+            chart.onpointermove = chart.onclick = e => { const c = e.target.closest('.bar-col'); if (c) show(+c.dataset.i); };
+            chart.onpointerleave = e => { if (e.pointerType === 'mouse') show(own); };
+            chart.onkeydown = e => {
+                const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+                if (!d) return;
+                e.preventDefault();
+                show(Math.min(last, Math.max(0, at + d)));
+            };
         }
 
         // REPORTS
