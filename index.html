@@ -373,16 +373,13 @@
         .card h2 { margin-bottom: 20px; font-family: var(--font-display); font-size: 16px; font-weight: 500; color: var(--text-primary); }
 
         /* ===== FORMS ===== */
-        .form-group { margin-bottom: 18px; }
+        .form-group { margin-bottom: 16px; }
 
-        .form-group label { display: block; margin-bottom: 6px; font-weight: 400; color: var(--text-secondary); font-size: 13px; font-family: var(--font-body); }
+        .form-group label { display: block; font-weight: 400; color: var(--text-secondary); font-family: var(--font-body); }
 
         .form-group input, .form-group textarea, .form-group select {
-            width: 100%; height: 44px; padding: 0 12px;
-            border: 1px solid var(--border-strong); border-radius: 8px;
-            font-size: 16px; font-weight: 400; font-family: var(--font-body);
-            background: transparent; color: var(--text-primary);
-            transition: border-color 150ms ease-out;
+            width: 100%; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 8px; font-size: 16px; font-weight: 400; font-family: var(--font-body);
+            background: transparent; color: var(--text-primary); transition: border-color 150ms ease-out;
         }
 
         @media (hover: hover) { .form-group input:hover, .form-group textarea:hover, .form-group select:hover { border-color: var(--border-hover); background: transparent; } }
@@ -439,11 +436,9 @@
         /* ===== CHART ===== */
 
         /* ===== INVOICE / EXPENSE ITEMS ===== */
-        .invoice-items {
-            margin-top: 20px;
-        }
+        .invoice-items { margin-top: 0; }
 
-        .invoice-item { display: grid; grid-template-columns: 3fr 1fr 44px; gap: 10px; margin-bottom: 0; align-items: end; }
+        .invoice-item { display: grid; margin-bottom: 0; align-items: end; grid-template-columns: minmax(0, 1fr) 130px 36px; gap: 8px; }
 
         .empty-state { text-align: center; padding: 48px 20px; color: var(--text-secondary); font-size: 15px; }
 
@@ -551,15 +546,13 @@
         }
 
         .modal-content {
-            position: relative; width: 90%; max-width: 600px; max-height: 90vh; max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain;
-            padding: 28px; background: var(--bg-card);
-            border: 1px solid var(--border-color); border-radius: 12px; box-shadow: var(--elev-4);
-            animation: slideUp 300ms ease-out both;
+            position: relative; width: 90%; max-height: 90vh; max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--bg-card);
+            border: 1px solid var(--border-color); border-radius: 12px; box-shadow: var(--elev-4); animation: slideUp 300ms ease-out both;
         }
 
         @keyframes slideUp { from { transform: translateY(12px); filter: blur(4px); opacity: 0; } }
 
-        .modal-content h2 { margin-bottom: 24px; font-family: var(--font-display); font-size: 19px; font-weight: 500; text-transform: none; }
+        .modal-content h2 { font-family: var(--font-display); font-size: 19px; font-weight: 500; text-transform: none; }
 
         /* ===== SECTION TOOLBAR (stats + actions) ===== */
         .section-toolbar {
@@ -684,7 +677,7 @@
 
         @media (hover: hover) { #noteAlertModal .btn-success:hover { background: var(--green-hover); border-color: var(--green-hover); } }
 
-        .form-group textarea { height: auto; min-height: 88px; padding: 10px 12px; line-height: 1.5; }
+        .form-group textarea { min-height: 88px; padding: 10px 12px; line-height: 1.5; }
 
         .form-group input::placeholder, .form-group textarea::placeholder { color: var(--text-secondary); }
 
@@ -739,17 +732,15 @@
 
         .modal-content form > .btn { margin-top: 6px; }
 
-        .invoice-item .btn { height: 44px; width: 44px; padding: 0; margin: 0 0 18px; }
+        .invoice-item .btn { padding: 0; }
 
         .invoice-total {
-            display: flex; justify-content: space-between; align-items: baseline;
-            margin: 18px 0 22px; padding: 16px 0;
-            border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color);
+            display: flex; justify-content: space-between; align-items: baseline; flex: 1 0 100%; margin: 0 0 6px; padding: 0; border: 0;
         }
 
         .invoice-total > span { font-size: 13px; color: var(--text-secondary); }
 
-        .invoice-total strong { font-size: 21px; font-weight: 400; letter-spacing: -0.02em; }
+        .invoice-total strong { letter-spacing: -0.02em; }
 
         #noteAlertModal .modal-content > .btn { margin-top: 18px; }
 
@@ -805,23 +796,13 @@
             }
 
             /* Forms mobile */
-            .form-row {
-                grid-template-columns: 1fr;
-            }
+            .form-row { grid-template-columns: minmax(0, 1fr); }
 
-            .invoice-item {
-                grid-template-columns: minmax(0, 1fr) 96px 44px;
-            }
+            .invoice-item { grid-template-columns: minmax(0, 1fr) 104px 34px; gap: 6px; }
 
             /* Report mobile */
 
             /* Modals mobile */
-            .modal-content {
-                padding: 24px 20px;
-                border-radius: 12px;
-                width: 94%;
-                max-height: 92vh;
-            }
 
             .modal-content h2 {
                 font-size: 19px;
@@ -846,7 +827,7 @@
             .section-toolbar { flex-direction: column; gap: 0; border-radius: 0; }
             .mini-stats-bar { flex-direction: column; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
             .toolbar-actions { border: 0; }
-            .toolbar-actions .btn { padding: 11px 20px; text-align: center; flex: 0 0 auto; min-height: 40px; }
+            .toolbar-actions .btn { padding: 11px 20px; text-align: center; }
 
             /* Fatture: filtri sopra, ricerca sotto */
             .card:has(> .card-toolbar) { grid-template-columns: minmax(0, 1fr); }
@@ -1184,8 +1165,8 @@
         }
         .wise-picker-panel[hidden] { display: none; }
         .wise-picker-panel input {
-            width: 100%; height: 40px; padding: 0 12px; margin: 0 0 6px; background: transparent; border: 1px solid var(--border-color); border-radius: 8px;
-            color: var(--text-primary); font-family: var(--font-body); font-size: 15px; font-weight: 400;
+            width: 100%; padding: 0 12px; margin: 0 0 6px; background: transparent; border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary);
+            font-family: var(--font-body); font-size: 15px; font-weight: 400;
         }
         .wise-picker-panel input:focus { outline: none; border-color: var(--primary-green); }
         .wise-picker-list { max-height: 320px; overflow-y: auto; overscroll-behavior: contain; }
@@ -1217,8 +1198,8 @@
         .wise-label-who { font-size: 14px; color: var(--text-secondary); line-height: 1.4; overflow-wrap: anywhere; }
         .wise-label-fields { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
         .wise-label-row input, .wise-label-row select {
-            width: 100%; height: 40px; padding: 0 12px; background: transparent; border: 1px solid var(--border-strong); border-radius: 8px;
-            color: var(--text-primary); font-family: var(--font-body); font-size: 15px; font-weight: 400;
+            width: 100%; background: transparent; border: 1px solid var(--border-strong); color: var(--text-primary); font-family: var(--font-body); font-size: 15px;
+            font-weight: 400;
         }
         .wise-label-row select { color-scheme: light; }
         .wise-label-row input:focus, .wise-label-row select:focus { outline: none; border-color: var(--primary-green); }
@@ -1318,7 +1299,7 @@
            (finestre, menu, avvisi, scheda di riga: --elev-4). L'accento indaco è un pieno, mai un'ombra. */
         :root { --ease-out: cubic-bezier(0.16, 1, 0.3, 1); }
         .sidebar-nav-item.active { background: var(--bg-elev); }
-        .modal-content { background: var(--bg-card); border-color: var(--border-color); }
+        .modal-content { background: var(--bg-card); border-color: var(--border-color); max-width: 560px; padding: 26px 28px 0; }
         input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea {
             background-color: var(--bg-elev);
         }
@@ -1450,7 +1431,7 @@
         .form-group input[readonly] { color: var(--text-secondary); border-color: transparent; background-color: var(--bg-primary); box-shadow: inset 0 0 0 1px var(--border-color); }
         .table-search input { border-radius: 999px; padding-left: 40px; }
         .table-search svg, .table-search i { left: 15px; }
-        .form-group label { font-size: 12.5px; color: var(--text-secondary); }
+        .form-group label { color: var(--text-secondary); font-size: 13px; margin-bottom: 5px; }
 
         /* Dashboard: «Da incassare» e «Previsione del mese» una sotto l'altra, fra fili, poi lo spazio */
         .tag--idle { --tone: var(--text-secondary); }
@@ -1537,7 +1518,7 @@
         /* Finestre: bianche, staccate da un'ombra a strati invece che da un bordo */
         .modal-content, .confirm-box { border-color: transparent; border-radius: 22px; box-shadow: var(--elev-4); }
         .modal-content h2 { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; }
-        .invoice-total strong { font-size: 32px; font-weight: 500; letter-spacing: -0.03em; color: var(--text-primary); }
+        .invoice-total strong { letter-spacing: -0.03em; color: var(--text-primary); }
         .toast { border-color: transparent; border-radius: 14px; }
 
         /* Scheda di riga */
@@ -1616,7 +1597,7 @@
             .list-table th { border-bottom: 0; padding: 8px 0; font-size: 12.5px; font-weight: 500; color: var(--text-secondary); }
             .list-table thead tr { border-bottom: 1px solid var(--border-strong); flex-wrap: nowrap; justify-content: space-between; gap: 0 8px; padding: 2px 0 4px; }
             .list-table tbody tr:first-child { border-top-color: transparent; }
-            .modal-content { border-radius: 20px; }
+            .modal-content { width: 100%; max-width: none !important; max-height: 94dvh; padding: 22px 20px 0; border-radius: 22px 22px 0 0; }
         }
 
         /* ===================================================================
@@ -1654,7 +1635,7 @@
 
         /* Campi a pillola grigia; il blu compare col focus */
         .form-group input, .form-group select, .table-search input, .inbox-folder { border-radius: 999px; }
-        .form-group input, .form-group select { padding-left: 18px; padding-right: 18px; }
+        .form-group input, .form-group select { padding-left: 18px; padding-right: 18px; height: 42px; }
         .form-group textarea { border-radius: 22px; padding-left: 18px; padding-right: 18px; }
         .form-group input:focus, .form-group textarea:focus, .form-group select:focus, .table-search input:focus {
             border-color: var(--primary-green);
@@ -1668,7 +1649,7 @@
         /* Titoli e cifre protagoniste in 700 */
         .main-header h1 { font-weight: 700; letter-spacing: -0.03em; font-size: 26px; white-space: nowrap; }
         .incassi-total .mini-stat-value, .row-sheet__amount { font-weight: 700; }
-        .modal-content h2 { font-weight: 700; }
+        .modal-content h2 { font-weight: 700; margin-bottom: 20px; }
         .logo-text { font-weight: 700; }
         @media (max-width: 768px) { .main-header h1 { font-size: 22px; line-height: 1.15; } }
 
@@ -1841,6 +1822,50 @@
         /* Segnata pagata, sparisce dalla lista: dall'avviso si torna indietro con un tocco */
         .toast__undo { margin: -6px -4px -6px auto; min-height: 36px; padding: 0 12px; background: var(--bg-elev); border: 0; border-radius: 999px; color: var(--text-primary); font: 500 13.5px/1 var(--font-body); cursor: pointer; }
 
+        /* ===== MODULI ===== */
+        .modal-content:not(:has(.form-foot)) { padding-bottom: 26px; }
+        /* Totale e bottoni restano sempre a vista in fondo alla finestra */
+        .form-foot { position: sticky; bottom: 0; z-index: 3; display: flex; align-items: center; gap: 8px; margin: 6px -28px 0; padding: 14px 28px 20px; background: var(--bg-card); border-top: 1px solid var(--line); }
+        .form-foot .btn { margin: 0; }
+        /* Nuova spesa: prima quanto, e in grande */
+        .form-group--amount .amount-cur input { height: 60px; font-size: 32px; font-weight: 600; letter-spacing: -0.03em; }
+        .form-group--amount .amount-cur select { height: 60px; }
+        /* Categoria a un tocco. La tendina resta sotto, invisibile: è lei che tiene il valore e lo salva. */
+        .cat-picks { display: flex; flex-wrap: wrap; gap: 6px; }
+        .cat-picks button { position: relative; min-height: 36px; padding: 0 14px; background: var(--bg-elev); border: 1px solid transparent; border-radius: 999px; color: var(--text-primary); font: 400 14px/1 var(--font-body); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .cat-picks button[aria-pressed="true"] { background: var(--text-primary); color: var(--bg-primary); font-weight: 500; }
+        .cat-picks.is-missing button { border-color: var(--danger); }
+        .cat-picks.is-missing::after { content: 'Scegli la categoria.'; flex: 1 0 100%; font-size: 13px; color: var(--danger); }
+        .select-under { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; opacity: 0; pointer-events: none; }
+        .wise-label-row input, .wise-label-row select { height: 42px; padding: 0 16px; border-color: transparent; border-radius: 999px; background-color: var(--bg-elev); }
+        #taxProfileModal h3 { margin: 18px 0 12px; }
+        /* Nuova fattura: il numero, che non si cambia, accanto al titolo */
+        #invoiceModal .modal-content { max-width: 620px; }
+        #invoiceModal .invoice-number { position: absolute; top: 28px; right: 28px; display: flex; align-items: baseline; gap: 8px; margin: 0; }
+        #invoiceModal .invoice-number label { margin: 0; }
+        #invoiceModal .invoice-number input { width: 3.4em; height: auto; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none !important; text-align: right; font-size: 16px; font-weight: 500; color: var(--text-primary); }
+        #invoiceForm h3 { margin: 10px 0; }
+        .invoice-item:not(:first-child) label { display: none; }
+        .invoice-item .form-group { margin-bottom: 8px; }
+        .invoice-item .btn { width: 36px; height: 42px; margin: 0; background: none; color: var(--text-secondary); }
+        .invoice-item .item-amount { text-align: right; }
+        #invoiceForm > .btn { padding: 8px 14px; margin: 2px 0 16px; }
+        .form-foot:has(.invoice-total) { flex-wrap: wrap; }
+        .invoice-total strong { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+        @media (max-width: 768px) {
+            /* Sul telefono un foglio dal basso, coi bottoni a portata di pollice */
+            .modal.active { align-items: flex-end; }
+            .form-group input, .form-group select { height: 46px; }
+            :is(#expenseForm, #invoiceForm, #reminderForm, #expenseNoteForm) .form-row, #recurringForm .form-row--pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
+            .form-foot { margin: 4px -20px 0; padding: 12px 20px calc(14px + env(safe-area-inset-bottom)); }
+            .form-foot .btn { min-height: 46px; }
+            .form-foot .btn-primary { flex: 1; }
+            .cat-picks button { min-height: 40px; }
+            #invoiceModal .invoice-number { top: 24px; right: 20px; }
+            .invoice-item .btn { width: 34px; height: 46px; }
+            #confirmOverlay .confirm-box { max-width: 340px; }
+        }
+
         /* ===== TELEFONO ===== */
         .tab-bar { display: none; }
         @media print { .tab-bar { display: none !important; } }
@@ -1887,6 +1912,7 @@
             /* Tre cifre: una riga sola */
             .section:not(#customers, #wise-ledger) .mini-stats-bar:has(> .mini-stat:nth-child(3):last-child) { grid-template-columns: repeat(3, auto); justify-content: space-between; }
             .section:not(#customers, #wise-ledger) .mini-stats-bar:has(> .mini-stat:nth-child(3):last-child) .mini-stat-value { font-size: 17px; }
+            .toolbar-actions .btn { flex: 0 0 auto; min-height: 40px; }
 
             /* Righe delle liste */
             th.sortable .sort-caret { margin-left: 2px; }
@@ -2467,13 +2493,13 @@
                                         <input type="number" id="wisePayAmount" step="0.01" min="0.01" required placeholder="0.00" oninput="scheduleWiseQuote()" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-wise-pay-amount">
                                     </div>
                                     <div class="form-group">
-                                        <label>Paga dal saldo</label>
+                                        <label for="wisePaySource">Paga dal saldo</label>
                                         <select id="wisePaySource" onchange="scheduleWiseQuote()"></select>
                                     </div>
                                 </div>
                                 <p id="wisePayCurrencyNote" class="wise-note" hidden></p>
                                 <div class="form-group">
-                                    <label>Causale</label>
+                                    <label for="wisePayReference">Causale</label>
                                     <input type="text" id="wisePayReference" maxlength="140" autocomplete="off" placeholder="Es: Compenso ottobre" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-wise-pay-reference">
                                 </div>
                                 <div class="form-group" id="wisePayPinGroup" hidden>
@@ -2908,36 +2934,36 @@
                 <input type="hidden" id="expenseNoteId">
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Data *</label>
+                        <label for="expenseNoteDate">Data *</label>
                         <input type="date" id="expenseNoteDate" required autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-expense-note-date">
                     </div>
                     <div class="form-group">
-                        <label>Importo *</label>
+                        <label for="expenseNoteAmount">Importo *</label>
                         <input type="number" id="expenseNoteAmount" step="0.01" required placeholder="0.00" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-expense-note-amount">
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label>Descrizione *</label>
+                    <label for="expenseNoteDescription">Descrizione *</label>
                     <input type="text" id="expenseNoteDescription" required placeholder="Es. volo Malta–Bologna, hotel a Milano" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-expense-note-description">
                 </div>
 
                 <input type="hidden" id="expenseNoteAction" value="invoice">
 
                 <div class="form-group" id="expenseNoteCustomerGroup">
-                    <label>Cliente *</label>
+                    <label for="expenseNoteCustomer">Cliente *</label>
                     <select id="expenseNoteCustomer" required>
                         <option value="">Seleziona cliente...</option>
                     </select>
                 </div>
 
                 <div class="form-group">
-                    <label>Note aggiuntive</label>
+                    <label for="expenseNoteNotes">Note aggiuntive</label>
                     <input type="text" id="expenseNoteNotes" placeholder="Dettagli, se servono" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-expense-note-notes">
                 </div>
 
                 <div class="form-group">
-                    <label>Ricevute (immagini o PDF, max 5MB ognuno)</label>
+                    <label for="expenseNoteFiles">Ricevute (immagini o PDF, max 5MB ognuno)</label>
                     <div class="dropzone" id="expenseNoteDropzone" onclick="document.getElementById('expenseNoteFiles').click()">
                         <div class="dropzone__icon"><i data-lucide="upload-cloud"></i></div>
                         <div id="dropzoneText">Trascina qui i file o <span style="color:var(--primary-green);">sfoglia</span></div>
@@ -2946,8 +2972,10 @@
                     <div id="expenseNoteReceiptsList" style="margin-top: 10px;"></div>
                 </div>
 
-                <button type="submit" class="btn btn-primary">Salva</button>
-                <button type="button" class="btn btn-secondary" onclick="closeExpenseNoteModal()">Annulla</button>
+                <div class="form-foot">
+                    <button type="submit" class="btn btn-primary">Salva</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeExpenseNoteModal()">Annulla</button>
+                </div>
             </form>
         </div>
     </div>
@@ -2962,20 +2990,22 @@
             </p>
             <form id="noCompanyForm">
                 <div class="form-group" style="text-align: left;">
-                    <label>Nome azienda *</label>
+                    <label for="noCompanyName">Nome azienda *</label>
                     <input type="text" id="noCompanyName" required placeholder="Es: Mario Rossi Consulting" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-no-company-name">
                 </div>
                 <div class="form-group" style="text-align: left;">
-                    <label>Indirizzo</label>
+                    <label for="noCompanyAddress">Indirizzo</label>
                     <input type="text" id="noCompanyAddress" placeholder="Via Roma 1, Milano" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-no-company-address">
                 </div>
                 <div class="form-group" style="text-align: left;">
-                    <label>Email</label>
+                    <label for="noCompanyEmail">Email</label>
                     <input type="email" id="noCompanyEmail" placeholder="info@azienda.it" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-no-company-email">
                 </div>
-                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">
-                    Crea azienda
-                </button>
+                <div class="form-foot">
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">
+                        Crea azienda
+                    </button>
+                </div>
             </form>
         </div>
     </div>
@@ -2987,27 +3017,29 @@
             <form id="companyForm">
                 <input type="hidden" id="companyId">
                 <div class="form-group">
-                    <label>Nome azienda/LLC *</label>
+                    <label for="companyName">Nome azienda/LLC *</label>
                     <input type="text" id="companyName" required placeholder="Es: My Company LLC" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-company-name">
                 </div>
                 <div class="form-group">
-                    <label>Indirizzo *</label>
+                    <label for="companyAddress">Indirizzo *</label>
                     <textarea id="companyAddress" rows="3" required placeholder="Indirizzo completo" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-company-address"></textarea>
                 </div>
                 <div class="form-group">
-                    <label>Email</label>
+                    <label for="companyEmail">Email</label>
                     <input type="email" id="companyEmail" placeholder="email@company.com" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-company-email">
                 </div>
                 <div class="form-group">
-                    <label>Tax ID / Partita IVA</label>
+                    <label for="companyTaxId">Tax ID / Partita IVA</label>
                     <input type="text" id="companyTaxId" placeholder="Tax ID" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-company-tax-id">
                 </div>
                 <div class="form-group">
-                    <label>Informazioni di pagamento</label>
+                    <label for="companyPayment">Informazioni di pagamento</label>
                     <textarea id="companyPayment" rows="3" placeholder="IBAN, PayPal, ecc." autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-company-payment"></textarea>
                 </div>
-                <button type="submit" class="btn btn-primary">Salva azienda</button>
-                <button type="button" class="btn btn-secondary" onclick="closeCompanyModal()">Annulla</button>
+                <div class="form-foot">
+                    <button type="submit" class="btn btn-primary">Salva azienda</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeCompanyModal()">Annulla</button>
+                </div>
             </form>
         </div>
     </div>
@@ -3019,23 +3051,25 @@
             <form id="customerForm">
                 <input type="hidden" id="customerId">
                 <div class="form-group">
-                    <label>Nome cliente *</label>
+                    <label for="customerName">Nome cliente *</label>
                     <input type="text" id="customerName" required autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-customer-name">
                 </div>
                 <div class="form-group">
-                    <label>Indirizzo</label>
+                    <label for="customerAddress">Indirizzo</label>
                     <textarea id="customerAddress" rows="3" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-customer-address"></textarea>
                 </div>
                 <div class="form-group">
-                    <label>VAT number</label>
+                    <label for="customerVat">VAT number</label>
                     <input type="text" id="customerVat" placeholder="IT12345678901" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-customer-vat">
                 </div>
                 <div class="form-group">
                     <label for="customerEmail">Email per le fatture</label>
                     <input type="text" id="customerEmail" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="amministrazione@cliente.it" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-customer-email">
                 </div>
-                <button type="submit" class="btn btn-primary">Salva</button>
-                <button type="button" class="btn btn-secondary" onclick="closeCustomerModal()">Annulla</button>
+                <div class="form-foot">
+                    <button type="submit" class="btn btn-primary">Salva</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeCustomerModal()">Annulla</button>
+                </div>
             </form>
         </div>
     </div>
@@ -3051,8 +3085,10 @@
                     <label for="paidDateInput">Bonifico visto il *</label>
                     <input type="date" id="paidDateInput" required autocomplete="off">
                 </div>
-                <button type="submit" class="btn btn-primary">Salva</button>
-                <button type="button" class="btn btn-secondary" onclick="closePaidDate()">Annulla</button>
+                <div class="form-foot">
+                    <button type="submit" class="btn btn-primary">Salva</button>
+                    <button type="button" class="btn btn-secondary" onclick="closePaidDate()">Annulla</button>
+                </div>
             </form>
         </div>
     </div>
@@ -3063,25 +3099,25 @@
             <h2 id="invoiceModalTitle">Nuova fattura</h2>
             <form id="invoiceForm">
                 <input type="hidden" id="invoiceId">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Numero fattura *</label>
-                        <input type="number" id="invoiceNumber" required readonly autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-invoice-number">
-                        <small style="color: var(--text-secondary);">Progressivo automatico (non modificabile)</small>
-                    </div>
-                    <div class="form-group">
-                        <label>Data *</label>
-                        <input type="date" id="invoiceDate" required autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-invoice-date">
-                    </div>
+                <!-- Il numero non si sceglie: sta accanto al titolo (.invoice-number) -->
+                <div class="form-group invoice-number" title="Progressivo automatico (non modificabile)">
+                    <label for="invoiceNumber">Numero fattura</label>
+                    <input type="number" id="invoiceNumber" required readonly autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-invoice-number">
+                    <small class="vh">Progressivo automatico (non modificabile)</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="invoiceCustomer">Cliente *</label>
+                    <select id="invoiceCustomer" required onchange="changeInvoiceCustomer()"></select>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Cliente *</label>
-                        <select id="invoiceCustomer" required onchange="changeInvoiceCustomer()"></select>
+                        <label for="invoiceDate">Data *</label>
+                        <input type="date" id="invoiceDate" required autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-invoice-date">
                     </div>
                     <div class="form-group">
-                        <label>Valuta *</label>
+                        <label for="invoiceCurrency">Valuta *</label>
                         <select id="invoiceCurrency" required>
                             <option value="EUR">EUR (&euro;)</option>
                             <option value="USD">USD ($)</option>
@@ -3099,17 +3135,18 @@
                     <div id="pendingNotesList"></div>
                 </div>
 
-                <h3 style="margin: 22px 0 14px 0;">Voci di fattura</h3>
+                <h3>Voci di fattura</h3>
                 <div id="invoiceItemsContainer" class="invoice-items"></div>
                 <button type="button" class="btn btn-secondary" onclick="addInvoiceItem()">+ Aggiungi voce</button>
 
-                <div class="invoice-total">
-                    <span>Totale</span>
-                    <strong><span id="currencySymbol">&euro;</span><span id="invoiceTotal">0.00</span></strong>
+                <div class="form-foot">
+                    <div class="invoice-total">
+                        <span>Totale</span>
+                        <strong><span id="currencySymbol">&euro;</span><span id="invoiceTotal">0.00</span></strong>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="invoiceSubmitBtn">Crea fattura e genera PDF</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeInvoiceModal()">Annulla</button>
                 </div>
-
-                <button type="submit" class="btn btn-primary" id="invoiceSubmitBtn">Crea fattura e genera PDF</button>
-                <button type="button" class="btn btn-secondary" onclick="closeInvoiceModal()">Annulla</button>
             </form>
         </div>
     </div>
@@ -3120,28 +3157,23 @@
             <h2 id="expenseModalTitle">Nuova spesa</h2>
             <form id="expenseForm">
                 <input type="hidden" id="expenseId">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Data *</label>
-                        <input type="date" id="expenseDate" required autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-expense-date">
-                    </div>
-                    <div class="form-group">
-                        <label>Importo *</label>
-                        <div class="amount-cur">
-                            <input type="number" id="expenseAmount" step="0.01" required placeholder="0.00" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-expense-amount">
-                            <select id="expenseCurrency" aria-label="Valuta"><option value="EUR">€ EUR</option><option value="USD">$ USD</option></select>
-                        </div>
+                <!-- Nell'ordine in cui si pensa: quanto, cosa, categoria. La data è già oggi. -->
+                <div class="form-group form-group--amount">
+                    <label for="expenseAmount">Importo *</label>
+                    <div class="amount-cur">
+                        <input type="number" id="expenseAmount" step="0.01" required placeholder="0.00" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-expense-amount">
+                        <select id="expenseCurrency" aria-label="Valuta"><option value="EUR">€ EUR</option><option value="USD">$ USD</option></select>
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label>Descrizione *</label>
+                    <label for="expenseDescription">Descrizione *</label>
                     <input type="text" id="expenseDescription" required placeholder="Es: Acquisto materiale ufficio" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-expense-description">
                 </div>
 
                 <div class="form-group">
                     <label>Categoria *</label>
-                    <select id="expenseCategory" required>
+                    <select id="expenseCategory" class="select-under" tabindex="-1" aria-hidden="true" required>
                         <option value="">Seleziona categoria…</option>
                         <option value="Ufficio">Ufficio e materiali</option>
                         <option value="Software">Software e abbonamenti</option>
@@ -3152,21 +3184,30 @@
                         <option value="Personale">Personale e stipendi</option>
                         <option value="Altro">Altro</option>
                     </select>
+                    <div class="cat-picks" id="expenseCategoryPicks" role="group" aria-label="Categoria"></div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="expenseDate">Data *</label>
+                        <input type="date" id="expenseDate" required autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-expense-date">
+                    </div>
+                    <div class="form-group">
+                        <label>Conto</label>
+                        <select class="account-select" data-for="expenseAccount" data-none="1" aria-label="Conto"></select>
+                        <input hidden type="text" id="expenseAccount" maxlength="120" autocomplete="off" placeholder="Es: Revolut Business" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-expense-account">
+                    </div>
                 </div>
 
                 <div class="form-group">
-                    <label>Conto</label>
-                    <select class="account-select" data-for="expenseAccount" data-none="1" aria-label="Conto"></select>
-                    <input hidden type="text" id="expenseAccount" maxlength="120" autocomplete="off" placeholder="Es: Revolut Business" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-expense-account">
-                </div>
-
-                <div class="form-group">
-                    <label>Sito del fornitore</label>
+                    <label for="expenseLink">Sito del fornitore</label>
                     <input type="text" id="expenseLink" maxlength="500" autocomplete="off" placeholder="Es: northwestregisteredagent.com (dà anche il logo)" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-expense-link">
                 </div>
 
-                <button type="submit" class="btn btn-primary">Salva spesa</button>
-                <button type="button" class="btn btn-secondary" onclick="closeExpenseModal()">Annulla</button>
+                <div class="form-foot">
+                    <button type="submit" class="btn btn-primary">Salva spesa</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeExpenseModal()">Annulla</button>
+                </div>
             </form>
         </div>
     </div>
@@ -3182,8 +3223,10 @@
                     <input type="number" id="expenseConfirmAmount" step="0.01" min="0" required placeholder="0.00" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-expense-confirm-amount">
                 </div>
                 <p class="wise-note">La cifra scritta è una stima. Se è già quella giusta confermala così, altrimenti metti quella della fattura. I mesi dopo restano alla stima.</p>
-                <button type="submit" class="btn btn-primary" id="expenseConfirmSubmit">Conferma</button>
-                <button type="button" class="btn btn-secondary" onclick="closeExpenseConfirm()">Annulla</button>
+                <div class="form-foot">
+                    <button type="submit" class="btn btn-primary" id="expenseConfirmSubmit">Conferma</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeExpenseConfirm()">Annulla</button>
+                </div>
             </form>
         </div>
     </div>
@@ -3208,8 +3251,10 @@
                 <p class="mail-attachment" id="invoiceMailAttachment"></p>
                 <p class="wise-note mail-warn" id="invoiceMailWarn" role="status" hidden></p>
                 <p class="wise-note" id="invoiceMailNote"></p>
-                <button type="submit" class="btn btn-primary" id="invoiceMailSubmit">Invia email</button>
-                <button type="button" class="btn btn-secondary" onclick="closeInvoiceMail()">Annulla</button>
+                <div class="form-foot">
+                    <button type="submit" class="btn btn-primary" id="invoiceMailSubmit">Invia email</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeInvoiceMail()">Annulla</button>
+                </div>
             </form>
         </div>
     </div>
@@ -3224,8 +3269,10 @@
                     <label for="wiseSendPin">PIN per inviare</label>
                     <input type="password" id="wiseSendPin" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" required placeholder="••••" class="wise-pin">
                 </div>
-                <button type="submit" class="btn btn-primary" id="wiseSendSubmit">Invia bonifico</button>
-                <button type="button" class="btn btn-secondary" onclick="closeWiseSend()">Annulla</button>
+                <div class="form-foot">
+                    <button type="submit" class="btn btn-primary" id="wiseSendSubmit">Invia bonifico</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeWiseSend()">Annulla</button>
+                </div>
             </form>
         </div>
     </div>
@@ -3237,8 +3284,10 @@
                 <p class="wise-note">Nel bonifico si possono scegliere solo i beneficiari che hanno un nome qui. Dagli un nome che capisci al volo, tipo «Assistente» o «Mio conto N26». Chi resta vuoto non compare. Su Wise non cambia niente.</p>
                 <p class="wise-note">«Prelievo» serve alla pagina Withdrawals di Personals: i bonifici verso un conto tuo contano per intero («tutto») o per metà («metà», per l'affitto). Si parte da novembre 2026; chi resta su «non conta» non entra nel totale.</p>
                 <div id="wiseLabelsList" class="wise-labels"></div>
-                <button type="submit" class="btn btn-primary" id="wiseLabelsSubmit">Salva nomi</button>
-                <button type="button" class="btn btn-secondary" onclick="closeWiseLabelsModal()">Annulla</button>
+                <div class="form-foot">
+                    <button type="submit" class="btn btn-primary" id="wiseLabelsSubmit">Salva nomi</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeWiseLabelsModal()">Annulla</button>
+                </div>
             </form>
         </div>
     </div>
@@ -3268,8 +3317,10 @@
                     <input type="file" id="inboxFiles" multiple>
                 </div>
                 <p class="wise-note" id="inboxComposeNote"></p>
-                <button type="submit" class="btn btn-primary" id="inboxComposeSubmit">Invia</button>
-                <button type="button" class="btn btn-secondary" onclick="closeInboxCompose()">Annulla</button>
+                <div class="form-foot">
+                    <button type="submit" class="btn btn-primary" id="inboxComposeSubmit">Invia</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeInboxCompose()">Annulla</button>
+                </div>
             </form>
         </div>
     </div>
@@ -3280,7 +3331,7 @@
             <form id="accountMoveForm">
                 <p class="wise-note">Sposta in un colpo solo spese e ricorrenti da un conto a un altro, storico compreso. Per cambiare una voce sola, usa «Modifica» sulla sua riga.</p>
                 <div class="form-group">
-                    <label>Da quale conto</label>
+                    <label for="accountMoveFrom">Da quale conto</label>
                     <select id="accountMoveFrom"></select>
                 </div>
                 <div class="form-group">
@@ -3288,8 +3339,10 @@
                     <select class="account-select" data-for="accountMoveTo" data-none="0" aria-label="Conto"></select>
                     <input hidden type="text" id="accountMoveTo" required maxlength="120" autocomplete="off" placeholder="Es: Wise Business" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-account-move-to">
                 </div>
-                <button type="submit" class="btn btn-primary" id="accountMoveSubmit">Sposta</button>
-                <button type="button" class="btn btn-secondary" onclick="closeAccountMoveModal()">Annulla</button>
+                <div class="form-foot">
+                    <button type="submit" class="btn btn-primary" id="accountMoveSubmit">Sposta</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeAccountMoveModal()">Annulla</button>
+                </div>
             </form>
         </div>
     </div>
@@ -3299,27 +3352,29 @@
             <h2>Nuovo beneficiario</h2>
             <form id="wiseRecipientForm">
                 <div class="form-group">
-                    <label>Nome in Numbers *</label>
+                    <label for="wiseRecipientLabel">Nome in Numbers *</label>
                     <input type="text" id="wiseRecipientLabel" required maxlength="60" autocomplete="off" placeholder="Es: Assistente, Video editor" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-wise-recipient-label">
                 </div>
                 <div class="form-group">
-                    <label>Intestatario del conto *</label>
+                    <label for="wiseRecipientName">Intestatario del conto *</label>
                     <input type="text" id="wiseRecipientName" required maxlength="120" autocomplete="off" placeholder="Nome e cognome, o ragione sociale" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-wise-recipient-name">
                 </div>
                 <div class="form-group">
-                    <label>IBAN *</label>
+                    <label for="wiseRecipientIban">IBAN *</label>
                     <input type="text" id="wiseRecipientIban" required maxlength="42" autocomplete="off" spellcheck="false" placeholder="IT60 X054 2811 1010 0000 0123 456" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-wise-recipient-iban">
                 </div>
                 <div class="form-group">
-                    <label>Il conto è di</label>
+                    <label for="wiseRecipientType">Il conto è di</label>
                     <select id="wiseRecipientType">
                         <option value="PRIVATE">Una persona</option>
                         <option value="BUSINESS">Un'azienda</option>
                     </select>
                 </div>
                 <p class="wise-note">Da qui si aggiungono i conti in euro con IBAN. Gli altri (dollari, sterline…) si aggiungono da Wise e poi compaiono qui.</p>
-                <button type="submit" class="btn btn-primary" id="wiseRecipientSubmit">Salva beneficiario</button>
-                <button type="button" class="btn btn-secondary" onclick="closeWiseRecipientModal()">Annulla</button>
+                <div class="form-foot">
+                    <button type="submit" class="btn btn-primary" id="wiseRecipientSubmit">Salva beneficiario</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeWiseRecipientModal()">Annulla</button>
+                </div>
             </form>
         </div>
     </div>
@@ -3330,41 +3385,49 @@
             <form id="recurringForm">
                 <input type="hidden" id="recurringId">
                 <div class="form-group">
-                    <label>Nome *</label>
+                    <label for="recurringName">Nome *</label>
                     <input type="text" id="recurringName" required placeholder="Es: Render, Vercel, abbonamento software" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-recurring-name">
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Importo *</label>
+                        <label for="recurringAmount">Importo *</label>
                         <div class="amount-cur">
                             <input type="number" id="recurringAmount" step="0.01" required placeholder="0.00" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-recurring-amount">
                             <select id="recurringCurrency" aria-label="Valuta"><option value="EUR">€ EUR</option><option value="USD">$ USD</option></select>
                         </div>
                     </div>
                     <div class="form-group">
-                        <label>Ogni</label>
+                        <label for="recurringFrequency">Ogni</label>
                         <select id="recurringFrequency">
                             <option value="monthly">Mese</option>
                             <option value="yearly">Anno</option>
                         </select>
                     </div>
                 </div>
-                <div class="form-row">
+                <div class="form-group">
+                    <label>Categoria</label>
+                    <select id="recurringCategory" class="select-under" tabindex="-1" aria-hidden="true">
+                        <option value="Software">Software e abbonamenti</option>
+                        <option value="Ufficio">Ufficio e materiali</option>
+                        <option value="Marketing">Marketing e pubblicità</option>
+                        <option value="Trasporti">Trasporti e viaggi</option>
+                        <option value="Consulenze">Consulenze professionali</option>
+                        <option value="Utenze">Utenze e servizi</option>
+                        <option value="Personale">Personale e stipendi</option>
+                        <option value="Altro">Altro</option>
+                    </select>
+                    <div class="cat-picks" id="recurringCategoryPicks" role="group" aria-label="Categoria"></div>
+                </div>
+                <div class="form-row form-row--pair">
                     <div class="form-group">
-                        <label>Giorno del mese</label>
+                        <label for="recurringDay">Giorno del mese</label>
                         <input type="number" id="recurringDay" min="1" max="31" value="1" placeholder="1" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-recurring-day">
                     </div>
                     <div class="form-group">
-                        <label>Categoria</label>
-                        <select id="recurringCategory">
-                            <option value="Software">Software e abbonamenti</option>
-                            <option value="Ufficio">Ufficio e materiali</option>
-                            <option value="Marketing">Marketing e pubblicità</option>
-                            <option value="Trasporti">Trasporti e viaggi</option>
-                            <option value="Consulenze">Consulenze professionali</option>
-                            <option value="Utenze">Utenze e servizi</option>
-                            <option value="Personale">Personale e stipendi</option>
-                            <option value="Altro">Altro</option>
+                        <label for="recurringCostType">Tipo</label>
+                        <select id="recurringCostType">
+                            <option value="fixed">Fisso</option>
+                            <option value="variable">Variabile</option>
                         </select>
                     </div>
                 </div>
@@ -3375,31 +3438,26 @@
                         <input hidden type="text" id="recurringAccount" maxlength="120" autocomplete="off" placeholder="Es: Revolut Business" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-recurring-account">
                     </div>
                     <div class="form-group">
-                        <label>Sito o link per controllare</label>
+                        <label for="recurringLink">Sito o link per controllare</label>
                         <input type="text" id="recurringLink" maxlength="500" autocomplete="off" placeholder="Es: render.com o la pagina della fattura (dà anche il logo)">
-                    </div>
-                    <div class="form-group">
-                        <label>Tipo</label>
-                        <select id="recurringCostType">
-                            <option value="fixed">Fisso</option>
-                            <option value="variable">Variabile</option>
-                        </select>
                     </div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Dal mese</label>
+                        <label for="recurringStart">Dal mese</label>
                         <input type="month" id="recurringStart" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-recurring-start">
                         <small id="recurringStartNote" style="display:none;">Si sceglie solo quando la crei</small>
                     </div>
                     <div class="form-group">
-                        <label>Fino al mese <span style="color:var(--text-secondary);font-weight:400">(vuoto = sempre)</span></label>
+                        <label for="recurringEnd">Fino al mese <span style="color:var(--text-secondary);font-weight:400">(vuoto = sempre)</span></label>
                         <input type="month" id="recurringEnd" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-recurring-end">
                     </div>
                 </div>
                 <p style="font-size:13px;color:var(--text-secondary);margin:4px 0 14px;line-height:1.5">Ogni mese si crea da sola una voce di spesa. Se interrompi, i mesi già segnati restano. Se cambi l'importo, vale solo per i mesi nuovi. Se è variabile l'importo è una stima: la voce del mese nasce «da confermare» e la sistemi con la cifra della fattura.</p>
-                <button type="submit" class="btn btn-primary">Salva ricorrente</button>
-                <button type="button" class="btn btn-secondary" onclick="closeRecurringModal()">Annulla</button>
+                <div class="form-foot">
+                    <button type="submit" class="btn btn-primary">Salva ricorrente</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeRecurringModal()">Annulla</button>
+                </div>
             </form>
         </div>
     </div>
@@ -3411,17 +3469,17 @@
             <form id="reminderForm">
                 <input type="hidden" id="reminderId">
                 <div class="form-group">
-                    <label>Descrizione *</label>
+                    <label for="reminderDescription">Descrizione *</label>
                     <input type="text" id="reminderDescription" required placeholder="Es: Dichiarazione IVA trimestrale" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-reminder-description">
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Data scadenza *</label>
+                        <label for="reminderDate">Data scadenza *</label>
                         <input type="date" id="reminderDate" required autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-reminder-date">
                     </div>
                     <div class="form-group">
-                        <label>Ricorrenza</label>
+                        <label for="reminderRecurrence">Ricorrenza</label>
                         <select id="reminderRecurrence">
                             <option value="once">Una volta</option>
                             <option value="weekly">Settimanale</option>
@@ -3431,8 +3489,10 @@
                     </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary">Salva scadenza</button>
-                <button type="button" class="btn btn-secondary" onclick="closeReminderModal()">Annulla</button>
+                <div class="form-foot">
+                    <button type="submit" class="btn btn-primary">Salva scadenza</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeReminderModal()">Annulla</button>
+                </div>
             </form>
         </div>
     </div>
@@ -3444,22 +3504,24 @@
             <form id="noteForm">
                 <input type="hidden" id="noteId">
                 <div class="form-group">
-                    <label>Titolo *</label>
+                    <label for="noteTitle">Titolo *</label>
                     <input type="text" id="noteTitle" required maxlength="255" placeholder="Es: Provvigioni Deb agosto da recuperare" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-note-title">
                 </div>
 
                 <div class="form-group">
-                    <label>Testo</label>
+                    <label for="noteBody">Testo</label>
                     <textarea id="noteBody" rows="10" placeholder="Incolla qui la mail, gli importi, quello che ti serve avere sotto gli occhi quel giorno." autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-note-body"></textarea>
                 </div>
 
                 <div class="form-group">
-                    <label>Data scadenza *</label>
+                    <label for="noteDate">Data scadenza *</label>
                     <input type="date" id="noteDate" required autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-note-date">
                 </div>
 
-                <button type="submit" class="btn btn-primary">Salva nota</button>
-                <button type="button" class="btn btn-secondary" onclick="closeNoteModal()">Annulla</button>
+                <div class="form-foot">
+                    <button type="submit" class="btn btn-primary">Salva nota</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeNoteModal()">Annulla</button>
+                </div>
             </form>
         </div>
     </div>
@@ -3479,25 +3541,25 @@
             <h2>Impostazioni azienda</h2>
             <form id="settingsForm">
                 <div class="form-group">
-                    <label>Nome azienda *</label>
+                    <label for="settingsCompanyName">Nome azienda *</label>
                     <input type="text" id="settingsCompanyName" required autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-settings-company-name">
                 </div>
                 <div class="form-group">
-                    <label>Indirizzo</label>
+                    <label for="settingsCompanyAddress">Indirizzo</label>
                     <textarea id="settingsCompanyAddress" rows="3" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-settings-company-address"></textarea>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Email</label>
+                        <label for="settingsCompanyEmail">Email</label>
                         <input type="email" id="settingsCompanyEmail" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-settings-company-email">
                     </div>
                     <div class="form-group">
-                        <label>Tax ID</label>
+                        <label for="settingsCompanyTaxId">Tax ID</label>
                         <input type="text" id="settingsCompanyTaxId" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-settings-company-tax-id">
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>Informazioni di pagamento</label>
+                    <label for="settingsCompanyPayment">Informazioni di pagamento</label>
                     <textarea id="settingsCompanyPayment" rows="3" placeholder="IBAN, coordinate bancarie, ecc." autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-settings-company-payment"></textarea>
                 </div>
                 <div class="form-group" id="settingsTaxRow" hidden>
@@ -3541,8 +3603,10 @@
                     </div>
                     <input type="file" id="companyLogoFile" accept=".svg,.png,image/svg+xml,image/png" hidden>
                 </div>
-                <button type="submit" class="btn btn-primary">Salva modifiche</button>
-                <button type="button" class="btn btn-secondary" onclick="closeSettingsModal()">Annulla</button>
+                <div class="form-foot">
+                    <button type="submit" class="btn btn-primary">Salva modifiche</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeSettingsModal()">Annulla</button>
+                </div>
                 <button type="button" class="btn btn-danger" onclick="deleteCurrentCompany()" style="float: right;">Elimina azienda</button>
             </form>
         </div>
@@ -3655,8 +3719,10 @@
                     </div>
                 </div>
                 <p class="wise-note" id="tpError" style="color:var(--danger, #d9534f);" hidden></p>
-                <button type="submit" class="btn btn-primary" id="tpSubmit">Salva</button>
-                <button type="button" class="btn btn-secondary" onclick="closeTaxProfile()">Annulla</button>
+                <div class="form-foot">
+                    <button type="submit" class="btn btn-primary" id="tpSubmit">Salva</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeTaxProfile()">Annulla</button>
+                </div>
             </form>
         </div>
     </div>
@@ -3814,6 +3880,43 @@
         function renderIcons() {
             try { if (window.lucide) lucide.createIcons(); } catch(e) {}
         }
+
+        // ===== FINESTRE =====
+        // Le aprono e chiudono in tanti, sempre con la classe «active»: qui si guarda quella. Aperta una finestra, la pagina sotto
+        // non si raggiunge col Tab; alla chiusura si torna da dove si era partiti.
+        function watchDialogs() {
+            const confirmBox = document.getElementById('confirmOverlay');
+            const behind = document.querySelectorAll('.app-layout, .tab-bar');
+            const backTo = new Map();
+            const watch = new MutationObserver(changes => changes.forEach(({ target: m }) => {
+                const open = m.classList.contains('active');
+                if (open === backTo.has(m)) return;
+                const focused = document.activeElement;
+                behind.forEach(el => { el.inert = !!document.querySelector('.modal.active, #confirmOverlay.active'); });
+                if (open) {
+                    backTo.set(m, focused);
+                    if (m === confirmBox) return; // showConfirm mette il fuoco da sé
+                    const first = [...m.querySelectorAll('input:not([type=hidden]):not([readonly]):not([type=file]), select:not(.select-under), textarea')].find(f => f.offsetParent);
+                    // Sul telefono il fuoco farebbe saltare su la tastiera: solo nella spesa, dove si comincia sempre dalla cifra.
+                    if (first && (matchMedia('(hover: hover)').matches || m.id === 'expenseModal')) first.focus({ preventScroll: true });
+                } else {
+                    const back = backTo.get(m);
+                    backTo.delete(m);
+                    if (back && back.isConnected && document.activeElement === document.body) back.focus({ preventScroll: true });
+                }
+            }));
+            const onClass = { attributes: true, attributeFilter: ['class'] };
+            document.querySelectorAll('.modal').forEach(m => {
+                const box = m.querySelector('.modal-content'), title = m.querySelector('h2');
+                title.id = title.id || m.id + 'Title';
+                box.setAttribute('role', 'dialog');
+                box.setAttribute('aria-modal', 'true');
+                box.setAttribute('aria-labelledby', title.id);
+                watch.observe(m, onClass);
+            });
+            watch.observe(confirmBox, onClass);
+        }
+        watchDialogs();
 
         // ===== CONFIRM DIALOG (promise) =====
         function showConfirm(message, opts = {}) {
@@ -4042,6 +4145,9 @@
                 });
                 calculateInvoiceTotal();
             });
+
+            // La cifra di una voce si riscrive senza cancellare lo zero.
+            document.getElementById('invoiceForm').addEventListener('focusin', e => { if (e.target.matches('.item-amount')) e.target.select(); });
 
             // Strumenti tabella (ricerca + ordinamento + chip)
             initTableTools();
@@ -7069,6 +7175,29 @@ att.hidden = !(m.attachments && m.attachments.length);
             }
         }
 
+        // Categoria a un tocco: un bottone per voce della tendina, che resta sotto (.select-under), tiene il valore e si salva.
+        function drawCategoryPicks(selectId) {
+            const select = document.getElementById(selectId);
+            const box = document.getElementById(selectId + 'Picks');
+            const press = () => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.textContent === select.value));
+            box.classList.remove('is-missing');
+            box.replaceChildren(...[...select.options].filter(o => o.value).map(o => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.textContent = o.value;
+                b.title = o.textContent;
+                b.onclick = () => { select.value = o.value; box.classList.remove('is-missing'); press(); };
+                return b;
+            }));
+            press();
+            // Senza categoria: l'avviso sta sui bottoni, non sulla tendina che non si vede.
+            select.oninvalid = e => {
+                e.preventDefault();
+                box.classList.add('is-missing');
+                if (!select.form.querySelector(':invalid:not(select)')) box.querySelector('button').focus();
+            };
+        }
+
         // EXPENSES
         function setupExpenseDate() {
             document.getElementById('expenseDate').value = NotesLogic.todayISO();
@@ -7116,6 +7245,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             }
 
             initAccountPicker('expenseAccount');
+            drawCategoryPicks('expenseCategory');
             modal.classList.add('active');
         }
 
@@ -8344,6 +8474,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                 document.getElementById('recurringStart').value = NotesLogic.todayISO().slice(0, 7);
             }
             initAccountPicker('recurringAccount');
+            drawCategoryPicks('recurringCategory');
             document.getElementById('recurringModal').classList.add('active');
         }
 
