@@ -581,9 +581,12 @@
         .badge-pending { background: none; border: 0; color: var(--warning); }
 
         .account-select + input { margin-top: 8px; }
-        .inbox-folder { height: 36px; padding: 0 10px; background: transparent; border: 1px solid var(--border-strong); border-radius: 8px; color: var(--text-primary); font-family: var(--font-body); font-size: 14px; color-scheme: light; }
+        .inbox-folder { height: 36px; border: 1px solid var(--border-strong); border-radius: 8px; color: var(--text-primary); font-family: var(--font-body); font-size: 14px; color-scheme: light; }
         .inbox-list { display: flex; flex-direction: column; }
-        .inbox-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; width: 100%; padding: 12px 4px; text-align: left; background: none; border: 0; border-top: 1px solid var(--border-color); color: var(--text-primary); font-family: var(--font-body); cursor: pointer; }
+        .inbox-row {
+            display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line);
+            color: var(--text-primary); font-family: var(--font-body); cursor: pointer; padding: 9px 0;
+        }
         .inbox-row:first-child { border-top: 0; }
         @media (hover: hover) { .inbox-row:hover { background: rgba(10, 10, 10, 0.025); } }
         .inbox-from { font-size: 14px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -628,7 +631,7 @@
         }
 
         /* ===== REPORT GRID ===== */
-        .report-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+        .report-grid { display: grid; align-items: start; gap: 48px; }
         #monthlyReportTable th, #customerReportTable th { white-space: nowrap; }
         #customerReportTable th, #customerReportTable td { padding-left: 8px; padding-right: 8px; }
         #customerReportTable th:first-child, #customerReportTable td:first-child { padding-left: 0; }
@@ -743,7 +746,6 @@
 
             .report-grid {
                 grid-template-columns: 1fr;
-                gap: 8px;
             }
         }
 
@@ -835,7 +837,7 @@
             #recurringTable td:nth-child(3)::before { content: '\00B7  ogni '; margin-right: 0; }
             #recurringTable td:nth-child(4)::before { content: '\00B7  dal '; margin-right: 0; }
 
-            .report-grid { grid-template-columns: 1fr; gap: 8px; }
+            .report-grid { grid-template-columns: 1fr; gap: 32px; }
             /* Riepilogo mensile: resta una tabella, senza il conteggio delle fatture */
             #monthlyReportTable th:nth-child(2), #monthlyReportTable td:nth-child(2) { display: none; }
             #monthlyReportTable th, #monthlyReportTable td { padding: 12px 6px; font-size: 14px; height: auto; }
@@ -1011,7 +1013,7 @@
         }
 
         /* ===== PAGAMENTI (WISE) ===== */
-        .wise-pay-card { max-width: 640px; margin-top: 20px; }
+        .wise-pay-card { max-width: 640px; margin-top: 0; padding: 22px 24px 20px; }
         .wise-pay-card form { margin-top: 4px; }
         .wise-message { padding: 16px 18px; margin: 0 0 24px; border: 1px solid var(--border-color); border-radius: 12px; font-size: 15px; color: var(--text-secondary); line-height: 1.6; }
         .wise-message[hidden], #wiseBody[hidden] { display: none; }
@@ -1026,7 +1028,7 @@
         .pk-head { margin: 0 0 24px; }
         .pk-head h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 20px; font-weight: 500; }
         .pk-head p { margin: 0; font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
-        .pk-status { padding: 14px 18px; margin: 0 0 16px; border: 1px solid var(--border-color); border-radius: 12px; font-size: 15px; line-height: 1.5; }
+        .pk-status { padding: 14px 18px; margin: 0 0 24px; border: 1px solid var(--border-color); border-radius: 12px; font-size: 15px; line-height: 1.5; }
         .pk-status.is-ready { border-color: var(--ok); }
         .pk-status.is-blocked { border-color: var(--danger); }
         .pk-checks { list-style: none; margin: 0; padding: 0; }
@@ -1108,9 +1110,8 @@
         /* Elenco dei beneficiari: al posto della tendina del sistema, che con nomi lunghi era illeggibile. */
         .wise-picker { position: relative; }
         .wise-picker-button {
-            display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 7px 12px;
-            background: transparent; border: 1px solid var(--border-strong); border-radius: 8px; cursor: pointer;
-            color: var(--text-primary); font-family: var(--font-body); font-size: 15px; font-weight: 400; text-align: left;
+            display: flex; align-items: center; gap: 10px; width: 100%; border: 1px solid transparent; cursor: pointer; color: var(--text-primary); font-family: var(--font-body);
+            font-size: 15px; font-weight: 400; text-align: left; min-height: 42px; padding: 5px 16px; background: var(--bg-elev); border-radius: 999px;
         }
         @media (hover: hover) { .wise-picker-button:hover { border-color: var(--border-hover); } }
         .wise-picker-button:focus-visible, .wise-picker-button[aria-expanded="true"] { outline: none; border-color: var(--primary-green); }
@@ -1539,7 +1540,7 @@
             .period-step, .period-modes { border-radius: 14px; }
             .period-arrow, .period-mode { border-radius: 11px; }
             .mini-stat { flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 2px; padding: 0; border: 0; }
-            .mini-stat-value { letter-spacing: -0.01em; font-size: 19px; font-weight: 500; }
+            .mini-stat-value { letter-spacing: -0.01em; }
             .section-toolbar { align-items: stretch; margin-bottom: 16px; padding: 0; }
             .list-table th { border-bottom: 0; padding: 8px 0; font-size: 12.5px; font-weight: 500; color: var(--text-secondary); }
             .list-table thead tr { border-bottom: 1px solid var(--border-strong); flex-wrap: nowrap; justify-content: space-between; gap: 0 8px; padding: 2px 0 4px; }
@@ -1853,6 +1854,65 @@
             :is(.wl-link, .pk-fix, .wl-chip button, .list-table td a)::after { content: ''; position: absolute; inset: -14px -8px; }
         }
 
+        /* ===== REPORT, PAGAMENTI, EMAIL, POSTA, WISE ===== */
+        /* Report */
+        @media (min-width: 769px) {
+            #reports td { height: 42px; padding: 4px 9px; }
+            #reports th { padding-left: 9px; padding-right: 9px; }
+            #reports :is(td, th):first-child { padding-left: 0; }
+            #reports :is(td, th):last-child { padding-right: 0; }
+            #reports #customerReportTable td { height: 48px; }
+            #reports #customerReportTable td:first-child:has(> .row-mark) { padding-left: 42px; }
+        }
+        @media (min-width: 1025px) {
+            .report-grid { grid-template-columns: minmax(0, 440px) minmax(0, 1fr); }
+            #reports td { font-size: 14px; }
+            #reports .num-sub { font-size: 12.5px; }
+        }
+        @media (max-width: 1100px) and (min-width: 769px) { .report-grid { gap: 8px; } }
+
+        /* Pagamenti ed Email: modulo a sinistra, storico a destra. Il bonifico da confermare si vede subito. */
+        @media (min-width: 1180px) {
+            #wiseBody, #mailBody { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 56px; align-items: start; }
+            #wiseBody .card, #mailBody .card { margin: 0 !important; }
+            #wiseBody .card:not(.wise-pay-card) > h2, #mailBody .card:not(.wise-pay-card) > h2 { border-top: 0; padding-top: 4px; margin-bottom: 4px; }
+            :is(#wisePaymentsTable, #mailSentTable), :is(#wisePaymentsTable, #mailSentTable) tbody { display: block; }
+            :is(#wisePaymentsTable, #mailSentTable) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+            :is(#wisePaymentsTable, #mailSentTable) tbody tr { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 11px 0; border-top: 1px solid var(--line); }
+            :is(#wisePaymentsTable, #mailSentTable) tbody tr::before { content: ''; order: 3; flex: 0 0 100%; height: 0; }
+            :is(#wisePaymentsTable, #mailSentTable) td { display: block; order: 5; height: auto; padding: 0; border: 0; font-size: 13px; color: var(--text-secondary); }
+            :is(#wisePaymentsTable, #mailSentTable) td.action-btns { display: none; }
+            :is(#wisePaymentsTable, #mailSentTable) td.empty-state { order: 0; flex: 1 1 100%; padding: 20px 0; text-align: left; }
+            #wisePaymentsTable tbody tr:has(.row-mark) { padding-left: 44px; }
+            #wisePaymentsTable td:nth-child(2) { position: static; order: 1; flex: 1 1 0; height: auto; padding: 0; font-size: 15px; color: var(--text-primary); }
+            #wisePaymentsTable td .row-mark { left: 0; }
+            #wisePaymentsTable td.num { order: 2; font-size: 15px; color: var(--text-primary); }
+            #mailSentTable td:nth-child(3) { order: 1; flex: 1 1 100%; font-size: 15px; color: var(--text-primary); overflow-wrap: anywhere; }
+            :is(#wisePaymentsTable td:nth-child(3), #mailSentTable td:nth-child(2), #mailSentTable td:nth-child(4)):not(:empty)::before { content: '\00B7'; margin-right: 8px; }
+        }
+
+        /* Posta */
+        #inbox .card { padding: 0; border: 0; }
+        #inboxMessageView .card { background: none; }
+        .inbox-folder { appearance: none; -webkit-appearance: none; padding: 0 32px 0 14px; background: var(--bg-elev) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B6B6B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") right 13px center no-repeat; }
+
+        /* Wise, Activity e Form 5472 */
+        #activity .wise-note, #wise-ledger .wise-note { max-width: 72ch; margin-bottom: 18px; }
+        .wl-owner-add input, .wl-loan input { height: 38px; padding: 0 16px; background: var(--bg-elev); border: 1px solid transparent; border-radius: 999px; font: 400 14px/1 var(--font-body); color: var(--text-primary); }
+        .wl-owner-add .btn, .wl-loan .btn { margin: 0; }
+        .wl-link, .pk-fix { position: relative; }
+        #wlBody > .card + .card { margin-top: 40px; }
+        #activityTable td:first-child { white-space: nowrap; }
+        input[type="file"]::file-selector-button { margin-right: 12px; padding: 6px 14px; background: var(--bg-primary); border: 1px solid var(--border-strong); border-radius: 999px; color: var(--text-primary); font: 500 13px/1.2 var(--font-body); cursor: pointer; }
+        @media (max-width: 768px) {
+            #wlTable td:has(select) { flex: 1 1 100%; }
+            #wlTable td:has(select)::before { content: none; }
+            .pk-check { flex-wrap: wrap; gap: 2px 12px; }
+            .pk-tag { flex: 1 0 100%; }
+            .mail-from { font-size: 15px; }
+            .wl-owner-add input, .wl-loan input { height: 44px; font-size: 16px; }
+        }
+
         /* ===== TELEFONO ===== */
         .tab-bar { display: none; }
         @media print { .tab-bar { display: none !important; } }
@@ -1896,6 +1956,9 @@
             .bar-col em { font-size: 11.5px; letter-spacing: -0.02em; }
             .bar-read { gap: 4px 16px; font-size: 13.5px; }
             .bar-panel--small { margin-top: 20px; }
+
+            /* Cifre delle liste: due per riga invece di una */
+            .mini-stat-value { font-size: 19px; font-weight: 500; }
             /* Tre cifre: una riga sola */
             .section:not(#customers, #wise-ledger) .mini-stats-bar:has(> .mini-stat:nth-child(3):last-child) { grid-template-columns: repeat(3, auto); justify-content: space-between; }
             .section:not(#customers, #wise-ledger) .mini-stats-bar:has(> .mini-stat:nth-child(3):last-child) .mini-stat-value { font-size: 17px; }
