@@ -25,6 +25,11 @@
         return MONTHS[period.month - 1] + ' ' + period.year;
     }
 
+    // «Set 2026»: il mese in tre lettere, dove lo spazio è poco.
+    function shortLabel(period) {
+        return period.mode === 'M' ? label(period).replace(/^(\S{3})\S*/, '$1') : label(period);
+    }
+
     // La data si legge come la legge il resto dell'app (new Date + ora locale), così il
     // filtro e la data scritta nella riga dicono sempre lo stesso mese.
     function contains(period, value) {
@@ -95,5 +100,5 @@
         try { if (storage) storage.setItem(STORAGE_KEY, period.mode); } catch (e) { /* memoria bloccata: pazienza */ }
     }
 
-    return { current, label, contains, filter, shift, withMode, previous, previousLabel, endsBefore, monthLabel, load, save, MONTHS };
+    return { current, label, shortLabel, contains, filter, shift, withMode, previous, previousLabel, endsBefore, monthLabel, load, save, MONTHS };
 });

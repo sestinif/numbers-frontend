@@ -26,7 +26,7 @@ function draw(items, opts = {}) {
     const company = { id: 1, name: 'Northwind LLC', address: '30 N Gould St', payment_info: 'IBAN XX00' };
     const generatePDF = new Function('window', 'customers', 'companies', 'currentCompanyId', 'currencySymbols', 'baseSymbol', 'baseCurrency', 'CompanyLogo',
         source + '; return generatePDF;')({ jspdf: { jsPDF: FakePdf } }, opts.customers || [{ id: 1, name: 'D\'Angelo S.r.l.' }], [company], 1, { EUR: '€' }, () => '€', () => 'EUR', { readyInvoice: () => null });
-    return generatePDF({ date: '2026-12-01', customerId: 1, items, total: 100, currency: 'EUR' }, 'blob');
+    return generatePDF({ date: '2026-12-01', customerId: 1, items, total: 100, currency: 'EUR', ...opts.invoice }, 'blob');
 }
 const items = (n, description) => Array.from({ length: n }, (_, i) => ({ description: description || `Voce ${i + 1}`, amount: 10 }));
 const at = (doc, t) => doc.texts.find(x => x.t === t);
@@ -63,4 +63,15 @@ test('la fattura di un cliente eliminato si apre lo stesso', () => {
     const { blob, fileName } = draw(items(1), { customers: [] });
     assert.ok(at(blob, 'Cliente eliminato'));
     assert.strictEqual(fileName, 'Fattura_Cliente_eliminato_2026-12-01.pdf');
+});
+
+test('il numero della fattura sta sotto il titolo; senza numero non resta niente', () => {
+    assert.strictEqual(at(draw(items(1), { invoice: { invoice_number: 34 } }).blob, 'N. 34').y, 36.5);
+    assert.ok(at(draw(items(1), { invoice: { number: '2026-7' } }).blob, 'N. 2026-7'));
+    assert.ok(!draw(items(1)).blob.texts.some(x => /^N\. /.test(x.t)));
+});
+
+test('gli importi hanno il punto delle migliaia e due decimali', () => {
+    const doc = draw([{ description: 'Voce', amount: 4200 }], { invoice: { total: 12345.5 } }).blob;
+    assert.ok(at(doc, '€ 4.200,00') && at(doc, '€ 12.345,50'));
 });

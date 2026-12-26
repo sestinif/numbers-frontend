@@ -1187,6 +1187,7 @@
         @media (hover: hover) { .period-arrow:hover, .period-mode:hover { background: var(--bg-hover); color: var(--text-primary); } }
         .period-mode.active { background: var(--bg-hover); color: var(--text-primary); font-weight: 500; }
         .period-label { padding: 0 6px; text-align: center; font-weight: 500; color: var(--text-primary); }
+        .period-short { display: none; }
         .period-bar:has(+ .period-notice:not([hidden])) { margin-bottom: 12px; }
         .period-notice { display: flex; align-items: center; gap: 10px; margin: 0 0 28px; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; color: var(--text-secondary); }
         .period-notice[hidden] { display: none; }
@@ -1972,6 +1973,8 @@
             .content > .period-bar { flex-flow: row nowrap; align-items: center; gap: 8px; margin: 0 0 18px; }
             .content > .period-bar .period-step { flex: 1 1 auto; min-width: 0; }
             .content > .period-bar .period-label { min-width: 0; padding: 0; font-size: 14px; white-space: nowrap; }
+            .period-full { display: none; }
+            .period-short { display: inline; }
             .content > .period-bar :is(.period-arrow, .period-mode) { height: 38px; }
             .content > .period-bar .period-arrow { width: 32px; }
             .content > .period-bar .period-mode { flex: 0 0 auto; padding: 0 10px; font-size: 14px; }
@@ -4457,7 +4460,10 @@
             const bar = document.getElementById('periodBar');
             if (!bar) return;
             if (sectionId) bar.hidden = !PERIOD_SECTIONS[sectionId];
-            document.getElementById('periodLabel').textContent = Period.label(appPeriod);
+            // Sul telefono il mese intero («Settembre 2026») copriva la freccia: lì si vede «Set 2026».
+            const label = Period.label(appPeriod), short = Period.shortLabel(appPeriod);
+            document.getElementById('periodLabel').innerHTML = short === label ? label
+                : `<span class="period-full">${label}</span><span class="period-short">${short}</span>`;
             bar.querySelectorAll('.period-mode').forEach(b => {
                 const on = b.dataset.mode === appPeriod.mode;
                 b.classList.toggle('active', on);
@@ -7235,7 +7241,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             const invoiceDate = new Date(invoice.date || invoice.invoice_date);
 
             const items = typeof invoice.items === 'string' ? JSON.parse(invoice.items) : invoice.items;
-            const fmtAmount = (n) => `${symbol} ${parseFloat(n).toLocaleString('it-IT', {minimumFractionDigits: 2})}`;
+            const fmtAmount = (n) => `${symbol} ${parseFloat(n).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' })}`;
 
             // Stile svizzero: bianco, nero, un grigio per le etichette, linee sottili. Nessun colore.
             const ink = [17, 17, 17];
@@ -7284,6 +7290,15 @@ att.hidden = !(m.attachments && m.attachments.length);
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(26);
             doc.text('Fattura', right, 30, { align: 'right' });
+            // Il numero sotto il titolo, lo stesso di elenco ed email.
+            const invoiceNumber = invoice.invoice_number || invoice.number;
+            if (invoiceNumber) {
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(10);
+                doc.setTextColor(...dark);
+                doc.text(`N. ${invoiceNumber}`, right, 36.5, { align: 'right' });
+                doc.setTextColor(...ink);
+            }
 
             hair(42, ink, 0.35);
 

@@ -13,6 +13,9 @@ test('l\'etichetta dice mese e anno, solo l\'anno, oppure Tutto', () => {
     assert.strictEqual(P.label({ mode: 'M', year: 2025, month: 1 }), 'Gennaio 2025');
     assert.strictEqual(P.label({ mode: 'A', year: 2026, month: 10 }), '2026');
     assert.strictEqual(P.label({ mode: 'T', year: 2026, month: 10 }), 'Tutto');
+    assert.strictEqual(P.shortLabel({ mode: 'M', year: 2026, month: 9 }), 'Set 2026');
+    assert.strictEqual(P.shortLabel({ mode: 'A', year: 2026, month: 9 }), '2026');
+    assert.strictEqual(P.shortLabel({ mode: 'T', year: 2026, month: 9 }), 'Tutto');
 });
 
 test('una data sta nel periodo se cade in quel mese, in quell\'anno, o sempre con Tutto', () => {
