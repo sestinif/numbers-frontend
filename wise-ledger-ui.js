@@ -35,7 +35,10 @@
 
     // Come si chiama quello che vale per il movimento, e da dove viene.
     function effectiveNote(m) {
-        if (m && m.effective && m.effective.source === 'owner_name') return 'dal nome «Proprietario»';
+        const source = m && m.effective && m.effective.source;
+        if (source === 'owner_name') return 'dal nome «Proprietario»';
+        if (source === 'recipient') return m.account_label ? `dal beneficiario «${m.account_label}»` : 'dal beneficiario';
+        if (source === 'kind') return 'riconosciuto da solo';
         return '';
     }
 

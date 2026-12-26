@@ -17,8 +17,8 @@ const january = () => withBalance([
     mv('2027-01-05', 'out', 30.2, { kind: 'carta', counterparty: 'RENDER.COM', fee: 0.2 }),
     mv('2027-01-06', 'out', 109, { kind: 'carta', counterparty: 'Claude.ai Subscription' }),
     mv('2027-01-07', 'out', 1500, { key: 'owner_distribution', counterparty: 'Federico Sestini', account_label: 'Revolut Personale' }),
-    mv('2027-01-08', 'out', 1000, { counterparty: 'Federico Sestini', account_label: 'Bunq' }),
-    mv('2027-01-09', 'out', 500, { counterparty: 'Oakstone Thirteen LLC', account_label: 'Mercury' }),
+    mv('2027-01-08', 'out', 1000, { key: 'owner_distribution', counterparty: 'Federico Sestini', account_label: 'Bunq' }),
+    mv('2027-01-09', 'out', 500, { key: 'internal_transfer', counterparty: 'Oakstone Thirteen LLC', account_label: 'Mercury' }),
     mv('2027-01-10', 'out', 1.1, { kind: 'commissione' }),
     mv('2027-01-11', 'in', 200, { key: 'owner_contribution', counterparty: 'Federico Sestini' })
 ], 1000);
@@ -96,6 +96,7 @@ test('il tipo scelto a mano vince; un compenso verso un conto fuori mappa si ved
     assert.strictEqual(Month.bucketOf(mv('2027-01-02', 'out', 9, { kind: 'carta', key: 'owner_distribution', counterparty: 'Intesa' })).to, 'other');
     assert.strictEqual(Month.bucketOf(mv('2027-01-02', 'out', 9, { key: 'expense', account_label: 'Mercury' })).type, 'cost');
     assert.strictEqual(Month.bucketOf(mv('2027-01-02', 'out', 9, { counterparty: 'Mario', reference: 'cena bunq' })).type, 'unknown');
+    assert.strictEqual(Month.bucketOf(mv('2027-01-02', 'out', 9, { counterparty: 'Anna', account_label: 'Assistente – Revolut' })).type, 'unknown', 'il nome Revolut da solo non fa un compenso');
 });
 
 test('un rimborso sulla carta abbassa il costo', () => {

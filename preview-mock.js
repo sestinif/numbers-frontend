@@ -129,7 +129,8 @@
         { key: 'client_income', label: 'Entrata cliente', direction: 'in', owner: false },
         { key: 'expense', label: 'Spesa', direction: 'out', owner: false },
         { key: 'wise_fee', label: 'Commissione Wise', direction: 'out', owner: false },
-        { key: 'own_conversion', label: 'Conversione tra i miei conti Wise', direction: null, owner: false }
+        { key: 'own_conversion', label: 'Conversione tra i miei conti Wise', direction: null, owner: false },
+        { key: 'internal_transfer', label: 'Giroconto con un altro conto dell\'azienda (Mercury)', direction: null, owner: false }
     ];
     let ledgerOwners = [{ id: 1, name: 'Federico Sestini' }];
     let ledgerLoan = { opening_balance: 2000, closing_balance: 2700, interest: 40 };
@@ -197,7 +198,10 @@
     function ledgerRow(m, ownerNames) {
         let eff = { key: null, source: null };
         if (m.class) eff = { key: m.class, source: 'manual' };
+        else if (m.direction === 'out' && /revolut|bunq/i.test(m.account_label || '')) eff = { key: 'owner_distribution', source: 'recipient' };
+        else if (m.direction === 'out' && /mercury/i.test(m.account_label || '')) eff = { key: 'internal_transfer', source: 'recipient' };
         else if (m.kind === 'bonifico' && ownerNames.has(String(m.counterparty).toLowerCase())) eff = { key: m.direction === 'in' ? 'owner_contribution' : 'owner_distribution', source: 'owner_name' };
+        else if ({ carta: 1, commissione: 1, conversione: 1 }[m.kind] && (m.kind !== 'carta' || m.direction === 'out')) eff = { key: { carta: 'expense', commissione: 'wise_fee', conversione: 'own_conversion' }[m.kind], source: 'kind' };
         return Object.assign({}, m, { effective: eff });
     }
     function ledgerRegister(year) {

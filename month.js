@@ -39,13 +39,14 @@
     // Per i miei conti vale il nome dato al beneficiario; la causale no («cena con revolut» non è un bonifico a Revolut).
     const accountOf = m => ' ' + norm(m.account_label || m.counterparty) + ' ';
 
-    // Che cos'è un movimento. Prima quello scelto a mano, poi quello che si capisce da solo, altrimenti «da classificare».
+    // Che cos'è un movimento. Lo decide il server (m.effective): la scelta a mano, poi il beneficiario segnato in
+    // «Nomi beneficiari», poi il tipo di riga. Qui il nome serve solo a dire QUALE conto di Federico è, mai se è suo:
+    // un beneficiario «Assistente – Revolut» non è un compenso.
     function bucketOf(m) {
         const key = m.effective && m.effective.key;
-        const manual = !!key && (!m.effective.source || m.effective.source === 'manual');
         const account = accountOf(m);
         const mine = PAYOUTS.find(p => account.includes(' ' + p.key + ' '));
-        if (key === 'internal_transfer' || (!manual && m.kind === 'bonifico' && account.includes(' mercury '))) return { type: 'reserve' };
+        if (key === 'internal_transfer') return { type: 'reserve' };
         if (key === 'owner_distribution') return { type: 'payout', to: mine ? mine.key : 'other' };
         if (key === 'owner_contribution') return { type: 'ownerIn' };
         if (key === 'loan_from_owner' || key === 'loan_repayment') return { type: 'loan' };
@@ -53,7 +54,6 @@
         if (key === 'expense') return { type: 'cost' };
         if (key === 'wise_fee' || (!key && m.kind === 'commissione')) return { type: 'fee' };
         if (key === 'own_conversion' || (!key && m.kind === 'conversione')) return { type: 'conversion' };
-        if (!key && m.direction === 'out' && m.kind === 'bonifico' && mine) return { type: 'payout', to: mine.key };
         // La carta di Wise paga solo cose dell'azienda; un riaccredito sulla carta abbassa il costo.
         if (!key && m.kind === 'carta') return { type: 'cost' };
         return { type: 'unknown' };

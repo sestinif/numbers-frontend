@@ -3375,7 +3375,7 @@
             <h2>Nomi dei beneficiari</h2>
             <form id="wiseLabelsForm">
                 <p class="wise-note">Nel bonifico si possono scegliere solo i beneficiari che hanno un nome qui. Dagli un nome che capisci al volo, tipo «Assistente» o «Mio conto N26». Chi resta vuoto non compare. Su Wise non cambia niente.</p>
-                <p class="wise-note">«Prelievo» serve alla pagina Withdrawals di Personals: i bonifici verso un conto tuo contano per intero («tutto») o per metà («metà», per l'affitto). Si parte da novembre 2026; chi resta su «non conta» non entra nel totale.</p>
+                <p class="wise-note">«Prelievo: tutto» dice che è un conto tuo: i bonifici lì sono compensi, in Numbers e nel registro del Form 5472. «Metà» serve per l'affitto. Nel nome scrivi la banca: Revolut, Bunq o Mercury. Mercury resta su «non conta», perché è un conto dell'azienda. Personals conta i prelievi da novembre 2026, tranne quelli su Bunq, che sono risparmio.</p>
                 <div id="wiseLabelsList" class="wise-labels"></div>
                 <div class="form-foot">
                     <button type="submit" class="btn btn-primary" id="wiseLabelsSubmit">Salva nomi</button>
@@ -5949,7 +5949,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                         ${line('Commissioni Wise', minus(v.fees))}
                         ${line('Compensi tuoi', minus(v.payouts))}
                         ${line('Resta nella LLC', fmt(v.left), 'is-total' + (v.left < 0 ? ' is-neg' : ''))}
-                        ${v.reserve ? line('di cui messi su Mercury', fmt(v.reserve), 'is-sub') : ''}
+                        ${v.reserve ? line(v.reserve > 0 ? 'di cui messi su Mercury' : 'più quelli tornati da Mercury', fmt(Math.abs(v.reserve)), 'is-sub') : ''}
                     </dl>
                 </div>
                 <div class="dash-two">
