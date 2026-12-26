@@ -1571,7 +1571,8 @@
         .main-content, .main-header { background: transparent; }
         .sidebar { background: transparent; width: var(--side); }
         /* Sul computer la testata scorre via con la pagina: niente velo bianco che taglia la forma */
-        @media (min-width: 769px) { .main-header { position: static; } }
+        /* A destra la testata finisce dove finisce la pagina (1240px), anche sugli schermi larghi */
+        @media (min-width: 769px) { .main-header { position: static; padding-right: max(var(--pad), calc(100% - 1240px + var(--pad))); } }
         @media (max-width: 768px) {
             /* Menu che si apre e barra in alto: pieni, il contenuto non ci passa sotto */
             .sidebar { background: var(--bg-primary); width: 288px; padding-bottom: env(safe-area-inset-bottom); }
