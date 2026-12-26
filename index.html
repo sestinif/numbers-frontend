@@ -205,25 +205,22 @@
         }
 
         /* ===== TABLE TOOLS (ricerca + chip) ===== */
-        .table-tools { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin: 22px 0 4px; }
-        .table-search { position: relative; flex: 1; min-width: 200px; }
+        .table-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; margin: 0 0 14px; }
+        .table-search { position: relative; flex: 0 1 300px; }
         .table-search svg, .table-search i {
             position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
             width: 15px; height: 15px; color: var(--text-secondary); pointer-events: none;
         }
         .table-search input {
-            width: 100%; height: 40px; padding: 0 12px 0 36px;
-            background: transparent; border: 1px solid var(--border-strong); border-radius: 8px;
-            color: var(--text-primary); font-family: var(--font-body); font-size: 15px;
+            width: 100%; padding: 0 12px 0 36px; background: transparent; border: 1px solid var(--border-strong); border-radius: 8px; color: var(--text-primary);
+            font-family: var(--font-body); font-size: 15px;
         }
-        .chip-group { display: flex; gap: 18px; flex-wrap: wrap; }
+        .chip-group { display: flex; flex-wrap: wrap; gap: 4px; }
         .chip {
-            padding: 8px 2px 10px; border: 0; border-bottom: 2px solid transparent; border-radius: 0;
-            background: none; color: var(--text-secondary); font-family: var(--font-body); font-size: 14px; font-weight: 400;
-            cursor: pointer; white-space: nowrap; transition: color 150ms ease-out;
+            background: none; color: var(--text-secondary); font-family: var(--font-body); font-weight: 400; cursor: pointer; white-space: nowrap; transition: color 150ms ease-out;
         }
         @media (hover: hover) { .chip:hover { color: var(--text-primary); border-color: transparent; } }
-        .chip.active { background: none; color: var(--text-primary); font-weight: 500; border-bottom-color: var(--primary-green); }
+        .chip.active { color: var(--text-primary); }
         /* Header ordinabili */
         th.sortable { cursor: pointer; user-select: none; white-space: nowrap; transition: color 150ms ease-out; }
         @media (hover: hover) { th.sortable:hover { color: var(--text-primary); } }
@@ -411,7 +408,7 @@
         @media (hover: hover) { .btn-success:hover { background: var(--bg-hover); border-color: var(--border-strong); } }
 
         /* ===== TABLES ===== */
-        .table-container { overflow-x: visible; margin-top: 8px; }
+        .table-container { overflow-x: visible; }
 
         table { width: 100%; min-width: 0; border-collapse: collapse; background: transparent; }
 
@@ -556,20 +553,15 @@
 
         /* ===== SECTION TOOLBAR (stats + actions) ===== */
         .section-toolbar {
-            display: flex; align-items: flex-start; justify-content: space-between; gap: 24px;
-            margin-bottom: 0; padding: 0 0 26px;
-            background: none; border: 0; border-bottom: 1px solid var(--border-color); border-radius: 0;
+            display: flex; justify-content: space-between; gap: 24px; padding: 0 0 26px; background: none; border-radius: 0;
         }
 
-        .mini-stats-bar { display: flex; flex: 1; gap: 40px; min-width: 0; }
+        .mini-stats-bar { display: flex; flex: 1; min-width: 0; }
 
-        .mini-stat { display: flex; flex-direction: column; gap: 6px; flex: 0 1 auto; min-width: 0; padding: 0; border-right: 0; }
-
-        .mini-stat-label { font-size: 13px; font-weight: 400; color: var(--text-secondary); }
+        .mini-stat { display: flex; flex-direction: column; flex: 0 1 auto; min-width: 0; padding: 0; border-right: 0; gap: 4px; }
 
         .mini-stat-value {
-            font-family: var(--font-display); font-size: 25px; font-weight: 400; letter-spacing: -0.02em;
-            color: var(--text-primary); overflow-wrap: anywhere;
+            font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; color: var(--text-primary); overflow-wrap: anywhere;
         }
 
         .toolbar-actions { display: flex; align-items: center; gap: 8px; padding: 0; border-left: 0; flex-shrink: 0; }
@@ -577,13 +569,12 @@
         .toolbar-actions .btn { margin: 0; white-space: nowrap; }
 
         /* ===== BADGES ===== */
+        /* Si segna solo quello che esce dal normale. «Spesa» resta scritto nella riga, per la ricerca e per la scheda. */
         .badge {
-            display: inline-flex; align-items: center; gap: 6px;
-            padding: 0; border: 0; border-radius: 0; background: none;
-            font-size: 13px; font-weight: 400; font-family: var(--font-body);
-            color: var(--text-secondary); white-space: nowrap;
+            display: inline-flex; gap: 6px; padding: 0; border: 0; border-radius: 0; background: none; font-size: 13px; font-weight: 400; font-family: var(--font-body);
+            color: var(--text-secondary); white-space: nowrap; align-items: baseline;
         }
-        .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+        .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; align-self: center; }
 
         .badge-paid { background: none; border: 0; color: var(--ok); }
 
@@ -623,14 +614,14 @@
         .inbox-bell.is-quiet .inbox-bell-count { display: none; }
         .source-link { display: inline-block; margin-left: 8px; color: var(--text-secondary); text-decoration: none; font-size: 13px; line-height: 1; padding: 2px 4px; border: 1px solid var(--border-strong); border-radius: 6px; }
         @media (hover: hover) { .source-link:hover { color: var(--text-primary); border-color: var(--text-secondary); } }
-        .badge-compenso { color: var(--primary-green); margin-left: 8px; cursor: help; }
-        .badge-spesa { color: var(--text-secondary); margin-left: 8px; }
+        .badge-compenso { margin-left: 8px; cursor: help; color: var(--text-secondary); }
+        .badge-spesa { color: var(--text-secondary); margin-left: 8px; display: none; }
         .badge-auto { background: none; border: 0; color: var(--text-secondary); margin-left: 8px; cursor: help; }
 
         /* ===== QUICK ACTIONS ===== */
 
         /* ===== CARD TOOLBAR ===== */
-        .card-toolbar { padding: 0; margin: 0; border: 0; }
+        .card-toolbar { padding: 0; border: 0; margin: 0 0 14px; }
 
         .card-toolbar .filter-bar {
             margin-bottom: 0;
@@ -648,11 +639,8 @@
         /* ===== FILTER BAR ===== */
         .filter-bar { display: flex; gap: 18px; margin: 0; flex-wrap: wrap; align-items: center; }
 
-        .filter-bar select, .filter-bar input {
-            appearance: none; -webkit-appearance: none; max-width: 190px;
-            padding: 8px 18px 8px 0; border: 0; border-radius: 0;
-            font-family: var(--font-body); font-size: 14px; color: var(--text-secondary); cursor: pointer;
-            background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B6B6B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") right center no-repeat;
+        .filter-bar select {
+            max-width: 190px;
         }
 
         /* ===== ALERTS ===== */
@@ -696,15 +684,7 @@
 
         .card:has(> .table-container) { background: none; border: 0; border-radius: 0; padding: 0; margin-bottom: 0; }
 
-        .card:has(> .table-container) > h2 { margin: 26px 0 0; font-size: 14px; font-weight: 400; color: var(--text-secondary); }
-
-        .card:has(> .card-toolbar) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: center; }
-
-        .card:has(> .card-toolbar) > .card-toolbar { grid-column: 2; grid-row: 1; margin: 22px 0 4px; }
-
-        .card:has(> .card-toolbar) > .table-tools { grid-column: 1; grid-row: 1; }
-
-        .card:has(> .card-toolbar) > .table-container { grid-column: 1 / -1; }
+        .card:has(> .table-container) > h2 { margin: 0; font-size: 14px; font-weight: 400; color: var(--text-secondary); }
 
         th:first-child, td:first-child { padding-left: 0; }
 
@@ -721,7 +701,7 @@
 
         td.action-btns > * { display: none; }
 
-        td.action-btns::after { content: '\22EF'; font-size: 17px; line-height: 1; opacity: 0; transition: opacity 150ms ease-out; }
+        td.action-btns::after { content: '\22EF'; font-size: 17px; line-height: 1; transition: opacity 150ms ease-out; opacity: 0.45; }
 
         tbody tr:focus-visible td.action-btns::after { opacity: 1; }
         @media (hover: hover) { tbody tr:hover td.action-btns::after { opacity: 1; } }
@@ -764,14 +744,6 @@
             .report-grid {
                 grid-template-columns: 1fr;
                 gap: 8px;
-            }
-
-            .mini-stats-bar {
-                gap: 28px;
-            }
-
-            .mini-stat-value {
-                font-size: 21px;
             }
         }
 
@@ -816,27 +788,16 @@
             }
 
             /* Sotto i 16px iOS ingrandisce la pagina quando tocchi un campo. */
-            .form-group input,
-            .form-group textarea,
-            .form-group select,
-            .table-search input {
-                font-size: 17px;
-            }
+            .form-group input, .form-group textarea, .form-group select { font-size: 17px; }
 
             /* Indicatori: lista etichetta / valore, poi i bottoni */
             .section-toolbar { flex-direction: column; gap: 0; border-radius: 0; }
             .mini-stats-bar { flex-direction: column; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
             .toolbar-actions { border: 0; }
-            .toolbar-actions .btn { padding: 11px 20px; text-align: center; }
+            .toolbar-actions .btn { text-align: center; }
 
             /* Fatture: filtri sopra, ricerca sotto */
-            .card:has(> .card-toolbar) { grid-template-columns: minmax(0, 1fr); }
-            .card:has(> .card-toolbar) > .card-toolbar { grid-column: 1; grid-row: 1; margin: 16px 0 0; }
-            .card:has(> .card-toolbar) > .table-tools { grid-column: 1; grid-row: 2; margin-top: 12px; }
-            .filter-bar { flex-direction: row; flex-wrap: nowrap; justify-content: space-between; gap: 8px; }
-            /* 16px veri (sotto, iOS ingrandisce la pagina), rimpiccioliti a vista fino a 13px */
-            .filter-bar select { width: auto; max-width: 42%; padding: 8px 18px 8px 0; font-size: 17px; transform: scale(0.8125); transform-origin: left center; }
-            .table-search input { height: 44px; }
+            .filter-bar { flex-direction: row; gap: 8px; flex-wrap: wrap; justify-content: flex-start; }
 
             /* La riga diventa un blocco a due linee: titolo e importo sopra, il resto sotto.
                Nessuna cella esce dalla pagina: ricerca e filtro «In sospeso» leggono il testo visibile. */
@@ -950,9 +911,6 @@
         /* ===== COLORE CHE DICE QUALCOSA =====
            Il minimo indispensabile, ma per capire meglio: verdi le entrate anche nelle loro liste,
            verde ciò che è fatto, ambra ciò che aspetta, rosa ciò che è scaduto o sotto zero. */
-        #invoicesTable td.num, #customersTable td.num { color: var(--money-in); }
-        .row-sheet[data-table="invoicesTable"] .row-sheet__amount,
-        .row-sheet[data-table="customersTable"] .row-sheet__amount { color: var(--money-in); }
 
         /* ===== PAGAMENTI (casella «Pagata» e pagina Incassi) ===== */
         .paid-control { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
@@ -1113,7 +1071,7 @@
         /* Pagina Wise: movimenti e registro col proprietario */
         #wlBody[hidden] { display: none; }
         #pkStats .mini-stat-value.is-pending { color: var(--warning); }
-        #wlTable select { max-width: 230px; padding: 6px 28px 6px 10px; font-size: 13px; }
+        #wlTable select { max-width: 230px; }
         #wlTable td.wl-attn select { border-color: var(--warning); }
         .wl-link { background: none; border: 0; padding: 0; margin-left: 8px; font: inherit; font-size: 12px; color: var(--text-secondary); text-decoration: underline; cursor: pointer; }
         @media (hover: hover) { .wl-link:hover { color: var(--text-primary); } }
@@ -1256,12 +1214,9 @@
         /* ===== TONDI DI RIGA (row-marks.js) =====
            Il testo del tondo arriva da attr(): non entra in ricerca, ordinamento e scheda. */
         .row-mark {
-            display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-            width: 30px; height: 30px; margin-right: 12px; border-radius: 50%; vertical-align: middle;
-            background: rgba(10, 10, 10, 0.05); color: var(--mark);
-            background: color-mix(in srgb, var(--mark) 24%, transparent);
-            color: color-mix(in srgb, var(--mark) 72%, black);
-            font-size: 13px; font-weight: 500; line-height: 1;
+            display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 30px; height: 30px; margin-right: 12px; border-radius: 50%;
+            vertical-align: middle; background: rgba(10, 10, 10, 0.05); background: color-mix(in srgb, var(--mark) 24%, transparent); font-size: 13px; font-weight: 500;
+            line-height: 1; color: color-mix(in srgb, var(--mark) 60%, black);
         }
         .row-mark::before { content: attr(data-label); }
         .row-mark:not([data-label]) { color: var(--mark); }
@@ -1272,7 +1227,7 @@
         /* A schermo largo il tondo sta fuori dal flusso del testo: un nome lungo che va a capo
            resta allineato al nome, non scivola sotto il tondo. */
         @media (min-width: 769px) {
-            .has-marks td:has(> .row-mark) { position: relative; height: 61px; padding-left: 54px; }
+            .has-marks td:has(> .row-mark) { position: relative; padding-left: 54px; height: 52px; }
             .has-marks td > .row-mark { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); margin: 0; }
             /* La prima colonna parte a filo: lì il tondo sta a zero. */
             .has-marks td:first-child:has(> .row-mark), #customerReportTable td:first-child:has(> .row-mark) { padding-left: 42px; }
@@ -1319,15 +1274,13 @@
         }
         @media (min-width: 769px) {
             .mini-stats-bar {
-                flex: 0 1 auto; gap: 0; overflow: hidden; background: var(--bg-card);
-                border: 1px solid var(--border-color); border-radius: 12px;
+                flex: 0 1 auto; overflow: hidden; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px;
             }
             .mini-stat { flex: 0 0 auto; padding: 12px 16px; box-shadow: -1px 0 0 0 var(--border-color); }
             .section-toolbar { flex-wrap: wrap; row-gap: 16px; }
         }
 
         td { font-variant-numeric: tabular-nums; }
-        @media (min-width: 769px) { td { padding-top: 16px; padding-bottom: 16px; } }
         th.num, td.num { font-variant-numeric: tabular-nums; }
 
         /* Pressione: 0.96 in 150ms, mai sui bottoni disabilitati, solo per chi accetta il movimento */
@@ -1464,24 +1417,23 @@
         .card { border-color: var(--border-color); border-radius: 16px; }
 
         /* Indicatori delle liste: cifre leggere, niente scheda */
-        .mini-stat-label { font-size: 12.5px; }
         .mini-stat-value { font-weight: 500; letter-spacing: -0.03em; }
         @media (min-width: 769px) {
-            .mini-stats-bar { gap: 48px; overflow: visible; background: none; border: 0; border-radius: 0; }
+            .mini-stats-bar { overflow: visible; background: none; border: 0; border-radius: 0; gap: 40px; }
             .mini-stat { padding: 0; box-shadow: none; }
-            .mini-stat-value { font-size: 30px; line-height: 1.05; }
+            .mini-stat-value { font-size: 23px; line-height: 1.15; }
         }
-        .section-toolbar { border-bottom-color: var(--border-color); padding-bottom: 32px; }
+        .section-toolbar { align-items: flex-end; padding-bottom: 0; border: 0; margin-bottom: 24px; }
         /* Clienti: una lista corta di colonne non si stira su tutto lo schermo (nome e importo restano vicini) */
         #customers, .content:has(#customers.active) .period-bar, .content:has(#customers.active) .period-notice { max-width: 880px; }
         /* «Miglior cliente» è un nome, non una cifra: testo pieno, allineato in basso con i numeri accanto */
         #miniBestCustomer { font-size: 17px; font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; overflow-wrap: anywhere; }
         @media (min-width: 769px) {
             #customers .section-toolbar { flex-wrap: nowrap; }
-            #customers .mini-stats-bar { flex: 1 1 auto; min-width: 0; }
-            #customers .mini-stat { justify-content: space-between; }
+            #customers .mini-stats-bar { flex: 1 1 auto; min-width: 0; gap: 40px; }
+            #customers .mini-stat { justify-content: flex-start; }
             #customers .mini-stat:last-child { flex: 1 1 auto; min-width: 0; }
-            #miniBestCustomer { padding-bottom: 2px; }
+            #miniBestCustomer { padding: 0; font-size: 16px; }
         }
 
         /* Tabelle */
@@ -1489,7 +1441,6 @@
         th.sortable .sort-caret { opacity: 0.6; }
         td { border-top-color: var(--border-color); }
         @media (hover: hover) { tbody tr:hover { background: rgba(var(--green-rgb), 0.035); } }
-        .chip.active { border-bottom-color: var(--text-primary); }
 
         /* Stati: un punto e la parola, in minuscolo normale, senza pillola */
         .tag {
@@ -1536,13 +1487,13 @@
            Come su un giornale: un filo nero apre ogni blocco, i fili tenui separano le righe dentro.
            Le etichette sono piccole e in grassetto, le cifre grandi e leggere: il contrasto di peso fa la gerarchia. */
         :root { --rule: var(--text-primary); }
-        .mini-stat-label { font-size: 13px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.005em; }
+        .mini-stat-label { letter-spacing: -0.005em; display: flex; align-items: center; height: 18px; font-weight: 400; font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
         .incassi-title { font-size: 13px; }
         /* Sotto il filo nero niente scatola: le righe si separano coi fili tenui */
         .pay-list, .month { padding: 0; background: none; border: 0; border-radius: 0; }
         .month { margin: 0; border-bottom: 1px solid var(--line); }
         .month summary { padding: 16px 0 20px; }
-        th { color: var(--text-primary); font-weight: 600; font-size: 12.5px; border-bottom: 1px solid var(--rule); }
+        th { color: var(--text-primary); font-weight: 600; font-size: 12.5px; border-bottom: 1px solid var(--border-strong); }
         .nav-group-label { font-weight: 600; color: var(--text-primary); border-top: 1px solid var(--border-color); border-radius: 0; margin-top: 7px; padding: 9px 10px 3px; font-size: 12px; }
         .nav-group-label:first-child { margin-top: 0; border-top: 0; padding-top: 0; }
 
@@ -1581,9 +1532,6 @@
         }
 
         /* Tablet */
-        @media (max-width: 1024px) {
-            .mini-stat-value { font-size: 24px; }
-        }
         /* Telefono */
         @media (max-width: 768px) {
             .content { padding: 14px 20px 40px; }
@@ -1592,7 +1540,6 @@
             .period-arrow, .period-mode { border-radius: 11px; }
             .mini-stat { flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 2px; padding: 0; border: 0; }
             .mini-stat-value { letter-spacing: -0.01em; font-size: 19px; font-weight: 500; }
-            .mini-stat-value .money-more { margin-top: 2px; }
             .section-toolbar { align-items: stretch; margin-bottom: 16px; padding: 0; }
             .list-table th { border-bottom: 0; padding: 8px 0; font-size: 12.5px; font-weight: 500; color: var(--text-secondary); }
             .list-table thead tr { border-bottom: 1px solid var(--border-strong); flex-wrap: nowrap; justify-content: space-between; gap: 0 8px; padding: 2px 0 4px; }
@@ -1630,8 +1577,8 @@
         }
 
         /* Schede (Tutte / In sospeso / Completate): parola nuda, la scelta sottolineata di nero */
-        .chip { font-size: 15px; }
-        .chip.active { color: var(--text-primary); font-weight: 600; border-bottom: 2px solid var(--text-primary); }
+        .chip { min-height: 36px; padding: 7px 13px; border: 0; border-radius: 999px; font-size: 14px; }
+        .chip.active { color: var(--text-primary); border: 0; background: var(--bg-elev); font-weight: 500; }
 
         /* Campi a pillola grigia; il blu compare col focus */
         .form-group input, .form-group select, .table-search input, .inbox-folder { border-radius: 999px; }
@@ -1864,6 +1811,46 @@
             #invoiceModal .invoice-number { top: 24px; right: 20px; }
             .invoice-item .btn { width: 34px; height: 46px; }
             #confirmOverlay .confirm-box { max-width: 340px; }
+        }
+
+        /* ===== LISTE ===== */
+        .mini-stat-value .money-more { margin-top: 3px; font-size: 15px; }
+        .toolbar-actions .btn { padding: 7px 14px; font-size: 13.5px; }
+        /* Ricerca, tendina e filtri a un tocco sulla stessa riga */
+        .table-search input { height: 38px; }
+        .table-tools > select { appearance: none; -webkit-appearance: none; height: 38px; max-width: 220px; padding: 0 32px 0 14px; border: 0; border-radius: 999px; font: 400 14px/1 var(--font-body); color: var(--text-primary); cursor: pointer; }
+        .table-tools > select, .toolbar-actions select, #wlTable select, .filter-bar select {
+            background: var(--bg-elev) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B6B6B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") right 13px center no-repeat;
+        }
+        .toolbar-actions select, #wlTable select, .filter-bar select { appearance: none; -webkit-appearance: none; height: 36px; padding: 0 32px 0 14px; border: 1px solid transparent; border-radius: 999px; font: 400 14px/1 var(--font-body); color: var(--text-primary); cursor: pointer; }
+        .table-container { margin-top: 0; }
+        #expensesTable td:nth-child(3) { color: var(--text-secondary); }
+        /* Fatture: verde solo quello che è entrato, anche nella scheda della riga */
+        #invoicesTable tr.is-paid td.num, #customersTable td.num { color: var(--money-in); }
+        .row-sheet.is-paid .row-sheet__amount, .row-sheet[data-table="customersTable"] .row-sheet__amount { color: var(--money-in); }
+        #invoicesTable tbody tr.is-paid td.num strong { font-weight: 400; }
+        :is(#remindersTable, #notesTable) td a { text-decoration: none !important; }
+        @media (hover: hover) { :is(#remindersTable, #notesTable) td a:hover { text-decoration: underline !important; } }
+        tr.is-done td, tr.is-done td a { color: var(--text-secondary) !important; }
+        /* Righe da circa 53px */
+        @media (min-width: 769px) {
+            #customers, .content:has(#customers.active) .period-notice { max-width: 880px; }
+            th, th:first-child { height: 34px; padding-top: 0; padding-bottom: 8px; vertical-align: baseline; line-height: 18px; }
+            td { height: 52px; padding-top: 7px; padding-bottom: 7px; border-top-color: var(--line); line-height: 1.35; }
+            tbody tr:first-child td { border-top: 0; }
+            .num-sub { margin-top: 0; }
+        }
+        @media (max-width: 1100px) and (min-width: 769px) { .mini-stats-bar { gap: 28px; } }
+        @media (max-width: 768px) {
+            .table-tools { gap: 8px; margin: 0 0 6px; }
+            .table-search { flex: 1 1 160px; min-width: 0; }
+            .table-search input { height: 42px; font-size: 16px; }
+            .table-tools > select { height: 42px; max-width: 46%; font-size: 16px; }
+            .chip-group { flex: 1 1 100%; gap: 2px; }
+            .chip { min-height: 40px; padding: 8px 12px; }
+            .toolbar-actions select, #wlTable select, .filter-bar select { height: 42px; max-width: 100%; font-size: 16px; }
+            :is(.wl-link, .pk-fix, .wl-chip button, .list-table td a) { position: relative; }
+            :is(.wl-link, .pk-fix, .wl-chip button, .list-table td a)::after { content: ''; position: absolute; inset: -14px -8px; }
         }
 
         /* ===== TELEFONO ===== */
@@ -2242,7 +2229,7 @@
                                         <th>Nome azienda</th>
                                         <th>Indirizzo</th>
                                         <th>Email</th>
-                                        <th>Azioni</th>
+                                        <th><span class="vh">Azioni</span></th>
                                     </tr>
                                 </thead>
                                 <tbody></tbody>
@@ -2276,7 +2263,7 @@
                                     <tr>
                                         <th>Cliente</th>
                                         <th class="num">Fatturato totale</th>
-                                        <th>Azioni</th>
+                                        <th><span class="vh">Azioni</span></th>
                                     </tr>
                                 </thead>
                                 <tbody></tbody>
@@ -2335,18 +2322,10 @@
                         </div>
                     </div>
                     <div class="card">
-                        <div class="card-toolbar">
-                            <div class="filter-bar">
-                                <select id="filterCustomer" onchange="filterInvoices()">
-                                    <option value="">Tutti i clienti</option>
-                                </select>
-                                <select id="filterPaid" onchange="filterInvoices()" aria-label="Stato del pagamento">
-                                    <option value="">Pagate e no</option>
-                                    <option value="open">Da incassare</option>
-                                    <option value="paid">Pagate</option>
-                                </select>
-                            </div>
-                        </div>
+                        <!-- Va accanto alla ricerca (initTableTools) -->
+                        <select id="filterCustomer" onchange="filterInvoices()" aria-label="Cliente">
+                            <option value="">Tutti i clienti</option>
+                        </select>
                         <div class="table-container">
                             <table id="invoicesTable" class="list-table">
                                 <thead>
@@ -4190,7 +4169,7 @@
             const tools = table._tools;
             if (!tools) return;
             const q = (tools.search ? tools.search.value : '').toLowerCase().trim();
-            const status = tools.status || 'all';
+            const picked = (tools.filters || []).find(f => f.key === tools.pick);
             const tbody = table.tBodies[0];
             const none = tbody.querySelector('.no-results');
             if (none) none.remove();
@@ -4200,11 +4179,7 @@
                 // Il testo della riga senza la cella delle azioni. innerText non va bene: di una riga
                 // già nascosta restituisce tutto, comprese le etichette dei bottoni.
                 const text = [...r.cells].filter(c => !c.classList.contains('action-btns')).map(c => c.textContent).join(' ').toLowerCase();
-                let ok = !q || text.includes(q);
-                if (ok && status !== 'all') {
-                    const isPending = /in sospeso/i.test(text);
-                    ok = status === 'pending' ? isPending : !isPending;
-                }
+                const ok = (!q || text.includes(q)) && (!picked || !picked.test || picked.test(r));
                 r.style.display = ok ? '' : 'none';
                 rows++;
                 if (ok) shown++;
@@ -4215,15 +4190,37 @@
                 row.innerHTML = `<td colspan="${table.tHead.rows[0].cells.length}" class="empty-state">Nessun risultato.</td>`;
             }
         }
+        // Il filtro acceso: 'all' se non c'è (prima che gli strumenti siano pronti le liste si disegnano già).
+        function pickedFilter(tableId) {
+            const tools = document.getElementById(tableId)._tools;
+            return tools && tools.pick || 'all';
+        }
+        function pickFilter(tableId, key) {
+            const tools = document.getElementById(tableId)._tools;
+            if (!tools) return;
+            tools.pick = key;
+            tools.chips.querySelectorAll('.chip').forEach(c => {
+                c.classList.toggle('active', c.dataset.status === key);
+                c.setAttribute('aria-pressed', c.dataset.status === key);
+            });
+        }
         function initTableTools() {
+            const has = selector => row => !!row.querySelector(selector);
+            const not = test => row => !test(row);
+            const isDone = row => row.classList.contains('is-done');
+            const isCompenso = has('.badge-compenso');
             // sort: le prime colonne si ordinano, e così si confrontano (table-view.js).
+            // filters: i filtri a un tocco. Guardano le righe già a schermo; quelli delle Fatture invece ridisegnano la lista (onPick).
             const configs = [
-                { id: 'invoicesTable', ph: 'Cerca fattura o cliente…', sort: ['num', 'date', 'text', 'num'] },
-                { id: 'expensesTable', ph: 'Cerca movimento…', sort: ['date', 'text', 'text', 'text', 'num'] },
+                { id: 'invoicesTable', ph: 'Cerca fattura o cliente…', sort: ['num', 'date', 'text', 'num'], select: 'filterCustomer', onPick: () => filterInvoices(),
+                    filters: [['all', 'Tutte'], ['open', 'Da incassare'], ['paid', 'Pagate']] },
+                { id: 'expensesTable', ph: 'Cerca movimento…', sort: ['date', 'text', 'text', 'text', 'num'],
+                    filters: [['all', 'Tutti'], ['out', 'Spese', not(isCompenso)], ['own', 'Compensi', isCompenso], ['confirm', 'Da confermare', has('.badge-pending')]] },
                 { id: 'customersTable', ph: 'Cerca cliente…', sort: ['text', 'num'] },
-                { id: 'remindersTable', ph: 'Cerca scadenza…', sort: ['text', 'date'] },
-                { id: 'notesTable', ph: 'Cerca nota…', sort: ['text', 'date'] },
-                { id: 'expenseNotesTable', ph: 'Cerca rimborso…', sort: ['date', 'text', 'text', 'num'], chips: true }
+                { id: 'remindersTable', ph: 'Cerca scadenza…', sort: ['text', 'date'], filters: [['all', 'Tutte'], ['wait', 'In attesa', not(isDone)], ['done', 'Completate', isDone]] },
+                { id: 'notesTable', ph: 'Cerca nota…', sort: ['text', 'date'], filters: [['all', 'Tutte'], ['wait', 'In sospeso', not(isDone)], ['done', 'Fatte', isDone]] },
+                { id: 'expenseNotesTable', ph: 'Cerca rimborso…', sort: ['date', 'text', 'text', 'num'],
+                    filters: [['all', 'Tutte'], ['pending', 'In sospeso', has('.badge-pending')], ['done', 'Completate', not(has('.badge-pending'))]] }
             ];
             configs.forEach(cfg => {
                 const table = document.getElementById(cfg.id);
@@ -4232,27 +4229,26 @@
                 if (!container) return;
                 const tools = document.createElement('div');
                 tools.className = 'table-tools';
-                const chipsHtml = cfg.chips ? `
-                    <div class="chip-group" data-for="${cfg.id}">
-                        <button type="button" class="chip active" data-status="all">Tutte</button>
-                        <button type="button" class="chip" data-status="pending">In sospeso</button>
-                        <button type="button" class="chip" data-status="done">Completate</button>
-                    </div>` : '';
-                tools.innerHTML = `
-                    <div class="table-search"><i data-lucide="search"></i><input type="text" placeholder="${cfg.ph}" inputmode="search" enterkeyhint="search" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-search"></div>
-                    ${chipsHtml}`;
+                tools.innerHTML = `<div class="table-search"><i data-lucide="search"></i><input type="text" placeholder="${cfg.ph}" inputmode="search" enterkeyhint="search" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true" name="numbers-search"></div>`;
+                if (cfg.select) tools.append(document.getElementById(cfg.select));
                 container.parentElement.insertBefore(tools, container);
                 const searchInput = tools.querySelector('.table-search input');
-                table._tools = { search: searchInput, status: 'all', kinds: cfg.sort, sort: null };
+                table._tools = { search: searchInput, kinds: cfg.sort, sort: null };
                 searchInput.addEventListener('input', () => applyTableFilter(table));
-                if (cfg.chips) {
-                    tools.querySelectorAll('.chip').forEach(chip => {
-                        chip.addEventListener('click', () => {
-                            tools.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-                            chip.classList.add('active');
-                            table._tools.status = chip.dataset.status;
-                            applyTableFilter(table);
-                        });
+                if (cfg.filters) {
+                    const chips = document.createElement('div');
+                    chips.className = 'chip-group';
+                    chips.dataset.for = cfg.id;
+                    chips.innerHTML = cfg.filters.map(([key, label]) => `<button type="button" class="chip" data-status="${key}">${label}</button>`).join('');
+                    tools.append(chips);
+                    table._tools.chips = chips;
+                    table._tools.filters = cfg.filters.map(([key, , test]) => ({ key, test }));
+                    pickFilter(cfg.id, 'all');
+                    chips.addEventListener('click', e => {
+                        const chip = e.target.closest('.chip');
+                        if (!chip) return;
+                        pickFilter(cfg.id, chip.dataset.status);
+                        if (cfg.onPick) cfg.onPick(); else applyTableFilter(table);
                     });
                 }
                 // Header ordinabili
@@ -4262,9 +4258,19 @@
                     if (!th) return;
                     th.classList.add('sortable');
                     th.innerHTML = th.innerHTML + ' <span class="sort-caret">↕</span>';
+                    // Si ordina anche da tastiera, e aria-sort lo dice a chi non vede la freccia.
+                    th.tabIndex = 0;
+                    th.setAttribute('aria-sort', 'none');
+                    th.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); th.click(); } });
                     th.addEventListener('click', () => {
                         const dir = th._dir === 'asc' ? 'desc' : 'asc';
-                        [...ths].forEach(o => { o.classList.remove('sorted'); const c = o.querySelector('.sort-caret'); if (c) c.textContent = '↕'; o._dir = null; });
+                        [...ths].forEach(o => {
+                            o.classList.remove('sorted');
+                            const c = o.querySelector('.sort-caret');
+                            if (c) { c.textContent = '↕'; o.setAttribute('aria-sort', 'none'); }
+                            o._dir = null;
+                        });
+                        th.setAttribute('aria-sort', dir === 'asc' ? 'ascending' : 'descending');
                         th._dir = dir;
                         th.classList.add('sorted');
                         const caret = th.querySelector('.sort-caret');
@@ -4274,7 +4280,15 @@
                     });
                 });
             });
+            showCompensiFilter();
             renderIcons();
+        }
+        // Dove non c'è Wise non ci sono compensi, e nemmeno il loro filtro.
+        function showCompensiFilter() {
+            const chip = document.querySelector('.chip-group[data-for="expensesTable"] [data-status="own"]');
+            if (!chip) return;
+            chip.hidden = !wiseEnabled;
+            if (!wiseEnabled && pickedFilter('expensesTable') === 'own') pickFilter('expensesTable', 'all');
         }
 
         // Duplica fattura
@@ -6481,7 +6495,7 @@ att.hidden = !(m.attachments && m.attachments.length);
 
             // Reset dei filtri quando si carica la sezione
             document.getElementById('filterCustomer').value = '';
-            document.getElementById('filterPaid').value = '';
+            pickFilter('invoicesTable', 'all');
 
             // Mostra le fatture del periodo
             renderInvoiceTable(Period.filter(invoices, invoiceDate, appPeriod));
@@ -6498,7 +6512,7 @@ att.hidden = !(m.attachments && m.attachments.length);
             if (customerFilter) {
                 filtered = filtered.filter(i => (i.customer_id || i.customerId) == customerFilter);
             }
-            filtered = Incassi.filterByState(filtered, document.getElementById('filterPaid').value);
+            filtered = Incassi.filterByState(filtered, pickedFilter('invoicesTable'));
 
             renderInvoiceTable(filtered);
         }
@@ -6522,6 +6536,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                 const date = invoice.invoice_date || invoice.date;
                 const number = invoice.invoice_number || invoice.number;
                 const row = tbody.insertRow();
+                row.classList.toggle('is-paid', Incassi.isPaid(invoice));
                 row.innerHTML = `
                     <td><strong>${escapeHtml(number)}</strong></td>
                     <td>${new Date(date).toLocaleDateString('it-IT')}</td>
@@ -6662,11 +6677,12 @@ att.hidden = !(m.attachments && m.attachments.length);
         }
         function openToConfirm(month) {
             applyPeriod({ mode: 'M', year: +month.slice(0, 4), month: +month.slice(5) });
+            pickFilter('expensesTable', 'confirm');
             goTo('expenses');
         }
         function openPendingRefunds() {
+            pickFilter('expenseNotesTable', 'pending');
             goTo('expense-notes');
-            document.querySelector('.chip-group[data-for="expenseNotesTable"] [data-status="pending"]').click();
         }
 
         const writtenText = last => last.written.map(w => w.currency ? formatIn(w.total, w.currency) : formatMoney(w.total)).join(' + ');
@@ -7442,6 +7458,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                 const domain = site ? logoDomainOf(site) : null;
                 if (domain) row.dataset.logoDomain = domain;
             });
+            showCompensiFilter();
             reapplyTableTools('expensesTable');
 
             // Mini-stats, sul periodo scelto
@@ -8629,7 +8646,8 @@ att.hidden = !(m.attachments && m.attachments.length);
             const sorted = [...notes].sort((a, b) =>
                 NotesLogic.toISODate(a.due_date).localeCompare(NotesLogic.toISODate(b.due_date)));
 
-            sorted.forEach(note => {
+            // Prima quello che manca, poi quello fatto; dentro ogni gruppo per data.
+            [...sorted.filter(n => !isNoteDone(n)), ...sorted.filter(isNoteDone)].forEach(note => {
                 const due = NotesLogic.toISODate(note.due_date);
                 const done = isNoteDone(note);
                 const isLate = !done && due && due <= today;
@@ -8640,6 +8658,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                         : '<span style="color: var(--warning);">&#9201; In sospeso</span>';
 
                 const row = tbody.insertRow();
+                row.classList.toggle('is-done', done);
                 row.innerHTML = `
                     <td><a href="#" onclick="openNoteModal(${note.id}); return false;" style="color: inherit; text-decoration: underline; text-underline-offset: 3px;">${escapeHtml(note.title)}</a></td>
                     <td>${formatNoteDate(due)}</td>
@@ -8860,7 +8879,8 @@ att.hidden = !(m.attachments && m.attachments.length);
                 return;
             }
 
-            const sortedReminders = [...reminders].sort((a, b) => new Date(a.due_date || a.date) - new Date(b.due_date || b.date));
+            // Prima quello che manca, poi quello fatto; dentro ogni gruppo per data.
+            const sortedReminders = [...reminders].sort((a, b) => !!a.completed - !!b.completed || new Date(a.due_date || a.date) - new Date(b.due_date || b.date));
 
             const recurrenceLabels = {
                 'once': 'Una volta', 'weekly': 'Settimanale',
@@ -8875,6 +8895,7 @@ att.hidden = !(m.attachments && m.attachments.length);
                     '<span style="color: var(--warning);">&#9201; In attesa</span>';
 
                 const row = tbody.insertRow();
+                row.classList.toggle('is-done', !!isCompleted);
                 row.innerHTML = `
                     <td><a href="#" onclick="openReminderModal(${reminder.id}); return false;" style="color: inherit; text-decoration: underline; text-underline-offset: 3px;">${escapeHtml(reminder.title || reminder.description)}</a></td>
                     <td>${new Date(date).toLocaleDateString('it-IT')}</td>

@@ -133,7 +133,8 @@
                 actions: targets.map(t => ({ label: t === editLink ? 'Modifica' : t.textContent, danger: t.classList.contains('btn-danger') }))
             });
 
-            sheet.dataset.table = table.id;   // per lo stile: l'importo di una fattura è verde
+            sheet.dataset.table = table.id;
+            sheet.classList.toggle('is-paid', row.classList.contains('is-paid'));   // per lo stile: verde solo se la fattura è pagata
             parts.title.textContent = model.title;
             parts.sub.textContent = model.subtitle;
             parts.amountLabel.textContent = model.amount ? model.amountLabel : '';
