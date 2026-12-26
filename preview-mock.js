@@ -144,6 +144,56 @@
         L(7, '2026-06-02', 'in', 1000, 'USD', 1000, 'bonifico', 'Federico Sestini', 'prestito', { class: 'loan_from_owner' }),
         L(8, '2025-12-20', 'in', 300, 'USD', 300, 'bonifico', 'Federico Sestini', 'capitale 2025')
     ];
+    // Pagina «Mese»: il mese in corso e quello prima, coi saldi scritti come li scrive Wise. Cifre inventate.
+    // ?gap=1 toglie un movimento (il controllo lo trova), ?todo=1 lascia due movimenti senza tipo.
+    (function monthLedger() {
+        const add = (back, opening, cur, rows) => {
+            let b = opening * 100;
+            rows.forEach(([day, dir, amount, kind, who, label, cls, fee], i) => {
+                b += (dir === 'in' ? 1 : -1) * Math.round(amount * 100);
+                const d = monthDay(back, day);
+                if (d > iso(today) || (params.get('gap') === '1' && who === 'APIFY.COM')) return;
+                ledger.push(L(1000 + ledger.length, d, dir, amount, cur, amount, kind, who, '', { occurred_at: d + 'T' + String(8 + (i % 12)).padStart(2, '0') + ':00:00Z', running_balance: Math.round(b) / 100, account_label: label || '', class: cls || null, fee: fee || 0 }));
+            });
+        };
+        const me = 'Federico Sestini', todo = params.get('todo') === '1';
+        add(0, 6240.5, 'USD', [
+            [1, 'in', 4200, 'bonifico', 'Aurora Academy SRL', '', 'client_income'],
+            [2, 'out', 109, 'carta', 'CLAUDE.AI SUBSCRIPTION'],
+            [3, 'in', 6400, 'bonifico', 'Blue Harbor Trading Ltd', '', 'client_income'],
+            [4, 'out', 2.99, 'carta', 'GOOGLE *GOOGLE ONE'],
+            [5, 'out', 26.4, 'carta', 'RENDER.COM'],
+            [6, 'out', 2004.2, 'bonifico', me, 'Revolut Personale', null, 4.2],
+            [8, 'out', 7.02, 'carta', 'GOOGLE *WORKSPACE'],
+            [9, 'out', 58.3, 'carta', 'APIFY.COM'],
+            [11, 'out', 24.1, 'carta', 'OPENAI *API'],
+            [12, 'out', 1503.1, 'bonifico', me, 'Bunq', null, 3.1],
+            [15, 'out', 2000, 'bonifico', 'Oakstone Thirteen LLC', 'Mercury'],
+            [16, 'out', 350, 'bonifico', 'Studio Eridano', '', todo ? null : 'expense'],
+            [17, 'in', 950, 'bonifico', 'Castello Fitness', '', todo ? null : 'client_income'],
+            [19, 'out', 31.75, 'carta', 'OPENAI *API'],
+            [22, 'out', 800, 'bonifico', me, 'Revolut Personale']
+        ]);
+        add(0, 1200, 'EUR', [
+            [7, 'in', 1850, 'bonifico', 'Delta Dental Group', '', 'client_income'],
+            [10, 'out', 1000.6, 'bonifico', me, 'Revolut Personale', null, 0.6],
+            [18, 'out', 49, 'carta', 'IUBENDA']
+        ]);
+        add(1, 3120, 'USD', [
+            [3, 'in', 4200, 'bonifico', 'Aurora Academy SRL', '', 'client_income'],
+            [5, 'out', 28.4, 'carta', 'RENDER.COM'],
+            [6, 'out', 109, 'carta', 'CLAUDE.AI SUBSCRIPTION'],
+            [14, 'out', 942.1, 'bonifico', me, 'Revolut Personale', null, 2.1]
+        ]);
+    })();
+    const oakRecurring = [
+        { id: 61, name: 'Claude', category: 'Software', frequency: 'monthly', day_of_month: 2, start_period: period(3), end_period: null, amount: 109, currency: 'USD', account: 'Wise', cost_type: 'fixed' },
+        { id: 62, name: 'Google Storage', category: 'Software', frequency: 'monthly', day_of_month: 4, start_period: period(3), end_period: null, amount: 2.99, currency: 'USD', account: 'Wise', cost_type: 'fixed' },
+        { id: 63, name: 'Google Workspace', category: 'Software', frequency: 'monthly', day_of_month: 8, start_period: period(3), end_period: null, amount: 7.02, currency: 'USD', account: 'Wise', cost_type: 'fixed' },
+        { id: 64, name: 'Render', category: 'Software', frequency: 'monthly', day_of_month: 5, start_period: period(3), end_period: null, amount: 30, currency: 'USD', account: 'Wise', cost_type: 'variable' },
+        { id: 65, name: 'Vercel Pro', category: 'Software', frequency: 'monthly', day_of_month: 20, start_period: period(3), end_period: null, amount: 20, currency: 'USD', account: 'Wise', cost_type: 'fixed' },
+        { id: 66, name: 'Higgsfield', category: 'Software', frequency: 'monthly', day_of_month: 30, start_period: period(3), end_period: null, amount: 29, currency: 'USD', account: 'Wise', cost_type: 'fixed' }
+    ];
     function ledgerRow(m, ownerNames) {
         let eff = { key: null, source: null };
         if (m.class) eff = { key: m.class, source: 'manual' };
@@ -250,7 +300,7 @@
             { id: 702, expense_date: monthDay(0, 3), description: 'Dominio oakstonethirteen.com', category: 'Software', amount: 22, currency: 'EUR', amount_original: 20, fx_rate: 1.1, fx_rate_date: monthDay(0, 3), fx_source: 'ECB via Frankfurter' },
             { id: 703, expense_date: monthDay(1, 12), description: 'Mercury fee', category: 'Banca', amount: 35, currency: 'USD' }
         ].filter(e => e.expense_date <= iso(today)),
-        reminders: [], notes: [], recurring: [],
+        reminders: [], notes: [], recurring: oakRecurring,
         // Rimborsi finti di Oakstone: due in fattura 201 (uno senza ricevuta), uno libero, uno con ricevute troppo pesanti.
         'expense-notes': [
             { id: 301, description: 'Dominio oakstonethirteen.com', amount: 22, action_type: 'invoice', customer_name: 21, date: monthDay(0, 3), completed: true, invoice_id: 201, receipts_count: 2 },
@@ -378,7 +428,7 @@
             if (sub.indexOf('movements') === 0 && method === 'GET') {
                 const q = new URLSearchParams(u.split('?')[1] || '');
                 const names = new Set(ledgerOwners.map(o => o.name.toLowerCase()));
-                let rows = ledger.filter(m => String(m.day).slice(0, 4) === q.get('year')).map(m => ledgerRow(m, names));
+                let rows = (ledM[1] === '2' ? ledger : []).filter(m => String(m.day).slice(0, 4) === q.get('year')).map(m => ledgerRow(m, names));
                 if (q.get('unclassified') === '1') rows = rows.filter(r => !r.effective.key);
                 return json({ base_currency: 'USD', total: rows.length, items: rows });
             }

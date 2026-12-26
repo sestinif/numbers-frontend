@@ -1754,6 +1754,45 @@
             #dashOpenList .pay-row__mark { display: none; }
         }
 
+        /* ===== MESE ===== */
+        /* L'utile in grande; accanto, la somma che ci porta e quello che resta nella LLC. */
+        .mo-cur { margin: 0 0 28px; }
+        .mo-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); gap: 0 64px; margin: 0 0 44px; }
+        .mo-hero { min-width: 0; padding-top: 4px; container-type: inline-size; }
+        .mo-hero h2 { margin: 0 0 14px; font-size: 13px; font-weight: 600; }
+        .mo-hero .value { font-size: min(84px, calc(100cqi / 7)); font-weight: 700; line-height: 1; letter-spacing: -0.045em; overflow-wrap: anywhere; }
+        .mo-hero .value.is-neg, .mo-line.is-neg dd { color: var(--danger); }
+        .mo-hero p { margin: 14px 0 0; font-size: 14px; color: var(--text-secondary); }
+        .mo-hero .tag { margin-top: 14px; }
+        .mo-sum { margin: 0; }
+        .mo-line { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; min-height: 44px; padding: 11px 0; border-top: 1px solid var(--line); }
+        .mo-line:first-child { border-top: 0; }
+        .mo-line dt { font-size: 14px; color: var(--text-secondary); }
+        .mo-line dd { margin: 0; font-size: 17px; font-weight: 500; letter-spacing: -0.01em; text-align: right; font-variant-numeric: tabular-nums; }
+        .mo-line.is-in dd { color: var(--money-in); }
+        .mo-line.is-total { border-top-color: var(--border-strong); }
+        .mo-line.is-total dt { font-weight: 600; color: var(--text-primary); }
+        .mo-line.is-total dd { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; }
+        .mo-line.is-sub { min-height: 0; padding: 0 0 11px; border-top: 0; }
+        .mo-line.is-sub dd { font-size: 14px; font-weight: 400; color: var(--text-secondary); }
+        .mo-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 6px; }
+        .mo-head h2 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: -0.005em; }
+        .mo-head span { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; font-variant-numeric: tabular-nums; }
+        .mo-head .tag { font-size: 13px; font-weight: 500; letter-spacing: 0; }
+        .mo-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 57px; padding: 8px 0; border-top: 1px solid var(--line); }
+        .mo-row .row-mark { margin: 0; }
+        .mo-row.is-waiting .pay-row__title, .mo-row.is-waiting .pay-row__amount { color: var(--text-secondary); }
+        .mo-row.is-waiting .row-mark { opacity: 0.5; }
+        .mo-gap { margin: 10px 0 14px; padding: 0; list-style: none; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
+        .mo-gap b { font-weight: 500; color: var(--text-primary); }
+        .mo-none { margin: 0; padding: 14px 0; border-top: 1px solid var(--line); color: var(--text-secondary); }
+        @media (max-width: 1100px) and (min-width: 769px) { .mo-top { grid-template-columns: minmax(0, 1fr) minmax(270px, 320px); gap: 0 36px; } }
+        @media (max-width: 768px) {
+            .mo-top { grid-template-columns: minmax(0, 1fr); gap: 24px 0; margin-bottom: 32px; }
+            .mo-hero .value { font-size: min(56px, calc(100cqi / 6.6)); }
+            #month .dash-two { grid-template-columns: minmax(0, 1fr); gap: 32px 0; margin-bottom: 32px; }
+        }
+
         /* Incassi: prima chi deve pagare, poi le fatture da fare */
         .incassi-total .mini-stat-label { font-weight: 600; color: var(--text-primary); }
         .incassi-total .mini-stat-value .money-more { margin-top: 8px; font-size: 26px; letter-spacing: -0.03em; color: var(--text-primary); }
@@ -2055,6 +2094,11 @@
                     <span class="reminder-badge" id="reminderBadge" style="display:none;">0</span>
                 </button>
 
+                <button class="sidebar-nav-item" id="navMonth" hidden onclick="showSection('month', this)">
+                    <i data-lucide="calendar-range"></i>
+                    <span>Mese</span>
+                </button>
+
                 <div class="nav-group-label">Vendite</div>
                 <button class="sidebar-nav-item" onclick="showSection('invoices', this)">
                     <i data-lucide="file-text"></i>
@@ -2281,6 +2325,12 @@
                         <h2>Andamento finanziario</h2>
                         <div class="bar-chart" id="financeChart" tabindex="0" role="group" aria-label="Fatturato e spese, ultimi 12 mesi. Frecce per cambiare mese."></div>
                     </div>
+                </div>
+
+                <!-- MESE: il conto della LLC letto dai movimenti di Wise (month.js) -->
+                <div id="month" class="section">
+                    <div id="moMessage" class="wise-message" hidden></div>
+                    <div id="moBody"></div>
                 </div>
 
                 <!-- COMPANIES -->
@@ -3787,6 +3837,7 @@
     <script src="invoice-reminders.js"></script>
     <script src="activity.js"></script>
     <script src="wise-ledger-ui.js"></script>
+    <script src="month.js"></script>
     <script src="pack-5472-ui.js"></script>
     <script src="csv-export.js"></script>
     <script>
@@ -3823,10 +3874,12 @@
             if (navWise) navWise.hidden = !on;
             const navPack = document.getElementById('navPack5472');
             if (navPack) navPack.hidden = !on;
+            const navMonth = document.getElementById('navMonth');
+            if (navMonth) navMonth.hidden = !on;
             const row = document.getElementById('settingsTaxRow');
             if (row) row.hidden = !on;
             const active = document.querySelector('.section.active');
-            if (!on && active && (active.id === 'activity' || active.id === 'wise-ledger' || active.id === 'pack-5472')) showSection('dashboard', document.querySelector('.sidebar-nav-item'));
+            if (!on && active && (active.id === 'activity' || active.id === 'wise-ledger' || active.id === 'pack-5472' || active.id === 'month')) showSection('dashboard', document.querySelector('.sidebar-nav-item'));
         }
         function formatMoney(amount) {
             return formatCurrency(amount, baseSymbol());
@@ -4396,6 +4449,7 @@
             invoices: () => { updateInvoiceStats(); filterInvoices(); },
             customers: () => loadCustomers(),
             expenses: () => loadExpenses(),
+            month: () => loadMonth(),
             reports: () => generateReports()
         };
 
@@ -4447,7 +4501,7 @@
             moveNavIndicator(btn);
 
             // Update main header title
-            const titles = { dashboard: 'Dashboard', invoices: 'Fatture', customers: 'Clienti', expenses: 'Movimenti', recurring: 'Ricorrenti', reminders: 'Scadenze', notes: 'Note', 'expense-notes': 'Rimborsi', incassi: 'Incassi', payments: 'Pagamenti', 'wise-ledger': 'Wise', 'pack-5472': 'Form 5472', mail: 'Email', inbox: 'Posta', reports: 'Report', activity: 'Activity', companies: 'Aziende' };
+            const titles = { dashboard: 'Dashboard', month: 'Mese', invoices: 'Fatture', customers: 'Clienti', expenses: 'Movimenti', recurring: 'Ricorrenti', reminders: 'Scadenze', notes: 'Note', 'expense-notes': 'Rimborsi', incassi: 'Incassi', payments: 'Pagamenti', 'wise-ledger': 'Wise', 'pack-5472': 'Form 5472', mail: 'Email', inbox: 'Posta', reports: 'Report', activity: 'Activity', companies: 'Aziende' };
             document.getElementById('mainHeaderTitle').textContent = titles[sectionId] || sectionId;
             renderPeriodBar(sectionId);
 
@@ -4490,6 +4544,8 @@
                 loadPayments();
             } else if (sectionId === 'wise-ledger') {
                 if (complianceEnabled()) loadWiseLedger();
+            } else if (sectionId === 'month') {
+                if (complianceEnabled()) loadMonth();
             } else if (sectionId === 'pack-5472') {
                 if (complianceEnabled()) loadPack5472();
             } else if (sectionId === 'mail') {
@@ -5781,6 +5837,130 @@ att.hidden = !(m.attachments && m.attachments.length);
                     if (active && active.id === 'wise-ledger' && companyId === currentCompanyId) loadWiseLedger();
                 }, 4000);
             }
+        }
+
+        // ===== MESE =====
+        // Il conto della LLC nel periodo scelto, letto dai movimenti veri di Wise. I calcoli stanno in month.js.
+        let monthState = { movements: [], rules: [], currency: null };
+        let monthLoads = 0; // conta solo l'ultima richiesta: una risposta lenta non copre quella nuova
+
+        function monthMessage(text, isError) {
+            const el = document.getElementById('moMessage');
+            el.textContent = text || '';
+            el.hidden = !text;
+            el.classList.toggle('is-error', !!isError);
+            if (text) document.getElementById('moBody').innerHTML = '';
+        }
+
+        async function loadMonth() {
+            if (!currentCompanyId || !complianceEnabled()) return;
+            const companyId = currentCompanyId, turn = ++monthLoads;
+            const stale = () => turn !== monthLoads || companyId !== currentCompanyId;
+            try {
+                const status = await apiCall('GET', `/companies/${companyId}/wise-ledger/status`);
+                if (stale()) return;
+                if (!status || !status.available) return monthMessage('Il mese si legge dai movimenti di Wise, e questa azienda non ha ancora il suo Wise collegato.');
+                // L'elenco è per anno fiscale: si chiedono gli anni che possono contenere il periodo, poi si filtra per giorno.
+                const years = (status.years || []).filter(y => appPeriod.mode === 'T' || y === appPeriod.year || y === appPeriod.year + 1);
+                const [rules, ...lists] = await Promise.all([
+                    apiCall('GET', `/companies/${companyId}/recurring`),
+                    ...years.map(y => apiCall('GET', `/companies/${companyId}/wise-ledger/movements?year=${y}`))
+                ]);
+                if (stale()) return;
+                const byId = new Map(lists.flatMap(l => (l && l.items) || []).map(m => [m.id, m]));
+                monthState = {
+                    ...monthState, rules: rules || [],
+                    movements: Period.filter([...byId.values()], m => m.day + 'T12:00:00', appPeriod)
+                };
+                monthMessage('');
+                renderMonth();
+            } catch (e) {
+                if (!stale()) monthMessage('Non riesco a leggere il mese: ' + e.message, true);
+            }
+        }
+
+        function setMonthCurrency(cur) { monthState.currency = cur; renderMonth(); }
+        const monthDay = iso => iso.slice(8, 10) + '/' + iso.slice(5, 7);
+
+        // Il tondo della riga: il logo del fornitore se si riconosce, altrimenti la lettera (come nelle liste).
+        function monthMark(name) {
+            const domain = RowMarks.vendorFor(name);
+            const letter = escapeHtml(RowMarks.initials(name).slice(0, 1));
+            const color = RowMarks.colorFor(name);
+            return domain
+                ? `<span class="row-mark" aria-hidden="true" data-fallback="${letter}" style="--mark:${color}"><img src="${RowMarks.logoUrl(domain)}" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.dataset.label=this.parentNode.dataset.fallback;this.remove()"></span>`
+                : `<span class="row-mark" aria-hidden="true" data-label="${letter}" style="--mark:${color}"></span>`;
+        }
+
+        function monthRow(name, sub, amount, waiting) {
+            return `<div class="mo-row${waiting ? ' is-waiting' : ''}">${monthMark(name)}<div class="pay-row__text"><span class="pay-row__title">${escapeHtml(name)}</span><span class="pay-row__sub">${sub}</span></div><span class="pay-row__amount">${amount}</span></div>`;
+        }
+
+        function renderMonth() {
+            const today = NotesLogic.todayISO(new Date());
+            const month = appPeriod.mode === 'M' ? `${appPeriod.year}-${String(appPeriod.month).padStart(2, '0')}` : null;
+            const { currencies, views } = Month.build({ movements: monthState.movements, rules: monthState.rules, base: baseCurrency(), month, today });
+            const cur = currencies.includes(monthState.currency) ? monthState.currency : currencies[0];
+            const v = views[cur];
+            const fmt = n => formatIn(n, cur);
+            const minus = n => n ? fmt(-n) : fmt(0);
+            const line = (label, value, cls = '') => `<div class="mo-line ${cls}"><dt>${label}</dt><dd>${value}</dd></div>`;
+            const empty = !v.count;
+
+            const names = { EUR: 'Euro', USD: 'Dollari' };
+            const tabs = currencies.length < 2 ? '' : `<div class="chip-group mo-cur" role="group" aria-label="Moneta">${currencies.map(c =>
+                `<button type="button" class="chip${c === cur ? ' active' : ''}" aria-pressed="${c === cur}" data-cur="${escapeHtml(c)}" onclick="setMonthCurrency(this.dataset.cur)">${escapeHtml(names[c] || c)}</button>`).join('')}</div>`;
+
+            const waiting = fixed => v.missing.filter(x => x.fixed === fixed);
+            const costSub = r => {
+                const bits = [r.count > 1 ? `${r.count} addebiti` : monthDay(r.day)];
+                const rc = r.rule && (r.rule.currency || baseCurrency());
+                if (r.rule && month && (rc !== cur || Math.abs(Number(r.rule.amount) - r.amount) >= 0.01)) bits.push('previsti ' + formatIn(Number(r.rule.amount), rc));
+                return bits.join(' · ');
+            };
+            const costs = (title, rows, total, wait) => `<section class="dash-block"><div class="mo-head"><h2>${title}</h2><span>${fmt(total)}</span></div>
+                ${rows.map(r => monthRow(r.name, costSub(r), fmt(r.amount))).join('')}
+                ${wait.map(x => monthRow(x.name, x.late ? `<span class="tag tag--wait">Atteso il ${monthDay(x.day)}, non arrivato</span>` : `Atteso il ${monthDay(x.day)}`, formatIn(x.amount, x.currency), true)).join('')}
+                ${rows.length || wait.length ? '' : '<p class="mo-none">Nessun addebito.</p>'}</section>`;
+
+            const c = v.check;
+            const checkHtml = !c.known ? '<p class="mo-none">Wise non ha ancora dato un saldo per questo periodo.</p>' : `<dl class="mo-sum">
+                ${line('Saldo all\'inizio', fmt(c.opening))}
+                ${line('Entrati', fmt(c.in), 'is-in')}
+                ${line('Usciti', minus(c.out))}
+                ${c.diff ? line('Saldo calcolato', fmt(c.computed)) : ''}
+                ${line('Saldo su Wise', fmt(c.closing), 'is-total')}</dl>
+                ${c.gaps.length ? `<ul class="mo-gap">${c.gaps.map(g => `<li>${g.amount < 0 ? 'Manca un\'uscita' : 'Manca un\'entrata'} di <b>${fmt(Math.abs(g.amount))}</b> ${g.from === g.to ? 'il ' + monthDay(g.to) : 'tra il ' + monthDay(g.from) + ' e il ' + monthDay(g.to)}.</li>`).join('')}</ul>` : ''}`;
+            const checkTag = !c.known ? '' : c.gaps.length ? '<span class="tag tag--late">Non torna</span>' : '<span class="tag tag--ok">Torna</span>';
+
+            const n = v.unknown.length;
+            const todo = n ? `<button type="button" class="task-row" onclick="goTo('wise-ledger')"><span class="task-row__text"><strong>${n === 1 ? '1 movimento da classificare' : n + ' movimenti da classificare'}</strong><span>${escapeHtml(v.unknown.slice(0, 2).map(m => m.counterparty || m.reference || 'Senza nome').join(', '))}${n > 2 ? '…' : ''}</span></span><span class="row-go" aria-hidden="true">&#8250;</span></button>` : '';
+
+            document.getElementById('moBody').innerHTML = `${tabs}
+                <div class="mo-top">
+                    <div class="mo-hero"><h2>Utile</h2>
+                        <div class="value${v.profit < 0 ? ' is-neg' : ''}">${fmt(v.profit)}</div>
+                        <p>${empty ? 'Nessun movimento su Wise in questo periodo.' : 'Quello che hai incassato, tolti tutti i costi.'}</p>
+                        ${n ? `<span class="tag tag--wait">Provvisorio: ${n === 1 ? '1 movimento' : n + ' movimenti'} da classificare</span>` : ''}</div>
+                    <dl class="mo-sum">
+                        ${line('Incassato', fmt(v.income), 'is-in')}
+                        ${line('Costi fissi', minus(v.fixed))}
+                        ${line('Costi variabili', minus(v.variable))}
+                        ${line('Commissioni Wise', minus(v.fees))}
+                        ${line('Compensi tuoi', minus(v.payouts))}
+                        ${line('Resta nella LLC', fmt(v.left), 'is-total' + (v.left < 0 ? ' is-neg' : ''))}
+                        ${v.reserve ? line('di cui messi su Mercury', fmt(v.reserve), 'is-sub') : ''}
+                    </dl>
+                </div>
+                <div class="dash-two">
+                    <section class="dash-block"><div class="mo-head"><h2>Compensi tuoi</h2><span>${fmt(v.payouts)}</span></div>
+                        ${v.accounts.map(a => monthRow(a.name, a.use, fmt(a.amount), !a.count)).join('')}</section>
+                    <section class="dash-block"><div class="mo-head"><h2>Controllo con Wise</h2>${checkTag}</div>${checkHtml}${todo}</section>
+                </div>
+                <div class="dash-two">
+                    ${costs('Costi fissi', v.fixedRows, v.fixed, waiting(true))}
+                    ${costs('Costi variabili', v.variableRows, v.variable, waiting(false))}
+                </div>`;
         }
 
         async function wlLoadOwners() {
